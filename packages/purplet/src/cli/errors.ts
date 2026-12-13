@@ -6,8 +6,8 @@ import { GatewayCloseCodes, GatewayIntentBits, GatewayVersion } from 'purplet/ty
 import { IntentsBitfield } from '../structures';
 import { camelCaseToEnumCase } from '../utils/case';
 
-const magenta = /*@__PURE__*/ chalk.magentaBright;
-const cyan = /*@__PURE__*/ chalk.cyanBright;
+const magenta = chalk.magentaBright;
+const cyan = chalk.cyanBright;
 const devPortalLink = /*@__PURE__*/ magenta('https://discordapp.com/developers/applications');
 
 export function errorNoToken() {

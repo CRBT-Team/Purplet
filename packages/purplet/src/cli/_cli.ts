@@ -1,5 +1,6 @@
-/* eslint-disable no-console */
-import '@purplet/polyfill/src/polyfill.mjs';
+#!/usr/bin/env node
+import { loadDotEnv } from '../utils/dotenv';
+import { VERSION } from '../version';
 import chalk from 'chalk';
 import dedent from 'dedent';
 import path from 'path';
@@ -19,15 +20,16 @@ interface CLIProgram {
 }
 
 async function start(cmd: CLIProgram) {
+  loadDotEnv();
   injectLogger();
 
   if ((process as any).isBun) {
     new Logger('bun!', { color: 'cyanBright' })('v' + process.versions.bun);
   }
 
-  Logger.warn('⚠️  Purplet v__VERSION__ is beta software! ⚠️');
+  Logger.warn(`⚠️  Purplet v${VERSION} is beta software! ⚠️`);
   Logger.warn('Report issues to https://github.com/CRBT-Team/purplet/issues');
-  // Logger.debug(`purplet v__VERSION__`);
+  // Logger.debug(`purplet v${VERSION}`);
 
   try {
     await cmd.start();
@@ -64,7 +66,7 @@ const rootPositional = [
 
 const cli = yargs(hideBin(process.argv))
   .scriptName('purplet')
-  .version('__VERSION__')
+  .version(VERSION)
   .usage('$0 <command> [options]')
   .alias('v', 'version')
   .alias('h', 'help')
@@ -161,7 +163,7 @@ cli.showHelp = () =>
     if (isRoot) {
       console.log(
         chalk.magentaBright(
-          'Purplet v__VERSION__ - A simple framework to build modern Discord apps.'
+          `Purplet v${VERSION} - A simple framework to build modern Discord apps.`
         )
       );
       console.log(chalk.gray('docs & help: https://purplet.js.org'));

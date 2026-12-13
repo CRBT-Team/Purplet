@@ -61,10 +61,10 @@ export interface Hook<HookData, Type extends HookType> extends CreateHookData<Ty
 export type HookInput<HookData, Type extends HookType> = Type extends 'data'
   ? HookData | HookData[] | ((this: Feature) => Awaitable<HookData | HookData[]>)
   : Type extends 'event'
-  ? (this: Feature, event: HookData) => void
-  : Type extends 'lifecycle'
-  ? (this: Feature, event: HookData) => Awaitable<void | Cleanup>
-  : never;
+    ? (this: Feature, event: HookData) => void
+    : Type extends 'lifecycle'
+      ? (this: Feature, event: HookData) => Awaitable<void | Cleanup>
+      : never;
 
 export function createCoreHook<Data, Type extends HookType>(
   data: CreateHookData<Type>
@@ -79,7 +79,7 @@ export function createCoreHook<Data, Type extends HookType>(
         hook,
       },
       ...passthrough,
-    } as UnmarkedFeature<X>);
+    }) as UnmarkedFeature<X>;
 
   Object.defineProperty(hook, 'name', {
     value: `hook:${data.id}`,

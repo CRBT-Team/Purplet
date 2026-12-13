@@ -1,5 +1,5 @@
 import type { PermissionFlagsBits } from 'purplet/types';
-import type { BitfieldResolvable} from '../structures';
+import type { BitfieldResolvable } from '../structures';
 import { PermissionsBitfield } from '../structures';
 
 export interface CommandPermissionsInput {

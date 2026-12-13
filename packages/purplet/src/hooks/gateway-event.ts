@@ -97,10 +97,10 @@ export function $gatewayEvent<K extends keyof GatewayEventData>(
   const intentsToUse = options.noIntents
     ? 0
     : options.dm === 'only'
-    ? dmIntents
-    : options.dm
-    ? intents | dmIntents
-    : intents;
+      ? dmIntents
+      : options.dm
+        ? intents | dmIntents
+        : intents;
 
   return $merge([
     $dispatch(event => {

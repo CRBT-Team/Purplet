@@ -17,7 +17,7 @@ declare const HIDDEN: unique symbol;
 export type PartialClass<
   T extends Class<any>,
   PickedRawProperties extends keyof ConstructorParameters<T>[0],
-  SupportedPartialMethods extends keyof InstanceType<T>
+  SupportedPartialMethods extends keyof InstanceType<T>,
 > = Pick<InstanceType<T>, SupportedPartialMethods> & {
   readonly raw: Pick<ConstructorParameters<T>[0], PickedRawProperties>;
   [HIDDEN]: [T, PickedRawProperties, SupportedPartialMethods];

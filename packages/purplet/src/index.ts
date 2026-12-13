@@ -1,6 +1,6 @@
 // `purplet` public api entry point:
 
-export const VERSION = '__VERSION__';
+export { VERSION } from './version';
 
 export * from '@purplet/utils';
 export * from './lib/OptionBuilder';

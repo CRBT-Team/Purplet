@@ -10,11 +10,13 @@ import type {
   GatewayPresenceUpdateData,
   GatewayReadyDispatchData,
   RESTPutAPIApplicationCommandsJSONBody,
+  RESTPutAPIApplicationGuildCommandsJSONBody,
 } from 'purplet/types';
 import { GatewayDispatchEvents } from 'purplet/types';
 import { rest, setGlobalEnv } from './env';
 import { FeatureLoader } from './FeatureLoader';
 import type { Feature } from './hook';
+import { FEATURE } from './hook';
 import {
   $applicationCommands,
   $dispatch,
@@ -103,7 +105,8 @@ export class GatewayBot {
   #application?: { id: string; flags: ApplicationFlagsBitfield };
   #user?: User;
   #running = false;
-  #cleanupInitializeHook: Cleanup;
+  /** Cleanup functions of running `$initialize` features, so they can be stopped on removal. */
+  #cleanups = new Map<Feature, Cleanup>();
   #cachedIntents?: GatewayIntentBits;
   #cachedPresence?: GatewayPresenceUpdateData;
   #cachedCommandData?: RESTPutAPIApplicationCommandsJSONBody;
@@ -149,7 +152,7 @@ export class GatewayBot {
     this.#running = true;
 
     Logger.debug(`starting gateway bot, guildCommands=${this.options.deployGuildCommands}`);
-    this.#cleanupInitializeHook = await runHook(this.features, $initialize, undefined);
+    await this.initializeFeatures(this.features.features);
     await this.startClient();
   }
 
@@ -259,24 +262,36 @@ export class GatewayBot {
       await rest.applicationCommand.bulkOverwriteGuildApplicationCommands({
         guildId: guild.id,
         applicationId: this.id,
-        body: this.#cachedCommandData!,
+        body: this.#cachedCommandData as RESTPutAPIApplicationGuildCommandsJSONBody,
       });
       Logger.info(`updated commands on ${guild.name}`);
-    } catch (error) {
+    } catch {
       Logger.warn(`could not update commands on ${guild.name} (${guild.id})`);
     }
   }
 
+  private async initializeFeatures(features: readonly Feature[]) {
+    await asyncMap(
+      features.filter(feature => feature[FEATURE].hook.id === $initialize.id),
+      async feature => {
+        this.#cleanups.set(feature, await runHook([feature], $initialize, undefined));
+      }
+    );
+  }
+
+  private async cleanupFeatures(features: readonly Feature[]) {
+    await asyncMap(features, async feature => {
+      await this.#cleanups.get(feature)?.();
+      this.#cleanups.delete(feature);
+    });
+  }
+
   async close() {
-    await Promise.all([
-      //
-      this.#cleanupInitializeHook?.(),
-      this.gateway?.close(),
-    ]);
+    await Promise.all([this.cleanupFeatures([...this.#cleanups.keys()]), this.gateway?.close()]);
   }
 
   async patchFeatures({ add = [], remove = [] }: PatchFeatureInput) {
-    this.features.remove(remove);
+    const coreFeaturesRemoved = this.features.remove(remove);
     const coreFeaturesAdded = this.features.add(add);
 
     Logger.debug(`patching features, ${add.length} add, ${remove.length} remove.`);
@@ -285,8 +300,8 @@ export class GatewayBot {
       return;
     }
 
-    // TODO: clear lifecycle, but maybe that should be done in .remove()?
-    await runHook(coreFeaturesAdded, $initialize, undefined);
+    await this.cleanupFeatures(coreFeaturesRemoved);
+    await this.initializeFeatures(coreFeaturesAdded);
 
     const newIntents = await runHook(this.features, $intents, mergeIntents);
     const newPresence = await runHook(this.features, $presence, mergePresence);

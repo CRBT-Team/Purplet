@@ -37,7 +37,7 @@ interface OptionInputs {
 
 /** @internal This type MUST only be equal to "PASS", if it includes "FAIL" then the above type is incorrect. */
 type AssertOptionInputsCorrect = //
-  typeof ApplicationCommandOptionType[Capitalize<keyof OptionInputs>] extends number
+  (typeof ApplicationCommandOptionType)[Capitalize<keyof OptionInputs>] extends number
     ? 'PASS'
     : 'FAIL';
 
@@ -160,7 +160,7 @@ type OptionBuilderMethod<CurrentOptions, MethodName extends keyof OptionInputs> 
    * `OptionOptions` with, as we perform different type behavior based on whether or not it's
    * required or not.
    */
-  IsRequired extends boolean = false
+  IsRequired extends boolean = false,
 >(
   key: Key,
   desc: string,
@@ -182,9 +182,9 @@ type OptionBuilderMethod<CurrentOptions, MethodName extends keyof OptionInputs> 
            */
           OptionOptions['choices'] extends Record<infer K, string>
             ? string | number extends K
-              ? typeof ApplicationCommandOptionType[Capitalize<MethodName>]
+              ? (typeof ApplicationCommandOptionType)[Capitalize<MethodName>]
               : K
-            : typeof ApplicationCommandOptionType[Capitalize<MethodName>]
+            : (typeof ApplicationCommandOptionType)[Capitalize<MethodName>]
         >
       >
   >
@@ -220,9 +220,10 @@ export type OptionBuilderEntryToUnresolved<X> = X extends ApplicationCommandOpti
     }[X]
   : X;
 /** "Unresolved" refers to the raw `value` property given in an interaction. */
-export type OptionBuilderToUnresolvedObject<X> = X extends OptionBuilderOrType<infer T>
-  ? { [K in keyof T]: OptionBuilderEntryToUnresolved<T[K]> }
-  : never;
+export type OptionBuilderToUnresolvedObject<X> =
+  X extends OptionBuilderOrType<infer T>
+    ? { [K in keyof T]: OptionBuilderEntryToUnresolved<T[K]> }
+    : never;
 /** "PurpletResolved" is used for the object passed to SlashCommandData.handle. */
 export type OptionBuilderEntryToPurpletResolved<X> = X extends ApplicationCommandOptionType
   ? {
@@ -238,6 +239,7 @@ export type OptionBuilderEntryToPurpletResolved<X> = X extends ApplicationComman
     }[X]
   : X;
 /** "PurpletResolved" is used for the object passed to SlashCommandData.handle. */
-export type OptionBuilderToPurpletResolvedObject<X> = X extends OptionBuilderOrType<infer T>
-  ? { [K in keyof T]: OptionBuilderEntryToPurpletResolved<T[K]> }
-  : never;
+export type OptionBuilderToPurpletResolvedObject<X> =
+  X extends OptionBuilderOrType<infer T>
+    ? { [K in keyof T]: OptionBuilderEntryToPurpletResolved<T[K]> }
+    : never;

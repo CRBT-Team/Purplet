@@ -49,7 +49,7 @@ export async function deploy(options: DeployOptions) {
 
     commands = await runHook(bot.features, $applicationCommands, mergeCommands);
 
-    log('info', `Found ${commands.length} (top-level) commands to deploy.`);
+    Logger.info(`Found ${commands.length} (top-level) commands to deploy.`);
   } else {
     commands = [];
   }

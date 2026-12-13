@@ -1,13 +1,8 @@
-import {
-  BitBuffer,
-  BitSerializer,
-  decodeCustomId,
-  encodeCustomId,
-  serializers as S,
-} from '@purplet/serialize';
+import type { BitSerializer } from '@purplet/serialize';
+import { BitBuffer, decodeCustomId, encodeCustomId, serializers as S } from '@purplet/serialize';
 import type {
   APIButtonComponentWithCustomId,
-  APIMessageActionRowComponent,
+  APIComponentInMessageActionRow,
   APISelectMenuComponent,
 } from 'purplet/types';
 import { ComponentType } from 'purplet/types';
@@ -26,7 +21,7 @@ type ComponentResolvable<Component> = JSONResolvable<Omit<Component, 'type' | 'c
 interface MessageComponentOptions<
   Context,
   CreateProps,
-  ComponentType extends APIMessageActionRowComponent
+  ComponentType extends APIComponentInMessageActionRow,
 > {
   type: ComponentType['type'];
   serializer?: BitSerializer<Context>;
@@ -40,20 +35,21 @@ interface MessageComponentOptions<
 type MessageComponentStaticProps<
   Context,
   CreateProps,
-  ComponentType extends APIMessageActionRowComponent
-> = IsUnknown<CreateProps> extends true
-  ? IsUnknown<Context> extends true
-    ? { create(): ComponentType; getCustomId(): string }
-    : { create(context: Context): ComponentType; getCustomId(context: Context): string }
-  : {
-      create(context: Context, props: CreateProps): ComponentType;
-      getCustomId(context: Context): string;
-    };
+  ComponentType extends APIComponentInMessageActionRow,
+> =
+  IsUnknown<CreateProps> extends true
+    ? IsUnknown<Context> extends true
+      ? { create(): ComponentType; getCustomId(): string }
+      : { create(context: Context): ComponentType; getCustomId(context: Context): string }
+    : {
+        create(context: Context, props: CreateProps): ComponentType;
+        getCustomId(context: Context): string;
+      };
 
 function $messageComponent<
   Context,
   CreateProps,
-  ComponentType extends APIMessageActionRowComponent
+  ComponentType extends APIComponentInMessageActionRow,
 >(options: MessageComponentOptions<Context, CreateProps, ComponentType>) {
   let featureId: string;
 
@@ -131,11 +127,10 @@ function $messageComponent<
 
 // specific component types. mainly just alter/restrict types.
 
-interface ButtonMessageComponentOptions<Context, CreateProps>
-  extends Omit<
-    MessageComponentOptions<Context, CreateProps, APIButtonComponentWithCustomId>,
-    'handle' | 'type'
-  > {
+interface ButtonMessageComponentOptions<Context, CreateProps> extends Omit<
+  MessageComponentOptions<Context, CreateProps, APIButtonComponentWithCustomId>,
+  'handle' | 'type'
+> {
   handle(this: ButtonInteraction, context: Context): void;
 }
 
@@ -151,8 +146,10 @@ export function $buttonComponent<Context, CreateProps>(
   });
 }
 
-interface SelectMenuMessageComponentOptions<Context, CreateProps>
-  extends Omit<MessageComponentOptions<Context, CreateProps, APISelectMenuComponent>, 'handle'> {
+interface SelectMenuMessageComponentOptions<Context, CreateProps> extends Omit<
+  MessageComponentOptions<Context, CreateProps, APISelectMenuComponent>,
+  'handle'
+> {
   handle(this: ComponentInteraction, context: Context & { values: string[] }): void;
 }
 

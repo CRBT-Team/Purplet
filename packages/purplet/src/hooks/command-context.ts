@@ -7,7 +7,7 @@ import type {
   PartialUser,
   UserCommandInteraction,
 } from '../structures';
-import type { CommandPermissionsInput} from '../utils/permissions';
+import type { CommandPermissionsInput } from '../utils/permissions';
 import { resolveCommandPermissions } from '../utils/permissions';
 
 export interface ContextCommandOptions extends CommandPermissionsInput {

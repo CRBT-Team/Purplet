@@ -3,7 +3,7 @@ import { Logger, Spinner } from '@paperdave/logger';
 import { asyncMap, unique } from '@paperdave/utils';
 import { watch } from 'chokidar';
 import { EventEmitter } from 'events';
-import type { HmrContext, ModuleNode, Plugin, ViteDevServer } from 'vite';
+import type { EnvironmentModuleNode, HotUpdateOptions, Plugin, ViteDevServer } from 'vite';
 import { createServer } from 'vite';
 import defaultConfig from '../config/default';
 import { errorNoIncludeAndExcludeGuilds, errorNoToken } from './errors';
@@ -23,22 +23,29 @@ export interface DevModeOptions {
   root: string;
 }
 
-function getImportedModules(module: ModuleNode): string[] {
+function getImportedModules(module: EnvironmentModuleNode): string[] {
   return [...module.importers]
     .flatMap(imp => getImportedModules(imp))
     .concat(module.file!)
     .filter(Boolean);
 }
 
-class VitePluginPurpletHMRHook extends EventEmitter implements Plugin {
-  name = 'vite-plugin-purplet-hmr';
+const hmrEvents = new EventEmitter();
 
-  handleHotUpdate(ctx: HmrContext) {
+class VitePluginPurpletHMRHook implements Plugin {
+  name = 'vite-plugin-purplet-hmr';
+  on = hmrEvents.on.bind(hmrEvents);
+
+  // Features are loaded through the SSR environment, so only its module graph matters.
+  hotUpdate(this: { environment: { name: string } }, ctx: HotUpdateOptions) {
+    if (this.environment.name !== 'ssr') {
+      return;
+    }
     const dependants = unique(ctx.modules.map(x => getImportedModules(x)).flat()).map(x =>
       path.normalize(x)
     );
     if (dependants.length > 0) {
-      this.emit('resolvedHotUpdate', dependants);
+      hmrEvents.emit('resolvedHotUpdate', dependants);
     }
   }
 }
@@ -158,7 +165,7 @@ export class DevMode {
         this.viteServer.ssrFixStacktrace(err);
       }
       Logger.error('Uncaught Error (async):');
-      Logger.error(err);
+      Logger.error(err as Error);
     };
 
     process.on('uncaughtException', handler);
@@ -175,7 +182,7 @@ export class DevMode {
   private startSourceCodeWatcher() {
     if (purpletSourceCode.endsWith('packages/purplet/dist')) {
       // Most likely running from inside the monorepo. Maybe we want a better test for this?
-      const watcher = watch(path.join(purpletSourceCode, '*.js')).on('change', () => {
+      const watcher = watch(path.join(purpletSourceCode, '*.mjs')).on('change', () => {
         Logger.warn(
           'Purplet library was modified. Please restart this dev process to continue receiving updates.'
         );
@@ -201,9 +208,10 @@ export class DevMode {
   private async reloadFeatureModule(filename: string) {
     const relativeFilename = path.relative(this.config.paths.features, filename);
 
-    const [features] = await Promise.all([
-      moduleToFeatureArray(relativeFilename, await this.viteServer.ssrLoadModule(filename)),
-    ]);
+    const features = moduleToFeatureArray(
+      relativeFilename,
+      await this.viteServer.ssrLoadModule(filename)
+    );
     await this.bot.patchFeatures({
       add: features,
       remove: this.featureMap.get(filename) ?? [],
