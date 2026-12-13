@@ -1,16 +1,15 @@
-import entrypoint from './entrypoint.ts';
 import type { Adapter } from '../../adapter';
 import { pluginPurpletExternals } from '../../rollup-plugin-purplet-externals';
-import { purpletSourceCode } from '../../../utils/fs';
+import { entrypointsDir } from '../../../utils/entrypoints';
 
-const input = `${purpletSourceCode}/${entrypoint}`;
+const input = `${entrypointsDir}gateway.ts`;
 
 export function gateway(): Adapter {
   return {
     name: 'gateway',
     input,
     config(e) {
-      e.addRollupPlugin(pluginPurpletExternals());
+      e.addRollupPlugin(pluginPurpletExternals(Object.keys(e.config.alias)));
     },
     async adapt(builder) {
       await builder.writeRollup();

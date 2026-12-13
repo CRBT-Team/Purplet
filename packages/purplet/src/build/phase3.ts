@@ -1,24 +1,25 @@
 import path from 'path';
 import { Logger } from '@paperdave/logger';
 import { mkdir, rm } from 'fs/promises';
-import type { OutputOptions, RollupBuild } from 'rollup';
+import type { OutputOptions, RolldownBuild } from 'rolldown';
 import type { Adapter, AdaptEvent } from './adapter';
 import type { ResolvedConfig } from '../config/types';
 
 export interface Phase3Options {
   config: ResolvedConfig;
-  roll: RollupBuild;
+  bundle: RolldownBuild;
   outputConfig: OutputOptions;
   adapter: Adapter;
 }
 
 /** Phase 3 is calling the adapter to write the output. */
-export async function buildPhase3({ config, roll, outputConfig, adapter }: Phase3Options) {
+export async function buildPhase3({ config, bundle, outputConfig, adapter }: Phase3Options) {
   const log = new Logger('build:phase3', { debug: true });
 
   let jsFileLocation: string | undefined;
 
   const buildApi: AdaptEvent = {
+    config,
     log: new Logger('adapter:' + adapter.name, { color: 'cyanBright' }),
     debug: new Logger('adapter:' + adapter.name, { debug: true, color: 'cyan' }),
 
@@ -30,18 +31,19 @@ export async function buildPhase3({ config, roll, outputConfig, adapter }: Phase
     getTempDir: () => config.temp,
 
     async writeRollup(file = path.join(config.paths.build, 'index.js')) {
-      log('writing rollup output to %s', path.relative(process.cwd(), file));
-      const output = await roll.write({
+      log('writing output to %s', path.relative(process.cwd(), file));
+      await bundle.write({
         ...outputConfig,
         file,
       });
       jsFileLocation = file;
-      log('wrote rollup output');
+      log('wrote output');
     },
   };
 
   log('calling adapter');
   await adapter.adapt(buildApi);
+  await bundle.close();
 
   if (!jsFileLocation) {
     Logger.warn('Adapter did not call writeRollup. Build may not actually exist.');

@@ -20,7 +20,7 @@ export async function exists(filename: string) {
   try {
     await access(filename);
     return true;
-  } catch (e) {
+  } catch {
     return false;
   }
 }
@@ -96,7 +96,7 @@ export async function isDirectory(file: string) {
   try {
     const stats = await stat(file);
     return stats.isDirectory();
-  } catch (error) {
+  } catch {
     return false;
   }
 }

@@ -1,7 +1,7 @@
 import path from 'path';
 import { Logger } from '@paperdave/logger';
-import { build } from 'esbuild';
-import { readdir, readFile } from 'fs/promises';
+import { readdir } from 'fs/promises';
+import { pathToFileURL } from 'url';
 import { resolveConfig } from './resolver';
 import type { Config } from './types';
 import { setValidatorBasePath } from './validators';
@@ -26,28 +26,8 @@ export async function loadConfig(root: string) {
     );
   }
 
-  let configPath: string;
-
-  if (matched[0].endsWith('.ts')) {
-    const pkg = JSON.parse(await readFile(path.resolve(root, 'package.json'), 'utf8'));
-    await build({
-      entryPoints: [`${root}/${matched[0]}`],
-      outfile: `${root}/.purplet/transpiled-config.js`,
-      bundle: true,
-      format: 'esm',
-      logLevel: 'silent',
-      external: [
-        'purplet',
-        ...Object.keys(pkg.dependencies ?? {}),
-        ...Object.keys(pkg.devDependencies ?? {}),
-        ...Object.keys(pkg.peerDependencies ?? {}),
-        ...Object.keys(pkg.optionalDependencies ?? {}),
-      ],
-    });
-    configPath = `file:///${root}/.purplet/transpiled-config.js`;
-  } else {
-    configPath = `file:///${root}/${matched[0]}`;
-  }
+  // Node.js 24, Bun and Deno all import TypeScript files natively.
+  const configPath = pathToFileURL(path.resolve(root, matched[0])).href;
 
   try {
     const config: Config = (await import(configPath)).default;

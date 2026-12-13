@@ -18,6 +18,14 @@ export function resolveConfig(root: string, config: Config): ResolvedConfig {
 }
 
 const options = object({
+  adapter: validate<ResolvedConfig['adapter'] | null>(null, (input, keypath) => {
+    if (input !== null && (typeof input !== 'object' || typeof input.adapt !== 'function')) {
+      throw new Error(
+        `${keypath} should be an adapter, such as \`gateway()\` from 'purplet/adapters'`
+      );
+    }
+    return input;
+  }),
   alias: validate<ResolvedConfig['alias']>(def.alias, (input, keypath) => {
     if (typeof input !== 'object' || !input) {
       throw new Error(`${keypath} should be an object`);

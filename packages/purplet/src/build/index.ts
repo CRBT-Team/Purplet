@@ -1,10 +1,8 @@
-import alias from '@rollup/plugin-alias';
-import resolve from '@rollup/plugin-node-resolve';
-import chalk from 'chalk';
 import path from 'path';
-import esbuild from 'rollup-plugin-esbuild';
-import { Logger, Spinner } from '@paperdave/logger';
-import type { OutputOptions } from 'rollup';
+import chalk from 'chalk';
+import { Logger } from '@paperdave/logger';
+import type { Spinner } from '@paperdave/logger';
+import type { InputOptions } from 'rolldown';
 import { gateway } from './adapters/gateway';
 import { buildPhase1 } from './phase1';
 import { buildPhase2 } from './phase2';
@@ -16,54 +14,42 @@ export async function buildPurpletBot(config: ResolvedConfig, spinner?: Spinner)
 
   config.adapter ??= gateway();
 
-  debug('initializing adapter');
-  config.adapter.name ??= config.adapter.name;
-
   if (spinner) {
     spinner.text += ` with the ${chalk.bold(config.adapter.name)} adapter`;
   }
 
-  // Setup common rollup stuff
-  const aliasEntries: Record<string, string> = {};
+  // Options shared by phase 1 and 2.
+  const alias: Record<string, string> = {};
   for (const [key, value] of Object.entries(config.alias)) {
-    aliasEntries[key] = path.resolve(value);
+    alias[key] = path.resolve(value);
   }
-
-  const sharedRollupPlugins = [
-    resolve({
-      extensions: ['.mjs', '.js', '.ts', '.json'],
-      browser: true,
-    }),
-    esbuild({
-      target: 'esnext',
-      platform: 'neutral',
-    }),
-    alias({
-      entries: aliasEntries,
-    }),
-  ];
+  const sharedOptions: InputOptions = {
+    platform: 'node',
+    resolve: {
+      alias,
+      extensions: ['.ts', '.mts', '.js', '.mjs', '.json'],
+    },
+  };
 
   // Phase 1 is building a map of the bot features.
   debug('starting phase 1');
-  const featureScan = await buildPhase1({ config, sharedRollupPlugins });
+  const featureScan = await buildPhase1({ config, sharedOptions });
 
   debug('starting phase 2');
-  const { roll, rollupConfig } = await buildPhase2({
+  const { bundle, rollupConfig } = await buildPhase2({
     config,
     adapter: config.adapter,
-    sharedRollupPlugins,
+    sharedOptions,
     featureScan,
   });
 
   debug('starting phase 3');
   const mainOutput = await buildPhase3({
     config,
-    roll,
-    outputConfig: rollupConfig.output as OutputOptions,
+    bundle,
+    outputConfig: rollupConfig.output ?? {},
     adapter: config.adapter,
   });
 
-  return {
-    mainOutput,
-  };
+  return { mainOutput };
 }

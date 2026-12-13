@@ -1,4 +1,4 @@
-import type { Plugin } from 'rollup';
+import type { Plugin } from 'rolldown';
 import dynamicVirtual from './rollup-plugin-dynamic-virtual';
 
 /** Provides `$$pluginOptions` */

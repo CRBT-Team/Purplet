@@ -5,6 +5,7 @@ import { isUnicodeSupported, Logger, logSymbols, Spinner } from '@paperdave/logg
 import { pathExists } from '@paperdave/utils';
 import { buildPurpletBot } from '../build';
 import { loadConfig } from '../config';
+import { writeTSConfig } from '../config/tsconfig';
 
 export interface BuildOptions {
   root: string;
@@ -13,6 +14,7 @@ export interface BuildOptions {
 export async function buildGateway(options: BuildOptions) {
   const spinner = new Spinner({ text: 'Building Purplet application' });
   const config = await loadConfig(options.root);
+  await writeTSConfig(config);
 
   // Empty build folder
   if (await pathExists(config.paths.build)) {

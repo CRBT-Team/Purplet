@@ -1,31 +1,29 @@
 import { copyFile } from 'fs/promises';
-import entrypoint from './entrypoint.ts';
-import entrypointTypes from './types.entrypoint.d.ts';
 import type { Adapter } from '../../adapter';
 import { pluginPurpletExternals } from '../../rollup-plugin-purplet-externals';
-import { purpletSourceCode } from '../../../utils/fs';
+import { entrypointsDir } from '../../../utils/entrypoints';
 
-const input = `${purpletSourceCode}/${entrypoint}`;
-const types = `${purpletSourceCode}/${entrypointTypes}`;
+const input = `${entrypointsDir}bun.ts`;
+const types = `${entrypointsDir}bun.types.d.ts`;
 
-export interface MiddlewareAdapterOptions {
+export interface BunAdapterOptions {
   /** Default port. can be overridden at runtime with $PORT. defaults to 3000. */
   port?: number;
 }
 
-export function middleware(options: MiddlewareAdapterOptions) {
+export function bun(options: BunAdapterOptions = {}) {
   return {
-    name: 'middleware',
+    name: 'bun',
     input,
     options: {
       port: options.port ?? 3000,
     },
     config(e) {
-      e.addRollupPlugin(pluginPurpletExternals());
+      e.addRollupPlugin(pluginPurpletExternals(Object.keys(e.config.alias)));
     },
     async adapt(builder) {
       await builder.writeRollup();
-      copyFile(types, `${builder.getBuildDir()}/index.d.ts`);
+      await copyFile(types, `${builder.getBuildDir()}/index.d.ts`);
     },
   } as Adapter;
 }

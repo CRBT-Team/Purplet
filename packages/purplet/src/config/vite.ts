@@ -31,8 +31,10 @@ export async function createViteConfig(config: ResolvedConfig, mode: 'developmen
     },
     ssr: {
       ...userViteConfig.ssr,
-      external: unique([...(userViteConfig.ssr?.external ?? []), 'purplet', 'discord-api-types']),
-      format: 'esm',
+      external:
+        userViteConfig.ssr?.external === true
+          ? true
+          : unique([...(userViteConfig.ssr?.external ?? []), 'purplet', 'discord-api-types']),
     },
     resolve: {
       ...userViteConfig.resolve,

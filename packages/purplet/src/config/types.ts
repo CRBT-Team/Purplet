@@ -28,4 +28,4 @@ export interface ResolvedConfig {
 export const RUNTIME_CONFIG_KEYS = ['allowedMentions', 'lang', 'injectLogger'] as const;
 
 export type Config = ForceSimplify<DeepPartial<Omit<ResolvedConfig, 'root' | 'temp'>>>;
-export type RuntimeConfig = Pick<ResolvedConfig, typeof RUNTIME_CONFIG_KEYS[number]>;
+export type RuntimeConfig = Pick<ResolvedConfig, (typeof RUNTIME_CONFIG_KEYS)[number]>;

@@ -1,6 +1,6 @@
 import { Logger } from '@paperdave/logger';
 import type { Awaitable } from '@paperdave/utils';
-import type { Plugin } from 'rollup';
+import type { Plugin } from 'rolldown';
 
 export interface VirtualEntry {
   match: RegExp;

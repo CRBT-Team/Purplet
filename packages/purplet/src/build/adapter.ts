@@ -1,11 +1,11 @@
 import type { LogFunction } from '@paperdave/logger';
 import type { Awaitable, Immutable } from '@paperdave/utils';
-import type { InputOptionsWithPlugins, OutputOptions, Plugin } from 'rollup';
+import type { InputOptions, OutputOptions, Plugin } from 'rolldown';
 import type { ResolvedConfig } from '../config/types';
 
-export interface PurpletRollupOptions extends InputOptionsWithPlugins {
-  // This is included for compatibility with config files but ignored by rollup.rollup
-  output?: OutputOptions | OutputOptions[];
+export interface PurpletRollupOptions extends InputOptions {
+  // Output options, passed to `bundle.write()` by `writeRollup`.
+  output?: OutputOptions;
 }
 
 export interface Adapter {
@@ -21,6 +21,7 @@ export interface Adapter {
 
 export interface RollupConfigEvent {
   config: Immutable<ResolvedConfig>;
+  /** The Rolldown options, which can be mutated. */
   rollup: PurpletRollupOptions;
 
   addRollupPlugin(plugin: Plugin): void;
@@ -33,12 +34,12 @@ export interface AdaptEvent {
   log: LogFunction;
   debug: LogFunction;
 
-  rimraf(dir: string): void;
-  mkdirp(dir: string): void;
+  rimraf(dir: string): Promise<void>;
+  mkdirp(dir: string): Promise<unknown>;
 
   getBuildDir(): string;
   getTempDir(): string;
   getSourceDir(): string;
 
-  writeRollup(distDir?: string): Promise<void>;
+  writeRollup(file?: string): Promise<void>;
 }

@@ -1,6 +1,6 @@
 import path from 'path';
 import { unique } from '@paperdave/utils';
-import type { Plugin } from 'rollup';
+import type { Plugin } from 'rolldown';
 import dynamicVirtual from './rollup-plugin-dynamic-virtual';
 import type { ResolvedConfig } from '../config/types';
 import type { FeatureScan } from '../internal';

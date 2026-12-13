@@ -1,6 +1,7 @@
-import type { Plugin } from 'rollup';
+import type { Plugin } from 'rolldown';
 import dynamicVirtual from './rollup-plugin-dynamic-virtual';
-import { ResolvedConfig, RUNTIME_CONFIG_KEYS } from '../config/types';
+import type { ResolvedConfig } from '../config/types';
+import { RUNTIME_CONFIG_KEYS } from '../config/types';
 
 /** Provides `$$config` */
 export function pluginConfig(config: ResolvedConfig): Plugin {
