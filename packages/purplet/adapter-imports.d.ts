@@ -1,3 +1,5 @@
+// Types for the virtual modules available to adapter entrypoints, see `src/build/rollup-plugin-*`.
+
 declare module '$$config' {
   const config: import('./src/config/types').RuntimeConfig;
   export default config;
@@ -14,25 +16,16 @@ declare module '$$features/*' {
 }
 
 declare module '$$options' {
-  const any: any;
-  export = any;
+  const options: any;
+  export default options;
 }
 
 declare module '$$adapter' {
-  const data: typeof import('./src/lib/GatewayBot') &
-    Pick<typeof import('./src/lib/env'), 'setGlobalEnv' | 'setRestOptions'>;
-  export = data;
-
+  export const GatewayBot: typeof import('./src/lib/GatewayBot').GatewayBot;
+  export type GatewayBot = import('./src/lib/GatewayBot').GatewayBot;
   export type GatewayBotOptions = import('./src/lib/GatewayBot').GatewayBotOptions;
-
-  export function handleInteraction(request: Request, publicKey: Uint8Array): Promise<Response>;
-}
-
-declare module '*entrypoint.ts' {
-  const data: string;
-  export default data;
-}
-declare module '*entrypoint.d.ts' {
-  const data: string;
-  export default data;
+  export const setGlobalEnv: typeof import('./src/lib/env').setGlobalEnv;
+  export const setRestOptions: typeof import('./src/lib/env').setRestOptions;
+  export const handleInteraction: typeof import('./entrypoints/runtime').handleInteraction;
+  export const verifyRequest: typeof import('./entrypoints/runtime').verifyRequest;
 }

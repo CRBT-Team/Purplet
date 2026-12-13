@@ -8,10 +8,9 @@ export * from './utils/arraybuffer';
 export * from './utils/build-phase-1';
 export * from './utils/feature';
 export * from './utils/is-directly-run';
+export * from './utils/dotenv';
 export * from './cli/errors';
 export * from '@paperdave/logger';
-
-export async function importPolyfill() {
-  // @ts-expect-error - this module exports nothing, creating a ts error here.
-  await import('@purplet/polyfill/src/polyfill.mjs');
-}
+export { $interaction } from './lib/hook-core';
+export * from './lib/hook-run';
+export { createInteraction } from './structures';
