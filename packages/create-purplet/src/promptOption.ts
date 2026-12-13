@@ -1,7 +1,8 @@
 import c from 'chalk';
-import prompts, { PromptObject } from 'prompts';
+import type { PromptObject } from 'prompts';
+import prompts from 'prompts';
 import { cli } from '.';
-import { ProjectConfig } from './types';
+import type { ProjectConfig } from './types';
 
 export async function promptOption<T extends keyof ProjectConfig>(
   optionName: T,

@@ -22,8 +22,8 @@ export type JSONResolvable<Target extends JSONValue> =
   | (Target extends Array<infer V>
       ? Array<JSONResolvable<V>>
       : Target extends Record<string, JSONValue>
-      ? { [K in keyof Target]: JSONResolvable<Target[K]> }
-      : Target);
+        ? { [K in keyof Target]: JSONResolvable<Target[K]> }
+        : Target);
 
 /**
  * Resolves a non-plain object to a plain one. See `Plain` and `PlainResolvable`. Somewhat faster

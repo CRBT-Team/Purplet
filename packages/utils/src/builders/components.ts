@@ -1,15 +1,15 @@
 import type {
   APIActionRowComponent,
-  APIActionRowComponentTypes,
-  APIMessageActionRowComponent,
-  APIModalActionRowComponent,
+  APIComponentInActionRow,
+  APIComponentInMessageActionRow,
+  APIComponentInModalActionRow,
   APIModalInteractionResponseCallbackData,
 } from 'discord-api-types/v10';
 import { ComponentType } from 'discord-api-types/v10';
 import type { JSONResolvable } from '../json';
 import { toJSONValue } from '../json';
 
-abstract class ComponentBuilder<Type extends APIActionRowComponentTypes> {
+abstract class ComponentBuilder<Type extends APIComponentInActionRow> {
   protected components: Array<APIActionRowComponent<Type>> = [];
 
   /**
@@ -24,11 +24,11 @@ abstract class ComponentBuilder<Type extends APIActionRowComponentTypes> {
         components: resolved,
       });
     } else if (resolved.type === ComponentType.ActionRow) {
-      this.components.push(resolved);
+      this.components.push(resolved as APIActionRowComponent<Type>);
     } else {
       this.components.push({
         type: ComponentType.ActionRow,
-        components: [resolved],
+        components: [resolved as Type],
       });
     }
     return this;
@@ -54,13 +54,13 @@ abstract class ComponentBuilder<Type extends APIActionRowComponentTypes> {
   }
 }
 
-export class MessageComponentBuilder extends ComponentBuilder<APIMessageActionRowComponent> {
+export class MessageComponentBuilder extends ComponentBuilder<APIComponentInMessageActionRow> {
   toJSON() {
     return this.components.filter(c => c.components.length > 0);
   }
 }
 
-export class ModalComponentBuilder extends ComponentBuilder<APIModalActionRowComponent> {
+export class ModalComponentBuilder extends ComponentBuilder<APIComponentInModalActionRow> {
   #modalTitle = 'Modal';
 
   setTitle(title: string) {

@@ -87,16 +87,19 @@ export class Fetcher {
     if (subBucket.timer) {
       return;
     }
-    subBucket.timer = setTimeout(() => {
-      subBucket.timer = undefined;
-      subBucket.remaining = bucket.limit;
-      subBucket.refresh = Infinity;
-      if (subBucket.queue.length > 0) {
-        subBucket.remaining--;
-        const entry = subBucket.queue.shift()!;
-        this.runRequest(entry).catch(entry.reject);
-      }
-    }, subBucket.refresh - Date.now());
+    subBucket.timer = setTimeout(
+      () => {
+        subBucket.timer = undefined;
+        subBucket.remaining = bucket.limit;
+        subBucket.refresh = Infinity;
+        if (subBucket.queue.length > 0) {
+          subBucket.remaining--;
+          const entry = subBucket.queue.shift()!;
+          this.runRequest(entry).catch(entry.reject);
+        }
+      },
+      Math.max(0, subBucket.refresh - Date.now())
+    );
   }
 
   private setGlobalTimer(time: number) {
@@ -201,7 +204,7 @@ export class Fetcher {
     let error;
     try {
       error = new DiscordAPIError(JSON.parse(text), response);
-    } catch (e) {
+    } catch {
       error = new Error(text);
     }
     throw error;

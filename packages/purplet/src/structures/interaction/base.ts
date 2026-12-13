@@ -21,7 +21,10 @@ export abstract class Interaction<Data extends APINonPingInteraction = APINonPin
   #onRespond: InteractionResponseHandler | undefined;
   #replied = false;
 
-  constructor(readonly raw: Data, onRespond?: InteractionResponseHandler) {
+  constructor(
+    readonly raw: Data,
+    onRespond?: InteractionResponseHandler
+  ) {
     this.#onRespond = onRespond;
   }
 

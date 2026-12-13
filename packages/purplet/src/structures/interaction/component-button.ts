@@ -1,10 +1,10 @@
-import type { APIInteraction, APIMessageComponentButtonInteraction} from 'purplet/types';
+import type { APIInteraction, APIMessageComponentButtonInteraction } from 'purplet/types';
 import { ComponentType } from 'purplet/types';
 import { ComponentInteraction } from './component';
 import { createInstanceofGuard } from '../../utils/class';
 
 export class ButtonInteraction<
-  Data extends APIMessageComponentButtonInteraction = APIMessageComponentButtonInteraction
+  Data extends APIMessageComponentButtonInteraction = APIMessageComponentButtonInteraction,
 > extends ComponentInteraction<Data> {
   static is = createInstanceofGuard(ButtonInteraction);
 

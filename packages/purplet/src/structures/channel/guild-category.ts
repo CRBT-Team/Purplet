@@ -4,7 +4,7 @@ import type { PartialClass } from '../../utils/class';
 import { createInstanceofGuard, createPartialClass } from '../../utils/class';
 
 export class CategoryChannel<
-  Data extends APIGuildCategoryChannel = APIGuildCategoryChannel
+  Data extends APIGuildCategoryChannel = APIGuildCategoryChannel,
 > extends GuildChannelBase<Data> {
   static is = createInstanceofGuard(CategoryChannel);
 }

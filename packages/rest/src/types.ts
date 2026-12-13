@@ -1,6 +1,6 @@
 import type { BlobResolvable } from '@purplet/utils';
 
-export { BlobResolvable };
+export type { BlobResolvable };
 
 export type HTTPMethod = 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH' | 'HEAD' | 'OPTIONS';
 export type TokenType = 'Bot' | 'Bearer';
@@ -37,8 +37,10 @@ export interface RequestOptions<Body = unknown, Query = Record<never, never>> {
   reason?: string;
 }
 
-export interface RequestOptionsWithMethod<Body = unknown, Query = Record<never, never>>
-  extends RequestOptions<Body, Query> {
+export interface RequestOptionsWithMethod<
+  Body = unknown,
+  Query = Record<never, never>,
+> extends RequestOptions<Body, Query> {
   method: HTTPMethod;
 }
 

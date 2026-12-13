@@ -4,10 +4,12 @@ import type { Dict, ForceSimplify } from '@paperdave/utils';
 import type { Rest } from './Rest';
 import type { HTTPMethod, RawFile } from './types';
 
+type EmptyObject = {};
+
 interface RouteMeta {
   method: HTTPMethod;
   route: string | ((...args: string[]) => string);
-  params?: Params[];
+  params?: string[];
   body?: unknown;
   query?: unknown;
   result?: unknown;
@@ -35,13 +37,13 @@ type MakeEmptyOptional<T> = ForceSimplify<
   Pick<T, NonEmptyKeys<T>> & Partial<Pick<T, EmptyKeys<T>>>
 >;
 
-type RouteGroup<Routes extends Dict<RouteMeta>> = {
+export type RouteGroup<Routes extends Dict<RouteMeta>> = {
   [K in keyof Routes]: RemoveParamIfEmpty<
     (
       options: MakeEmptyOptional<
-        Record<Routes[K]['params'][number], string> &
-          (Routes[K]['body'] extends Dict<unknown> ? { body: Routes[K]['body'] } : EmptyObject) &
-          (Routes[K]['query'] extends Dict<unknown> ? { query: Routes[K]['query'] } : EmptyObject) &
+        Record<NonNullable<Routes[K]['params']>[number], string> &
+          (unknown extends Routes[K]['body'] ? EmptyObject : { body: Routes[K]['body'] }) &
+          (unknown extends Routes[K]['query'] ? EmptyObject : { query: Routes[K]['query'] }) &
           (Routes[K]['file'] extends true ? { files?: RawFile[] } : EmptyObject) &
           (Routes[K]['reason'] extends true ? { reason?: string } : EmptyObject)
       >

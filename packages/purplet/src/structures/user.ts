@@ -1,5 +1,11 @@
 import type { Immutable } from '@paperdave/utils';
 import type { ImageURLOptions } from '@purplet/utils';
+import {
+  formatDefaultUserAvatarURL,
+  formatUserAvatarURL,
+  formatUserBannerURL,
+  getDefaultAvatarIndex,
+} from '@purplet/utils';
 import type { APIUser } from 'purplet/types';
 import { UserFlagsBitfield } from './bit-field';
 import type { Interaction } from './interaction';
@@ -57,10 +63,10 @@ export class User {
     return flags.hasHypeSquadOnlineHouse1
       ? 'bravery'
       : flags.hasHypeSquadOnlineHouse2
-      ? 'brilliance'
-      : flags.hasHypeSquadOnlineHouse3
-      ? 'balance'
-      : null;
+        ? 'brilliance'
+        : flags.hasHypeSquadOnlineHouse3
+          ? 'balance'
+          : null;
   }
 
   get isBot() {
@@ -68,17 +74,17 @@ export class User {
   }
 
   get defaultAvatarURL() {
-    return rest.cdn.defaultAvatar(parseInt(this.discriminator, 10) % 5);
+    return formatDefaultUserAvatarURL(getDefaultAvatarIndex(this.raw));
   }
 
   avatarURL(options: ImageURLOptions = {}) {
     return this.avatarHash
-      ? rest.cdn.avatar(this.id, this.avatarHash, options)
+      ? formatUserAvatarURL(this.id, this.avatarHash, options)
       : this.defaultAvatarURL;
   }
 
   bannerURL(options: ImageURLOptions = {}) {
-    return this.bannerHash ? rest.cdn.banner(this.id, this.bannerHash, options) : null;
+    return this.bannerHash ? formatUserBannerURL(this.id, this.bannerHash, options) : null;
   }
 
   // TODO: uncomment and tweak when released.
@@ -133,7 +139,10 @@ export type EmptyUser = PartialClass<
 export const EmptyUser = createPartialClass<EmptyUser>(User);
 
 export class InteractionExecutingUser extends PartialUser {
-  constructor(readonly raw: APIUser, readonly interaction: Interaction) {
+  constructor(
+    readonly raw: APIUser,
+    readonly interaction: Interaction
+  ) {
     super(raw);
   }
 

@@ -29,8 +29,10 @@ export type CreateMessageData =
 
 export type CreateInteractionMessageData = CreateMessageData & { ephemeral?: boolean };
 
-export interface CreateMessageObject
-  extends Omit<CamelCasedValue<RESTPostAPIChannelMessageJSONBody>, 'attachments'> {
+export interface CreateMessageObject extends Omit<
+  CamelCasedValue<RESTPostAPIChannelMessageJSONBody>,
+  'attachments'
+> {
   attachments?: CreateMessageAttachment[];
 }
 

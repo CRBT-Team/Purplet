@@ -1,15 +1,11 @@
-import type {
-  APIInteraction,
-  APIUserApplicationCommandInteraction} from 'purplet/types';
-import {
-  ApplicationCommandType,
-} from 'purplet/types';
+import type { APIInteraction, APIUserApplicationCommandInteraction } from 'purplet/types';
+import { ApplicationCommandType } from 'purplet/types';
 import { CommandInteraction } from './command';
 import { ContextCommandInteraction } from './command-context';
 import { createInstanceofGuard } from '../../utils/class';
 
 export class UserCommandInteraction<
-  Data extends APIUserApplicationCommandInteraction = APIUserApplicationCommandInteraction
+  Data extends APIUserApplicationCommandInteraction = APIUserApplicationCommandInteraction,
 > extends ContextCommandInteraction<Data> {
   static is = createInstanceofGuard(UserCommandInteraction);
 

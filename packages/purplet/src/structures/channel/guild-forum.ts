@@ -1,10 +1,10 @@
 import type { APIGuildForumChannel } from 'purplet/types';
-import { GuildTextChannel } from './guild-text';
+import { GuildChannelBase } from './base-guild';
 import { createInstanceofGuard } from '../../utils/class';
 
 /** UNDOCUMENTED. */
 export class ForumChannel<
-  Data extends APIGuildForumChannel = APIGuildForumChannel
-> extends GuildTextChannel<Data> {
+  Data extends APIGuildForumChannel = APIGuildForumChannel,
+> extends GuildChannelBase<Data> {
   static is = createInstanceofGuard(ForumChannel);
 }

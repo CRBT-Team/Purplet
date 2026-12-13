@@ -1,14 +1,14 @@
 import type { ImageURLOptions } from '@purplet/utils';
+import { formatChannelIconURL } from '@purplet/utils';
 import type { APIGroupDMChannel } from 'purplet/types';
 import { TextChannel } from './base-text';
 import { User } from '../user';
-import { rest } from '../../env';
 import { createInstanceofGuard } from '../../utils/class';
 
 type APIGroupDMChannelFixed = Omit<APIGroupDMChannel, 'name'> & { name?: string };
 
 export class GroupDMChannel<
-  Data extends APIGroupDMChannelFixed = APIGroupDMChannelFixed
+  Data extends APIGroupDMChannelFixed = APIGroupDMChannelFixed,
 > extends TextChannel<Data> {
   static is = createInstanceofGuard(GroupDMChannel);
 
@@ -30,6 +30,6 @@ export class GroupDMChannel<
   }
 
   iconURL(options: ImageURLOptions = {}) {
-    return this.iconHash ? rest.cdn.channelIcon(this.id, this.iconHash, options) : null;
+    return this.iconHash ? formatChannelIconURL(this.id, this.iconHash, options) : null;
   }
 }

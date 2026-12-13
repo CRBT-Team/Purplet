@@ -10,7 +10,10 @@ import { createPartialClass } from '../utils/class';
 import { toJSONValue } from '../utils/json';
 
 export class InteractionMessage extends Message {
-  constructor(readonly raw: Immutable<APIMessage>, readonly interaction: Interaction) {
+  constructor(
+    readonly raw: Immutable<APIMessage>,
+    readonly interaction: Interaction
+  ) {
     super(raw);
   }
 
@@ -55,7 +58,10 @@ export const InteractionMessagePartial =
   createPartialClass<InteractionMessagePartial>(InteractionMessage);
 
 export class OriginalInteractionMessage extends InteractionMessage {
-  constructor(readonly raw: Immutable<APIMessage>, interaction: Interaction) {
+  constructor(
+    readonly raw: Immutable<APIMessage>,
+    interaction: Interaction
+  ) {
     super(raw, interaction);
   }
 

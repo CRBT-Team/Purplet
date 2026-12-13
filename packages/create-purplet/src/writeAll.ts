@@ -7,7 +7,7 @@ import { sortPackageJson } from 'sort-package-json';
 import { copy } from './fs';
 import { handleESLint } from './options/eslint';
 import { handlePrettier, prettierConfig } from './options/prettier';
-import { ProjectConfig } from './types';
+import type { ProjectConfig } from './types';
 
 export async function writeAll(config: ProjectConfig, templatesRoot: string) {
   const { eslint, prettier, root, template } = config;

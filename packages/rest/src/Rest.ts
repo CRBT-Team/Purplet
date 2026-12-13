@@ -22,7 +22,7 @@ import {
 import type { RequestOptions, RequestOptionsWithMethod, RestOptions, TokenType } from './types';
 
 const sourceURL = 'https://github.com/CRBT-Team/Purplet/tree/main/packages/rest';
-const version = '__VERSION__';
+import { VERSION as version } from './version';
 const defaultUserAgent = `DiscordBot (${sourceURL}, ${version})`;
 
 const methodsWithBody = new Set(['POST', 'PUT', 'PATCH']);
@@ -102,8 +102,8 @@ export class Rest {
     let body: BodyInit | undefined = options.body
       ? JSON.stringify(options.body)
       : methodsWithBody.has(options.method)
-      ? '{}'
-      : undefined;
+        ? '{}'
+        : undefined;
 
     if (options.files && options.files.length > 0) {
       // Files are to be sent as multipart/form-data as specified by

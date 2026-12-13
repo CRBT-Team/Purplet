@@ -1,14 +1,10 @@
-import type {
-  APIInteraction,
-  APIMessageComponentSelectMenuInteraction} from 'purplet/types';
-import {
-  ComponentType,
-} from 'purplet/types';
+import type { APIInteraction, APIMessageComponentSelectMenuInteraction } from 'purplet/types';
+import { ComponentType } from 'purplet/types';
 import { ComponentInteraction } from './component';
 import { createInstanceofGuard } from '../../utils/class';
 
 export class SelectMenuInteraction<
-  Data extends APIMessageComponentSelectMenuInteraction = APIMessageComponentSelectMenuInteraction
+  Data extends APIMessageComponentSelectMenuInteraction = APIMessageComponentSelectMenuInteraction,
 > extends ComponentInteraction<Data> {
   static is = createInstanceofGuard(SelectMenuInteraction);
 

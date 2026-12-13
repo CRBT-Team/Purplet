@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 /* eslint-disable no-console */
 import c from 'chalk';
 import dedent from 'dedent';
@@ -142,11 +143,11 @@ console.log(dedent`
   )}
 
     ${c.whiteBright('$')} ${c.cyanBright('cd')} ${c.greenBright(
-  path.relative(process.cwd(), config.root)
-)}
+      path.relative(process.cwd(), config.root)
+    )}
     ${c.whiteBright('$')} ${c.cyanBright(packageManager)}${c.greenBright(
-  `${packageManager === 'yarn' ? '' : ' install'}`
-)}
+      `${packageManager === 'yarn' ? '' : ' install'}`
+    )}
 
   Before you can run your bot, you need to create an ${c.cyanBright('.env')} file with a Discord
   bot token, which can be created at ${c.magentaBright(
@@ -159,8 +160,8 @@ console.log(dedent`
   Once that is setup, you can start developing your bot by running:
 
     ${c.whiteBright('$')} ${c.cyanBright(packageManager)} ${c.greenBright(
-  `${packageManager === 'npm' ? 'run ' : ''}dev`
-)}
+      `${packageManager === 'npm' ? 'run ' : ''}dev`
+    )}
 
   Purplet Documentation: ${c.magentaBright('https://purplet.js.org/docs/getting-started')}
   Discord Server: ${c.magentaBright('https://discord.gg/BFkHA8P7rh')}

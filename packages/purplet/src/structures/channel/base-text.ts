@@ -8,7 +8,7 @@ import type { PartialClass } from '../../utils/class';
 import { createPartialClass } from '../../utils/class';
 
 export class TextChannel<
-  Data extends APITextBasedChannel<TextChannelType> = APITextBasedChannel<TextChannelType>
+  Data extends APITextBasedChannel<TextChannelType> = APITextBasedChannel<TextChannelType>,
 > extends Channel<Data> {
   async createMessage(message: CreateMessageData) {
     const { message: body, files } = resolveCreateMessageData(message);

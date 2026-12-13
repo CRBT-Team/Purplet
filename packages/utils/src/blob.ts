@@ -44,10 +44,10 @@ export async function toBlob(data: BlobResolvable): Promise<Blob> {
     let read;
     do {
       read = await stream.read();
-      read.value && values.push(read.value);
+      if (read.value) values.push(read.value);
     } while (!read.done);
 
-    return new Blob(values);
+    return new Blob(values as BlobPart[]);
   }
   if (isAsyncIterable(data)) {
     const values = [];
@@ -56,7 +56,7 @@ export async function toBlob(data: BlobResolvable): Promise<Blob> {
       values.push(value);
     }
 
-    return new Blob(values);
+    return new Blob(values as BlobPart[]);
   }
-  return new Blob([data]);
+  return new Blob([data as BlobPart]);
 }

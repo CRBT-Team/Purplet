@@ -5,7 +5,7 @@ import { readdir } from 'node:fs/promises';
 import { checkEmpty } from './fs';
 import { getTemplates } from './getTemplates';
 import { promptOption } from './promptOption';
-import { ProjectConfig } from './types';
+import type { ProjectConfig } from './types';
 
 export async function createConfig(templatesRoot: string) {
   const config = {} as ProjectConfig;

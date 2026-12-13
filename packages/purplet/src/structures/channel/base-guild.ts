@@ -1,10 +1,10 @@
-import type { APIGuildChannel, ChannelType } from 'purplet/types';
+import type { APIGuildChannel, GuildChannelType } from 'purplet/types';
 import { Channel } from './base';
 import { EmptyCategoryChannel } from './guild-category';
 import { EmptyGuild } from '../guild';
 
 export class GuildChannelBase<
-  Data extends APIGuildChannel<ChannelType> = APIGuildChannel<ChannelType>
+  Data extends APIGuildChannel<GuildChannelType> = APIGuildChannel<GuildChannelType>,
 > extends Channel<Data> {
   get guild() {
     // TODO: make sure this never returns null. type wise, and also implementation wise. Any partial version of a guild channel should include the guild
@@ -16,10 +16,9 @@ export class GuildChannelBase<
   }
 
   get position() {
-    return this.raw.position!;
+    return (this.raw as { position?: number }).position ?? 0;
   }
 
-  // @ts-expect-error uaudsfhfdj ugh itl be rewritten ig
   get parent(): EmptyCategoryChannel | null {
     return this.raw.parent_id ? new EmptyCategoryChannel({ id: this.raw.parent_id }) : null;
   }

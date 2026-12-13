@@ -6,7 +6,8 @@ import { applyInteractionResponseMixins, createInteractionMixinList } from './re
 import { createInstanceofGuard } from '../../utils/class';
 
 export class AutocompleteInteraction<
-  Data extends APIApplicationCommandAutocompleteInteraction = APIApplicationCommandAutocompleteInteraction
+  Data extends APIApplicationCommandAutocompleteInteraction =
+    APIApplicationCommandAutocompleteInteraction,
 > extends Interaction<Data> {
   static is = createInstanceofGuard(AutocompleteInteraction);
 

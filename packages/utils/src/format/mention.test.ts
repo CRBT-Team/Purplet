@@ -1,5 +1,5 @@
 import dayjs from 'dayjs';
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test } from 'vite-plus/test';
 import { TimestampFormat, timestampMention } from './mentions';
 
 describe('timestampMention', () => {

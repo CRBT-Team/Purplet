@@ -8,7 +8,8 @@ import { CommandInteraction } from './command';
 import { createInstanceofGuard } from '../../utils/class';
 
 export class SlashCommandInteraction<
-  Data extends APIChatInputApplicationCommandInteraction = APIChatInputApplicationCommandInteraction
+  Data extends APIChatInputApplicationCommandInteraction =
+    APIChatInputApplicationCommandInteraction,
 > extends CommandInteraction<Data> {
   static is = createInstanceofGuard(SlashCommandInteraction);
 

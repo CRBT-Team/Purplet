@@ -1,6 +1,11 @@
 import type { APIUser } from 'discord-api-types/payloads';
 import type { ImageURLOptions } from './cdn';
-import { formatDefaultUserAvatarURL, formatGuildMemberAvatarURL, formatUserAvatarURL } from './cdn';
+import {
+  formatDefaultUserAvatarURL,
+  formatGuildMemberAvatarURL,
+  formatUserAvatarURL,
+  getDefaultAvatarIndex,
+} from './cdn';
 
 /**
  * Given a user object, attempts to resolve an avatar url from it, falling back to a default profile
@@ -12,7 +17,7 @@ export function resolveUserAvatarURL(
   opts?: ImageURLOptions
 ) {
   if (!user.avatar || !user.id) {
-    return formatDefaultUserAvatarURL(user.discriminator ?? 0);
+    return formatDefaultUserAvatarURL(getDefaultAvatarIndex(user));
   }
 
   return formatUserAvatarURL(user.id, user.avatar, opts);

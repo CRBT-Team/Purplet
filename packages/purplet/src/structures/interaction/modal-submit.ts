@@ -1,22 +1,16 @@
 import type {
   APIInteraction,
   APIMessageComponentSelectMenuInteraction,
-  APIModalSubmitInteraction} from 'purplet/types';
-import {
-  ComponentType,
-  InteractionType,
+  APIModalSubmitInteraction,
 } from 'purplet/types';
+import { ComponentType, InteractionType } from 'purplet/types';
 import { Interaction } from './base';
-import type {
-  InteractionResponseMixin} from './response';
-import {
-  applyInteractionResponseMixins,
-  createInteractionMixinList
-} from './response';
+import type { InteractionResponseMixin } from './response';
+import { applyInteractionResponseMixins, createInteractionMixinList } from './response';
 import { createInstanceofGuard } from '../../utils/class';
 
 export class ModalSubmitInteraction<
-  Data extends APIModalSubmitInteraction = APIModalSubmitInteraction
+  Data extends APIModalSubmitInteraction = APIModalSubmitInteraction,
 > extends Interaction<Data> {
   static is = createInstanceofGuard(ModalSubmitInteraction);
 
@@ -40,8 +34,9 @@ export class ModalSubmitInteraction<
       return null;
     }
 
-    for (const row of this.raw.data.components) {
-      for (const component of row.components) {
+    // Rows are either action rows (legacy) or labels, which wrap a single component.
+    for (const row of this.raw.data.components as any[]) {
+      for (const component of row.components ?? (row.component ? [row.component] : [])) {
         if (component.custom_id === customId) {
           return component;
         }
@@ -74,4 +69,4 @@ const allowedMethods = createInteractionMixinList([
 ]);
 
 applyInteractionResponseMixins(ModalSubmitInteraction, allowedMethods);
-export type ModalSubmitInteraction = InteractionResponseMixin<typeof allowedMethods>
+export interface ModalSubmitInteraction extends InteractionResponseMixin<typeof allowedMethods> {}

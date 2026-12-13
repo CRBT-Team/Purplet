@@ -1,6 +1,6 @@
 import type { Class } from '@paperdave/utils';
 import type { APIChannel, ChannelType } from 'purplet/types';
-import type { Channel } from '../..';
+import type { Channel } from './base';
 
 export const channelClasses = new Map<ChannelType, Class<Channel>>();
 

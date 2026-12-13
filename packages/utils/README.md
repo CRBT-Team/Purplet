@@ -44,7 +44,12 @@ console.log(`I'm ${userMention(user)}`); // I'm <@778616916092125206>
 
 ```ts
 import { APIMessage } from 'discord-api-types/v10';
-import { JSONResolvable, toJSONValue, MessageComponentBuilder, createLinkButton } from '@purplet/utils';
+import {
+  JSONResolvable,
+  toJSONValue,
+  MessageComponentBuilder,
+  createLinkButton,
+} from '@purplet/utils';
 import { Rest } from '@purplet/rest';
 
 const messageData: JSONResolvable<APIMessage> = {
@@ -54,19 +59,19 @@ const messageData: JSONResolvable<APIMessage> = {
     .addInline(createLinkButton('Discord', 'https://discord.gg/C7fpBDJDtC')),
 };
 
-messageData.components // a MessageComponentBuilder instance
+messageData.components; // a MessageComponentBuilder instance
 
 // toJSONValue flattens the object without converting to a string.
 // use `JSON.stringify` if you need a string value.
 const rawMessage = toJSONValue(messageData);
 
-messageData.components // an array of JSON objects.
+messageData.components; // an array of JSON objects.
 
 const rest = new Rest({ token: '<token>' });
 rest.channel.createMessage({
   channelId: '<channel>',
   // Most Purplet APIs accept JSONResolvable variants directly. The
   // manual step is only shown to illustrate the concept.
-  body: rawMessage
+  body: rawMessage,
 });
 ```

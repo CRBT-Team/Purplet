@@ -1,59 +1,27 @@
-// TODO: Write this test
-export {};
-// // tests/demo.js
-// import * as assert from 'uvu/assert';
-// import { UserFlags } from 'purplet/types';
-// import { test } from 'uvu';
-// import { UserFlagsBitfield } from './bit-field';
+import { describe, expect, test } from 'vite-plus/test';
+import { GatewayIntentBits, PermissionFlagsBits } from 'purplet/types';
+import { IntentsBitfield, PermissionsBitfield } from './bit-field';
 
-// // test('bitfield.has', () => {
-// //   const field = new Bitfield(0b100110);
-// //   assert.equal(field.has(1), false);
-// //   assert.equal(field.has(2), true);
-// //   assert.equal(field.has(4), true);
-// //   assert.equal(field.has(8), false);
-// //   assert.equal(field.has(16), false);
-// //   assert.equal(field.has(32), true);
-// // });
-// // test('bitfield.toArray()', () => {
-// //   const field = new Bitfield(0b100110);
-// //   assert.equal(field.toArray(), [2, 4, 32]);
-// // });
-// // test('bitfield.bitfield', () => {
-// //   const field = new Bitfield(0b100110);
-// //   assert.equal(field.bitfield, 0b100110);
-// // });
-// // test('bitfield.add', () => {
-// //   const field = new Bitfield(0b100110);
-// //   field.add(1);
-// //   assert.equal(field.bitfield, 0b100111);
-// //   field.add(2);
-// //   assert.equal(field.bitfield, 0b100111);
-// // });
-// // test('bitfield.remove', () => {
-// //   const field = new Bitfield(0b100110);
-// //   field.remove(1);
-// //   assert.equal(field.bitfield, 0b100110);
-// //   field.remove(2);
-// //   assert.equal(field.bitfield, 0b100100);
-// // });
+describe('number bitfields', () => {
+  test('add, has, remove', () => {
+    const intents = new IntentsBitfield(GatewayIntentBits.Guilds);
+    intents.add(GatewayIntentBits.GuildMessages);
+    expect(intents.has(GatewayIntentBits.GuildMessages)).toBe(true);
+    intents.remove(GatewayIntentBits.Guilds);
+    expect(intents.has(GatewayIntentBits.Guilds)).toBe(false);
+    expect(intents.toJSON()).toBe(GatewayIntentBits.GuildMessages);
+  });
+});
 
-// test('test', () => {
-//   const userFlags = new UserFlagsBitfield(
-//     UserFlags.HypeSquadOnlineHouse1 | UserFlags.Spammer | UserFlags.PremiumEarlySupporter
-//   );
-//   assert.equal(
-//     userFlags.bitfield,
-//     UserFlags.HypeSquadOnlineHouse1 | UserFlags.Spammer | UserFlags.PremiumEarlySupporter
-//   );
-//   assert.equal(userFlags.has(UserFlags.HypeSquadOnlineHouse1), true);
-//   assert.equal(userFlags.has(UserFlags.Spammer), true);
-//   assert.equal(userFlags.has(UserFlags.PremiumEarlySupporter), true);
-//   assert.equal(userFlags.has(UserFlags.HypeSquadOnlineHouse2), false);
-//   assert.equal(userFlags.has(UserFlags.HypeSquadOnlineHouse3), false);
-//   assert.equal(userFlags.has(UserFlags.BugHunterLevel2), false);
-//   assert.equal(userFlags.has(UserFlags.BotHTTPInteractions), false);
-//   assert.equal(userFlags.has(UserFlags.Staff), false);
-// });
+describe('bigint bitfields', () => {
+  test('serializes to a string', () => {
+    const perms = new PermissionsBitfield(PermissionFlagsBits.Administrator);
+    expect(perms.has(PermissionFlagsBits.Administrator)).toBe(true);
+    expect(perms.toJSON()).toBe(String(PermissionFlagsBits.Administrator));
+  });
 
-// test.run();
+  test('freeze makes it readonly', () => {
+    const frozen = new PermissionsBitfield(PermissionFlagsBits.SendMessages).freeze();
+    expect(() => (frozen as any).add(PermissionFlagsBits.Administrator)).toThrow();
+  });
+});

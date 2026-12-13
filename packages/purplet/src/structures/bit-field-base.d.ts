@@ -59,28 +59,31 @@ export type BitfieldResolvable<Enum extends BitfieldEnum, Value = Enum[keyof Enu
   | Extract<keyof Enum, string>
   | Array<BitfieldResolvable<Enum, Value>>;
 
-type BitfieldClass<BF extends ReadonlyBitfield> = BF extends Bitfield<infer Enum, infer Value>
-  ? {
-      new (
-        bitfield?: (Value extends bigint ? string | bigint : number) | ReadonlyBitfield<Enum, Value>
-      ): BF;
-      /** Resolves a bitfield-resolvable value into an actual bitfield. */
-      resolve(...data: Array<BitfieldResolvable<Enum, Value>>): BF;
-    }
-  : never;
+type BitfieldClass<BF extends ReadonlyBitfield> =
+  BF extends Bitfield<infer Enum, infer Value>
+    ? {
+        new (
+          bitfield?:
+            | (Value extends bigint ? string | bigint : number)
+            | ReadonlyBitfield<Enum, Value>
+        ): BF;
+        /** Resolves a bitfield-resolvable value into an actual bitfield. */
+        resolve(...data: Array<BitfieldResolvable<Enum, Value>>): BF;
+      }
+    : never;
 
-type ReadonlyBitfieldClass<BF extends ReadonlyBitfield> = BF extends ReadonlyBitfield<
-  infer Enum,
-  infer Value
->
-  ? {
-      new (
-        bitfield?: (Value extends bigint ? string | bigint : number) | ReadonlyBitfield<Enum, Value>
-      ): BF;
-      /** Resolves a bitfield-resolvable value into an actual bitfield. */
-      resolve(...data: Array<BitfieldResolvable<Enum, Value>>): BF;
-    }
-  : never;
+type ReadonlyBitfieldClass<BF extends ReadonlyBitfield> =
+  BF extends ReadonlyBitfield<infer Enum, infer Value>
+    ? {
+        new (
+          bitfield?:
+            | (Value extends bigint ? string | bigint : number)
+            | ReadonlyBitfield<Enum, Value>
+        ): BF;
+        /** Resolves a bitfield-resolvable value into an actual bitfield. */
+        resolve(...data: Array<BitfieldResolvable<Enum, Value>>): BF;
+      }
+    : never;
 
 /**
  * Creates a Bitfield class out of an Enum. See the example below for setting up proper TypeScript Types.

@@ -1,6 +1,9 @@
 import type { APIApplicationCommandOptionChoice } from 'purplet/types';
+import type { Choice } from '../lib/OptionBuilder';
 
-export function camelChoiceToSnake<T>(choice: Choice<T>): APIApplicationCommandOptionChoice<T> {
+export function camelChoiceToSnake<T extends string | number>(
+  choice: Choice<T>
+): APIApplicationCommandOptionChoice<T> {
   return {
     name: choice.name,
     value: choice.value,

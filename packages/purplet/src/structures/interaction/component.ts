@@ -1,16 +1,12 @@
-import type { APIInteraction, APIMessageComponentInteraction} from 'purplet/types';
+import type { APIInteraction, APIMessageComponentInteraction } from 'purplet/types';
 import { InteractionType } from 'purplet/types';
 import { Interaction } from './base';
-import type {
-  InteractionResponseMixin} from './response';
-import {
-  applyInteractionResponseMixins,
-  createInteractionMixinList
-} from './response';
+import type { InteractionResponseMixin } from './response';
+import { applyInteractionResponseMixins, createInteractionMixinList } from './response';
 import { createInstanceofGuard } from '../../utils/class';
 
 export abstract class ComponentInteraction<
-  Data extends APIMessageComponentInteraction = APIMessageComponentInteraction
+  Data extends APIMessageComponentInteraction = APIMessageComponentInteraction,
 > extends Interaction<Data> {
   static is = createInstanceofGuard<ComponentInteraction>(ComponentInteraction as any);
 
@@ -43,4 +39,4 @@ const allowedMethods = createInteractionMixinList([
 ]);
 
 applyInteractionResponseMixins(ComponentInteraction, allowedMethods);
-export type ComponentInteraction = InteractionResponseMixin<typeof allowedMethods>
+export interface ComponentInteraction extends InteractionResponseMixin<typeof allowedMethods> {}

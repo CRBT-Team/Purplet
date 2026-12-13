@@ -1,9 +1,11 @@
-import type { APIVoiceChannel } from 'purplet/types';
+import type { APIVoiceChannelBase, ChannelType } from 'purplet/types';
 import { VideoQualityMode } from 'purplet/types';
+
+type APIVoiceChannel = APIVoiceChannelBase<ChannelType.GuildVoice | ChannelType.GuildStageVoice>;
 import { Channel } from './base';
 
 export class VoiceChannelBase<
-  Data extends APIVoiceChannel = APIVoiceChannel
+  Data extends APIVoiceChannel = APIVoiceChannel,
 > extends Channel<Data> {
   get bitrate() {
     return this.raw.bitrate!;

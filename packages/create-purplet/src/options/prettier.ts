@@ -1,6 +1,6 @@
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { ProjectConfig } from '../types';
+import type { ProjectConfig } from '../types';
 
 export function handlePrettier(config: ProjectConfig) {
   return config.prettier

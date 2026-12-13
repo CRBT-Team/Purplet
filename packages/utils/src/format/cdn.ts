@@ -64,13 +64,29 @@ export function formatUserBannerURL(userId: string, userBanner: string, opts?: I
 }
 
 /**
- * Unlike the rest of the CDN route url formatting functions, this one does not support customizing
- * the format or the size, as discord does not serve anything other than 256x256 pngs.
+ * Index of a user's default avatar. Users on the new username system (discriminator `0`) use
+ * `(id >> 22) % 6`, legacy users use `discriminator % 5`.
  */
-export function formatDefaultUserAvatarURL(discriminator: string | number) {
-  return formatImageURL(`/embed/avatars/${Number(discriminator) % 5}`, {
+export function getDefaultAvatarIndex(user: { id?: string; discriminator?: string }) {
+  if (user.discriminator && user.discriminator !== '0') {
+    return Number(user.discriminator) % 5;
+  }
+  return user.id && /^\d+$/.test(user.id) ? Number((BigInt(user.id) >> 22n) % 6n) : 0;
+}
+
+/**
+ * Unlike the rest of the CDN route url formatting functions, this one does not support customizing
+ * the format or the size, as discord does not serve anything other than 256x256 pngs. Takes the
+ * index from `getDefaultAvatarIndex`.
+ */
+export function formatDefaultUserAvatarURL(index: number) {
+  return formatImageURL(`/embed/avatars/${index}`, {
     format: 'png',
   });
+}
+
+export function formatChannelIconURL(channelId: string, iconHash: string, opts?: ImageURLOptions) {
+  return formatImageURL(`/channel-icons/${channelId}/${iconHash}`, opts);
 }
 
 export function formatUserAvatarURL(userId: string, userAvatar: string, opts?: ImageURLOptions) {

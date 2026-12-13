@@ -1,18 +1,13 @@
 import type {
   APICommandAutocompleteInteractionResponseCallbackData,
-  APIModalInteractionResponseCallbackData} from 'purplet/types';
-import {
-  InteractionResponseType,
-  MessageFlags,
+  APIModalInteractionResponseCallbackData,
 } from 'purplet/types';
+import { InteractionResponseType, MessageFlags } from 'purplet/types';
 import { Interaction } from './base';
 import { OriginalInteractionMessagePartial } from '../message-interaction';
-import type {
-  CreateInteractionMessageData} from '../resolve/create-message';
-import {
-  resolveCreateInteractionMessageData,
-} from '../resolve/create-message';
-import type { JSONResolvable} from '../../utils/json';
+import type { CreateInteractionMessageData } from '../resolve/create-message';
+import { resolveCreateInteractionMessageData } from '../resolve/create-message';
+import type { JSONResolvable } from '../../utils/json';
 import { toJSONValue } from '../../utils/json';
 
 /** Options for `Interaction.deferMessage` */

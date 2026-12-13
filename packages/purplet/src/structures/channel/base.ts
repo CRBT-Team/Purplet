@@ -38,7 +38,7 @@ export class Channel<Data extends APIChannelBase<ChannelType> = APIChannelBase<C
   }
 
   get name() {
-    return this.raw.name ?? null;
+    return (this.raw as { name?: string | null }).name ?? null;
   }
 
   get flags() {

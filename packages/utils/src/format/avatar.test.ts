@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test } from 'vite-plus/test';
 import { resolveUserAvatarURL } from './avatar';
 import { CDN_BASE_URL } from '../routes';
 

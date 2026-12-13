@@ -5,7 +5,8 @@ import { createInstanceofGuard } from '../../utils/class';
 import { applyMixin } from '../../utils/mixin';
 
 export class GuildTextChannel<
-  Data extends APIGuildTextChannel<GuildTextChannelType> = APIGuildTextChannel<GuildTextChannelType>
+  Data extends APIGuildTextChannel<GuildTextChannelType> =
+    APIGuildTextChannel<GuildTextChannelType>,
 > extends TextChannel<Data> {
   static is = createInstanceofGuard(GuildTextChannel);
 
@@ -23,7 +24,8 @@ export class GuildTextChannel<
 }
 
 export interface GuildTextChannel<
-  Data extends APIGuildTextChannel<GuildTextChannelType> = APIGuildTextChannel<GuildTextChannelType>
+  Data extends APIGuildTextChannel<GuildTextChannelType> =
+    APIGuildTextChannel<GuildTextChannelType>,
 > extends GuildChannelBase<Data> {
   fetch(): Promise<GuildTextChannel>;
 }

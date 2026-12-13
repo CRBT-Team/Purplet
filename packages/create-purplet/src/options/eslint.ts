@@ -1,4 +1,4 @@
-import { ProjectConfig } from '../types';
+import type { ProjectConfig } from '../types';
 
 export async function handleESLint(config: ProjectConfig) {
   return config.eslint

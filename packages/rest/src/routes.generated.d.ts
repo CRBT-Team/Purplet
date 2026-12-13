@@ -3,7 +3,7 @@
 // @no-line-count
 
 import type * as Discord from 'discord-api-types/rest';
-import type { FileData } from './types';
+import type { RawFile as FileData } from './types';
 import type { Route, RouteGroup, RouteGroupClass } from './route-group';
 
 export type ApplicationCommand = RouteGroup<{
@@ -692,7 +692,7 @@ export type Channel = RouteGroup<{
    */
   listPublicArchivedThreads: Route<{
     params: ["channelId"],
-    query: Discord.RESTGetAPIChannelThreadsArchivedPublicQuery,
+    query: Discord.RESTGetAPIChannelThreadsArchivedQuery,
     result: Discord.RESTGetAPIChannelThreadsArchivedPublicResult,
   }>,
   /**
@@ -702,7 +702,7 @@ export type Channel = RouteGroup<{
    */
   listPrivateArchivedThreads: Route<{
     params: ["channelId"],
-    query: Discord.RESTGetAPIChannelThreadsArchivedPrivateQuery,
+    query: Discord.RESTGetAPIChannelThreadsArchivedQuery,
     result: Discord.RESTGetAPIChannelThreadsArchivedPrivateResult,
   }>,
   /**

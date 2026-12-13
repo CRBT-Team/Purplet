@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { readdir, readFile } from 'node:fs/promises';
-import { ProjectTemplate } from './types';
+import type { ProjectTemplate } from './types';
 
 export async function getTemplates(templatesRoot: string): Promise<ProjectTemplate[]> {
   const templateNames = await readdir(templatesRoot);
@@ -15,7 +15,7 @@ export async function getTemplates(templatesRoot: string): Promise<ProjectTempla
               await readFile(path.join(templatesRoot, template, '.template.json'), 'utf-8')
             ),
           };
-        } catch (error) {
+        } catch {
           return null;
         }
       })

@@ -271,7 +271,7 @@ function transformContents({ contents, exportName, filename }) {
 
         const hasNoContent = mdContent.includes('204 No Content');
         const resultValueJS = `result: ${
-          hasNoContent ? 'never' : overrides.result[camelCasedName] ?? `${tsTypeNameBase}Result`
+          hasNoContent ? 'never' : (overrides.result[camelCasedName] ?? `${tsTypeNameBase}Result`)
         },`;
 
         const finalCodeSnippetTS = `  /**
@@ -287,8 +287,8 @@ ${[paramValueJS, queryValueJS, bodyValueJS, resultValueJS, fileValueJS, reasonVa
         const finalCodeSnippetJS = `  ${camelCasedName}: {
     method: '${currentEndpoint[2]}',
     route: ${routeValueJS},${paramValueJS ? '\n    ' + paramValueJS : ''}${
-          noAuth ? '\n    ' + noAuth : ''
-        }
+      noAuth ? '\n    ' + noAuth : ''
+    }
   },`;
 
         tsSource.push(finalCodeSnippetTS);
