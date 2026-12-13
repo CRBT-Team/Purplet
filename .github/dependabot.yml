@@ -1,50 +1,15 @@
 version: 2
 updates:
-  # I am specifically interested in any `discord-api-types` and `vite`
-  - package-ecosystem: "npm"
-    directory: "/packages/purplet"
+  - package-ecosystem: 'bun'
+    directory: '/'
     schedule:
-      interval: daily
-    allow:
-      - dependency-name: discord-api-types
-      - dependency-name: vite # until stable is released
-    reviewers:
-      - "davecaruso"
+      interval: weekly
+    groups:
+      vite-plus:
+        patterns: ['vite-plus', '@voidzero-dev/*', 'vite', 'rolldown']
     commit-message:
-      prefix: "bump: "
-
-  - package-ecosystem: "npm"
-    directory: "/packages/purplet"
+      prefix: 'bump: '
+  - package-ecosystem: 'github-actions'
+    directory: '/'
     schedule:
       interval: monthly
-    ignore:
-      - dependency-name: discord-api-types
-      - dependency-name: vite # until stable is released
-    reviewers:
-      - "davecaruso"
-    commit-message:
-      prefix: "bump: "
-    labels:
-      - "pkg:purplet"
-
-  - package-ecosystem: "npm"
-    directory: "/packages/create-purplet"
-    schedule:
-      interval: monthly
-    reviewers:
-      - "davecaruso"
-    commit-message:
-      prefix: "bump: "
-    labels:
-      - "pkg:create-purplet"
-
-  - package-ecosystem: "npm"
-    directory: "/packages/create-purplet"
-    schedule:
-      interval: monthly
-    reviewers:
-      - "davecaruso"
-    commit-message:
-      prefix: "bump: "
-    labels:
-      - "pkg:serialize"

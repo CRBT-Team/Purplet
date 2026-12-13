@@ -3,34 +3,41 @@
   "version": "1.0.1",
   "description": "Cross-runtime Discord Gateway client",
   "keywords": [
-    "discord",
-    "bot",
     "api",
+    "bot",
+    "bun",
+    "discord",
     "gateway",
-    "typescript",
-    "bun"
+    "typescript"
   ],
   "homepage": "https://github.com/CRBT-Team/Purplet/tree/main/packages/gateway",
+  "license": "Apache-2.0",
+  "author": "paperclover <me@paperclover.net> (https://paperclover.net)",
   "repository": {
     "type": "git",
     "url": "https://github.com/CRBT-Team/Purplet.git",
     "directory": "packages/gateway"
   },
-  "license": "Apache-2.0",
-  "author": "Dave Caruso <me@paperdave.net> (https://github.com/paperdave)",
-  "sideEffects": false,
+  "files": [
+    "dist",
+    "*.md"
+  ],
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": {
-      "import": "./dist/index.mjs",
-      "require": "./dist/index.cjs"
+      "@purplet/source": "./src/index.ts",
+      "types": "./dist/index.d.mts",
+      "default": "./dist/index.mjs"
     }
   },
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
-    "build": "shared-config-build",
-    "dev": "rollup -c --watch"
+    "build": "vp pack",
+    "dev": "vp pack --watch",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@paperdave/events": "^1.0.2",
@@ -38,25 +45,12 @@
   },
   "devDependencies": {
     "@paperdave/utils": "1.1.0",
-    "@purplet/shared-config": "workspace:*",
-    "discord-api-types": "^0.37.14",
-    "erlpack": "^0.1.4",
-    "zlib-sync": "^0.1.7"
+    "discord-api-types": "^0.38.63"
   },
   "peerDependencies": {
-    "discord-api-types": "^0.37.14",
-    "erlpack": "^0.1.4",
-    "zlib-sync": "^0.1.7"
+    "discord-api-types": "^0.38.63"
   },
-  "peerDependenciesMeta": {
-    "erlpack": {
-      "optional": true
-    },
-    "zlib-sync": {
-      "optional": true
-    }
-  },
-  "publishConfig": {
-    "access": "public"
+  "engines": {
+    "node": ">=24.0.0"
   }
 }

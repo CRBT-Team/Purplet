@@ -3,48 +3,47 @@
   "version": "1.1.0",
   "description": "Cross-runtime Discord Rest client",
   "keywords": [
-    "discord",
-    "bot",
     "api",
+    "bot",
+    "bun",
+    "discord",
     "rest",
-    "typescript",
-    "bun"
+    "typescript"
   ],
   "homepage": "https://github.com/CRBT-Team/Purplet/tree/main/packages/rest",
-  "repository": "github:CRBT-Team/Purplet",
   "license": "Apache-2.0",
   "author": "Dave Caruso <me@paperdave.net> (https://github.com/paperdave)",
-  "sideEffects": false,
-  "type": "module",
-  "exports": {
-    ".": {
-      "import": "./dist/index.mjs",
-      "require": "./dist/index.cjs"
-    }
-  },
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "repository": "github:CRBT-Team/Purplet",
   "files": [
     "dist",
-    "src",
     "*.md"
   ],
-  "scripts": {
-    "build": "shared-config-build",
-    "dev": "rollup -c --watch"
-  },
-  "dependencies": {
-    "@paperdave/utils": "1.5.0",
-    "@purplet/shared-config": "workspace:*",
-    "@purplet/utils": "workspace:^1.0.0"
-  },
-  "devDependencies": {
-    "discord-api-types": "^0.37.14"
-  },
-  "peerDependencies": {
-    "discord-api-types": "^0.37.14"
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "@purplet/source": "./src/index.ts",
+      "types": "./dist/index.d.mts",
+      "default": "./dist/index.mjs"
+    }
   },
   "publishConfig": {
     "access": "public"
+  },
+  "scripts": {
+    "build": "vp pack",
+    "dev": "vp pack --watch",
+    "typecheck": "tsc --noEmit",
+    "gen-routes": "bun scripts/gen-routes.js"
+  },
+  "dependencies": {
+    "@paperdave/utils": "1.5.0",
+    "@purplet/utils": "workspace:*"
+  },
+  "devDependencies": {
+    "discord-api-types": "^0.38.63"
+  },
+  "peerDependencies": {
+    "discord-api-types": "^0.38.63"
   }
 }

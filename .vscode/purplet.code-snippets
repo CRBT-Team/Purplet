@@ -12,9 +12,9 @@
       "  }",
       "",
       "  $0",
-      "}"
+      "}",
     ],
-    "description": "Structure Class"
+    "description": "Structure Class",
   },
   "Partial Structure": {
     "prefix": "partial",
@@ -27,9 +27,9 @@
       "  'id',",
       "  'id' | 'fetch'",
       ">;",
-      "export const $1Partial = createPartialClass<$1Partial>($1);"
+      "export const $1Partial = createPartialClass<$1Partial>($1);",
     ],
-    "scope": "typescript"
+    "scope": "typescript",
   },
   "BitField template": {
     "prefix": "template_bitfield",
@@ -37,7 +37,7 @@
       "export const $1Bitfield = createBitfieldClass<typeof $1>('$1Bitfield', $1);",
       "export const Readonly$1Bitfield = createReadonlyBitfield($1Bitfield);",
       "export type $1BitField = InstanceType<typeof $1Bitfield>;",
-      "export type Readonly$1BitField = InstanceType<typeof Readonly$1Bitfield>;"
-    ]
-  }
+      "export type Readonly$1BitField = InstanceType<typeof Readonly$1Bitfield>;",
+    ],
+  },
 }

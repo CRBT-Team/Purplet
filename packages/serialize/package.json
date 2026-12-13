@@ -3,37 +3,40 @@
   "version": "2.0.0",
   "description": "Utilities for binary serialization, used by Purplet",
   "keywords": [
-    "serialization",
     "base1114111",
-    "purplet"
+    "purplet",
+    "serialization"
   ],
   "homepage": "https://github.com/CRBT-Team/Purplet/tree/main/packages/serialize",
+  "license": "Apache-2.0",
+  "author": "Dave Caruso <me@paperdave.net> (https://github.com/paperdave)",
   "repository": {
     "type": "git",
     "url": "https://github.com/CRBT-Team/Purplet.git",
     "directory": "packages/serialize"
   },
-  "license": "Apache-2.0",
-  "author": "Dave Caruso <me@paperdave.net> (https://github.com/paperdave)",
-  "sideEffects": false,
+  "files": [
+    "dist",
+    "*.md"
+  ],
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": {
-      "import": "./dist/index.mjs",
-      "require": "./dist/index.cjs"
+      "@purplet/source": "./src/index.ts",
+      "types": "./dist/index.d.mts",
+      "default": "./dist/index.mjs"
     }
-  },
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "scripts": {
-    "build": "shared-config-build",
-    "dev": "rollup -c --watch"
-  },
-  "devDependencies": {
-    "@paperdave/utils": "1.1.0",
-    "@purplet/shared-config": "workspace:*"
   },
   "publishConfig": {
     "access": "public"
+  },
+  "scripts": {
+    "build": "vp pack",
+    "dev": "vp pack --watch",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@paperdave/utils": "1.1.0"
   }
 }

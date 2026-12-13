@@ -3,37 +3,34 @@
   "private": true,
   "license": "Apache-2.0",
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "examples/*"
   ],
+  "type": "module",
   "scripts": {
-    "build": "turbo run build --parallel --output-logs new-only --filter=!./examples/*",
-    "build:purplet.js.org": "turbo run build --parallel --output-logs new-only --filter=./sites/purplet.js.org",
+    "build": "vp run --filter '!example-*' build",
+    "check": "vp check",
+    "lint": "vp lint",
+    "fmt": "vp fmt",
+    "test": "vp test",
+    "typecheck": "vp run --filter '!example-*' typecheck",
+    "changeset": "changeset",
     "bump": "changeset version",
-    "cloc": "cloc ./packages --exclude-dir=dist,.turbo,build,.purplet,node_modules,discord-api-docs --exclude-content='@no-line-count' --exclude-content='lockfileVersion: 5.4'",
-    "dev": "pnpm turbo run dev --parallel --filter=!./examples/*",
-    "format": "prettier --write \"**/*.{ts,ts,js,jsx,md,json}\"",
-    "prepare": "husky install",
     "pub": "changeset publish"
   },
-  "lint-staged": {
-    "*.{ts,ts,js,jsx,md,json}": "prettier --write"
-  },
   "devDependencies": {
-    "@changesets/cli": "^2.24.3",
-    "@svitejs/changesets-changelog-github-compact": "^0.1.1",
-    "cloc": "^2.10.0",
-    "eslint": "^8.22.0",
-    "eslint-config-dave": "^3.0.9",
-    "husky": "^8.0.1",
-    "lint-staged": "^13.0.3",
-    "prettier": "^2.7.1",
-    "prettier-config-dave": "^1.0.5",
-    "turbo": "latest",
-    "typescript": "^4.7.4"
+    "@changesets/cli": "^3.2.0",
+    "@svitejs/changesets-changelog-github-compact": "^1.2.0",
+    "@types/bun": "latest",
+    "@types/node": "^24.0.0",
+    "typescript": "^7.0.2",
+    "vite-plus": "^1.10.0"
   },
-  "packageManager": "pnpm@7.1.0",
+  "overrides": {
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.2000"
+  },
   "engines": {
-    "node": ">=16.0.0",
-    "pnpm": ">=7.1.0"
-  }
+    "node": ">=24.0.0"
+  },
+  "packageManager": "bun@1.4.4"
 }

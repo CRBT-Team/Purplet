@@ -10,7 +10,7 @@
     "*.jsx": "${capture}.js",
     "*.tsx": "${capture}.ts",
     "tsconfig.json": "tsconfig.*.json",
-    "package.json": "pnpm-*.yaml",
+    "package.json": "bun.lock, vite.config.ts",
     "README.md": "*.md"
   },
   "files.associations": {
@@ -31,7 +31,7 @@
   "javascript.updateImportsOnFileMove.enabled": "always",
   "typescript.tsdk": "node_modules/typescript/lib",
   "[javascript, typescript, javascriptreact, typescriptreact, json, jsonc, mdx]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
+    "editor.defaultFormatter": "oxc.oxc-vscode"
   },
   "[markdown, mdx]": {
     "editor.wordWrap": "bounded",
@@ -64,7 +64,5 @@
       "query": "state:open repo:${owner}/${repository} sort:updated-desc"
     }
   ],
-  "githubPullRequests.ignoredPullRequestBranches": [
-    "main"
-  ]
+  "githubPullRequests.ignoredPullRequestBranches": ["main"]
 }
