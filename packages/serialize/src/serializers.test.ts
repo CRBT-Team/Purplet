@@ -2,7 +2,7 @@
 
 import * as S from './serializers';
 import { deepEqual } from 'assert';
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test } from 'vite-plus/test';
 import type { BitSerializer } from './BitSerializer';
 
 function expectSerialize(
