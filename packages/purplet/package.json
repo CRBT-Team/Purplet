@@ -13,8 +13,8 @@
   "bugs": "https://github.com/CRBT-Team/Purplet/issues",
   "license": "Apache-2.0",
   "contributors": [
-    "Dave Caruso <me@paperdave.net> (https://github.com/paperdave)",
-    "Clembs <clembs@clembs.com> (https://github.com/Clembs)"
+    "Clover Caruso <hello@paperclover.net> (https://paperclover.net)",
+    "Clément Voisin <clembs@clembs.com> (https://github.com/Clembs)"
   ],
   "repository": "github:CRBT-Team/Purplet",
   "bin": {

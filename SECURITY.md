@@ -14,5 +14,6 @@ Our supported versions follows any non-deprecated version. That will usually be 
 
 Please email vulnerabilities to one of the CRBT Team operators:
 
-- [dave caruso (me@paperdave.net)](mailto:me@paperdave.net), `dave#3016` on Discord.
-- [Clembs (clembs@clembs.com)](mailto:clembs@clembs.com), `Clembs#3548` on Discord.
+<!--- [dave caruso (me@paperdave.net)](mailto:me@paperdave.net), `dave#3016` on Discord.-->
+
+- [Clément Voisin (clembs@clembs.com)](mailto:clembs@clembs.com), `clembs` on Discord.

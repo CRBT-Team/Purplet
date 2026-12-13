@@ -75,8 +75,9 @@ This code of conduct and its related procedures also applies to unacceptable beh
 
 You can contact any CRBT Team operator by email or through Discord:
 
-- [dave caruso (me@paperdave.net)](mailto:me@paperdave.net), `dave#3016` on Discord.
-- [Clembs (clembs@clembs.com)](mailto:clembs@clembs.com), `Clembs#3548` on Discord.
+<!--- [dave caruso (me@paperdave.net)](mailto:me@paperdave.net), `dave#3016` on Discord.-->
+
+- [Clément Voisin (clembs@clembs.com)](mailto:clembs@clembs.com), `clembs` on Discord.
 
 ## 11. License and attribution
 
