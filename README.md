@@ -1,32 +1,15 @@
-# PROJECT STATUS: ON HOLD
-
-**Purplet is on hold, probably forever.**
-
-As of 2023, this project is being placed on hold for an undetermined amout of time, probably forever. As unfortunate as it is, our interest in working on Discord bots as diminished alot, and the amount of work required to take this project to the usable v2.0 that we dreamed of is too much work for us right now. Maybe someday one or both of us (or someone else) will have the time and motivation to finish the framework. Theres about two to three months of hard work left, and it would definetly be worth it as this framework provides some powerful tools that are not seen much elsewhere, such as building gateway bots and cloud functions out of the same codebase.
-
-But me, Dave; I don't have a need for making Discord bots anymore. I don't have any large bot projects, and I've been drifting away from using Discord as a whole for the past few months. I'm no longer the target audience of my work, so it raises a huge question of "why am I doing this" if I'm never going to use it for anything.
-
-If you want to help bring this project to completion, and have a very very very strong knowledge of TypeScript and can somewhat understand whats going on in this codebase, feel free to reach out to `me@paperdave.net` for further explanations (I'd assume in that case you'll just for it and complete it or something).
-
-Thanks for your support,<br>
-Dave Caruso
-
----
-
 <div align="center">
-  <img alt="Purplet" src="sites/purplet.js.org/static/img/purplet-artwork.png" >
+  <img alt="Purplet" src="sites/purplet.js.org/static/img/purplet-artwork.png">
+
   <h1>Purplet</h1>
   <h4>Next-gen tools to build modern Discord apps.</h4>
+
   <div>
     <img src="https://img.shields.io/badge/Discord_API-v10-c4aaff" alt="Discord API Version">
     <img src="https://img.shields.io/npm/v/purplet?color=c4aaff&label=version" alt="Version">
     <img src="https://img.shields.io/github/license/CRBT-Team/Purplet?color=c4aaff" alt="License">
-    <a href="https://discord.gg/BFkHA8P7rh"><img src="https://img.shields.io/discord/995533040040292373?color=c4aaff&label=Discord&logo=discord&logoColor=white" alt="Discord"></a>
-  </div>
-  <div>
+    <a href="https://discord.gg/u6xpMGR7SY"><img src="https://img.shields.io/discord/782584672298729473?color=c4aaff&label=Discord&logo=discord&logoColor=white" alt="Discord"></a>
     <img alt="GitHub commit activity (branch)" src="https://img.shields.io/github/commit-activity/m/CRBT-Team/Purplet?color=c4aaff">
-    <a href="https://codeclimate.com/github/CRBT-Team/Purplet"><img alt="CodeClimate Maintainability" src="https://img.shields.io/codeclimate/maintainability/CRBT-Team/Purplet"></a>
-    <a href="https://codeclimate.com/github/CRBT-Team/Purplet/issues"><img alt="CodeClimate Issue Counter" src="https://img.shields.io/codeclimate/issues/CRBT-Team/Purplet?label=code%20climate%20issues"></a>
   </div>
 </div>
 
@@ -36,11 +19,11 @@ Purplet is a Discord bot framework that splits your features into small, hot-rel
 
 ```ts
 export const helloWorld = $slashCommand({
-  name: 'hello',
+  name: "hello",
   description: 'A simple "Hello, World" command.',
 
   async handle() {
-    this.showMessage('Hello, World!');
+    this.showMessage("Hello, World!");
   },
 });
 ```
@@ -49,7 +32,8 @@ Our suite of packages is built from the ground up on Web Standards like `fetch` 
 
 > ⚠️ Purplet is extremely experimental software with a rapidly changing API. We do not recommend using it in production at this point. When v2.0 is released, the API will be stable, but it will still be considered experimental until we can ensure it's stability.
 
-Full documentation on Purplet and how to get started is available at [purplet.js.org](https://purplet.js.org/docs/getting-started).
+<!--TODO: bring website back eventually-->
+<!--Full documentation on Purplet and how to get started is available at [purplet.js.org](https://purplet.js.org/docs/getting-started).-->
 
 ## Monorepo Contents
 
@@ -75,7 +59,7 @@ The `examples` folder contains one framework example as of right now:
 
 ## Bots using Purplet
 
-- [CRBT](https://crbt.app/) (closed source)
+- [CRBT](https://crbt.app/) ([source](https://github.com/CRBT-Team/CRBT))
 
 > Have an open-source bot of your own you'd like to feature? [Open an GitHub issue](https://github.com/CRBT-Team/Purplet/issues) and we may add it here!
 
