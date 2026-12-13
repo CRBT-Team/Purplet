@@ -1,6 +1,6 @@
 # @purplet/gateway
 
-This is a JavaScript implementation for the Discord Gateway API. It is very light, and doesn't do more than is needed. We do not depend on any runtime-specific apis, but rather the `fetch` and `WebSocket` standard APIs, meaning this client can run in Node.js (with polyfills), and in Bun.js.
+This is a JavaScript implementation for the Discord Gateway API. It is very light, and doesn't do more than is needed. We do not depend on any runtime-specific apis, but rather the `fetch` and `WebSocket` standard APIs, meaning this client runs on Node.js, Bun and Deno without polyfills.
 
 Basic Example:
 
@@ -10,7 +10,7 @@ import { GatewayIntentBits } from 'discord-api-types/gateway';
 
 const client = new Gateway({
   intents: GatewayIntentBits.GuildMessages,
-  token: process.env.token
+  token: process.env.token,
 });
 
 client.on('MESSAGE_CREATE', message => {
@@ -20,7 +20,7 @@ client.on('MESSAGE_CREATE', message => {
 
 ## Installing
 
-`@purplet/gateway` only a peer-dependency on `discord-api-types` so you we do not have to bump this package when types change slightly. We also utilize `zlib-sync` for compression and `erlpack` for encoding (these don't work on bun yet).
+`@purplet/gateway` only a peer-dependency on `discord-api-types` so you we do not have to bump this package when types change slightly. Payloads are JSON; transport compression (zstd) is planned.
 
 ```sh
 pnpm install @purplet/gateway discord-api-types

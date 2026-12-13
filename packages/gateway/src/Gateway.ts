@@ -12,19 +12,18 @@ import {
   GatewayVersion,
 } from 'discord-api-types/gateway';
 import { RouteBases, Routes } from 'discord-api-types/v10';
-import type { Inflate } from 'zlib-sync';
 import type { GatewayEventMap } from './GatewayEventMap';
 import { GatewayExitError } from './GatewayExitError';
 import { Heartbeater } from './Heartbeater';
 import { getWSCodeDisplayName } from './status-code';
 import type { GatewayOptions } from './util';
-import { debug, decoder, erlpack, stripUndefined, zlib } from './util';
+import { debug, decoder, stripUndefined } from './util';
 import { version } from '../package.json';
 
 type GatewayState = 'connecting' | 'connected';
 
 /**
- * Implementation of a Discord gateway client. Supports etf and zlib, if installed.
+ * Implementation of a Discord gateway client, using the standard `WebSocket` API.
  *
  * Specs:
  *
@@ -41,7 +40,6 @@ export class Gateway extends Emitter<GatewayEventMap> {
   private ws?: WebSocket;
   private hb?: Heartbeater;
   private sessionId: string | undefined;
-  private inflate?: Inflate;
   private gatewayURL?: string;
   private state: GatewayState = 'connecting';
   options: GatewayOptions;
@@ -68,28 +66,21 @@ export class Gateway extends Emitter<GatewayEventMap> {
       urlString = this.gatewayURL = url;
     }
 
-    if (zlib) {
-      this.inflate = new zlib.Inflate({
-        chunkSize: 65535,
-      });
-    }
-
     const url = new URL(urlString!);
     url.searchParams.set('v', GatewayVersion);
-    url.searchParams.set('encoding', erlpack ? 'etf' : 'json');
-    if (zlib) {
-      url.searchParams.set('compress', 'zlib-stream');
-    }
+    url.searchParams.set('encoding', 'json');
 
     this.ws = new WebSocket(url.toString());
-    this.ws.onmessage = event => this.onRawPacket(event.data);
+    this.ws.binaryType = 'arraybuffer';
+    this.ws.onmessage = event =>
+      this.onRawPacket(typeof event.data === 'string' ? event.data : new Uint8Array(event.data));
     this.ws.onclose = event => this.onClose(event);
     this.ws.onerror = event => this.emit('error', new Error('WebSocket error: ' + event.target));
   }
 
   /** Send a packet to the Gateway. */
   send(packet: GatewaySendPayload) {
-    this.ws!.send((erlpack ? erlpack.pack : JSON.stringify)(stripUndefined(packet)));
+    this.ws!.send(JSON.stringify(stripUndefined(packet)));
   }
 
   private sendIdentify() {
@@ -112,7 +103,6 @@ export class Gateway extends Emitter<GatewayEventMap> {
           shard: this.options.shard,
           presence: this.options.presence,
           intents: this.options.intents,
-          compress: !!zlib,
           properties: {
             os: typeof process !== 'undefined' ? process.platform : 'web',
             browser: `@purplet/gateway ${version}`,
@@ -123,34 +113,11 @@ export class Gateway extends Emitter<GatewayEventMap> {
     }
   }
 
-  /** @internal handles raw packets, decoding etf and gz */
-  private onRawPacket(buf: string | Uint8Array) {
-    let raw: Uint8Array | string;
-    if (this.inflate) {
-      const l = buf.length;
-      // TODO: use a single equals check instead of four separate ones.
-      const flush =
-        l >= 4 &&
-        buf[l - 4] === 0x00 &&
-        buf[l - 3] === 0x00 &&
-        buf[l - 2] === 0xff &&
-        buf[l - 1] === 0xff;
-      this.inflate.push(buf as Buffer, flush && zlib!.Z_SYNC_FLUSH);
-      if (!flush) {
-        return;
-      }
-      raw = this.inflate.result as Uint8Array;
-    } else {
-      raw = buf;
-    }
-
+  /** @internal handles raw packets. TODO: zstd-stream transport compression. */
+  private onRawPacket(raw: string | Uint8Array) {
     let packet;
     try {
-      if (erlpack) {
-        packet = erlpack.unpack(raw as Buffer);
-      } else {
-        packet = JSON.parse(typeof raw === 'string' ? raw : decoder.decode(raw));
-      }
+      packet = JSON.parse(typeof raw === 'string' ? raw : decoder.decode(raw));
     } catch (error) {
       this.emit('error', error instanceof Error ? error : new Error(String(error)));
       return;
@@ -160,7 +127,7 @@ export class Gateway extends Emitter<GatewayEventMap> {
   }
 
   /** @internal handles close */
-  private onClose({ code }: CloseEvent) {
+  private onClose({ code }: Pick<CloseEvent, 'code'>) {
     if (code === 1000) {
       return;
     }
@@ -250,7 +217,7 @@ export class Gateway extends Emitter<GatewayEventMap> {
           this.gatewayURL = packet.d.resume_gateway_url ?? this.gatewayURL;
         }
         this.emit('*', packet);
-        this.emit(packet.t, packet.d);
+        (this.emit as (t: string, d: unknown) => void)(packet.t, packet.d);
         return;
       case GatewayOpcodes.Heartbeat:
         this.hb!.beat();

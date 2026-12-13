@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test } from 'vite-plus/test';
 import { GatewayCloseCodes } from 'discord-api-types/v10';
 import { getWSCodeDisplayName } from './status-code';
 

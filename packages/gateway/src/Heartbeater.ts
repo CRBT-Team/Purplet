@@ -8,7 +8,10 @@ type Timer = ReturnType<typeof setTimeout>;
 export class Heartbeater {
   timer: Timer;
 
-  constructor(readonly interval: number, private readonly handler: () => void) {
+  constructor(
+    readonly interval: number,
+    private readonly handler: () => void
+  ) {
     this.timer = setTimeout(() => this.beat(), interval * Math.random());
   }
 
