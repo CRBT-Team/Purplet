@@ -1,7 +1,7 @@
 [build.environment]
-  NPM_FLAGS="--version"
+NPM_FLAGS = "--version"
 
 [build]
-  base = ""
-  command = "cd sites/purplet.js.org && pnpm install && pnpm run build"
-  publish = "sites/purplet.js.org/build"
+base = ""
+command = "cd sites/purplet.js.org && pnpm install && pnpm run build"
+publish = "sites/purplet.js.org/build"

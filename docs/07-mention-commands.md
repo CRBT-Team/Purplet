@@ -17,16 +17,16 @@ export default $mentionCommand({
   name: 'ping',
   handle() {
     this.showMessage('Pong! 🏓');
-  }
+  },
 });
 ```
 
 The object passed to `$slashCommand` is the `MentionCommandData` interface, which has these properties:
 
-| Property | Description |
-| --- | --- |
-| `name` | The command name, may include any characters. |
-| `args` | An array of regular expressions or `MentionCommandArgument` objects, see the arguments section. |
+| Property          | Description                                                                                                                                              |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`            | The command name, may include any characters.                                                                                                            |
+| `args`            | An array of regular expressions or `MentionCommandArgument` objects, see the arguments section.                                                          |
 | `handle(...args)` | A function that is called when the command is run, with the triggering message bound to `this`. The arguments passed are the arguments defined by `args` |
 
 ## Arguments

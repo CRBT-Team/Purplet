@@ -45,7 +45,7 @@ const decoded = S.generic.decodeCustomId(encoded);
 - **`boolean`**: `true` or `false`
 - **`date`**: a `Date` object
 - **`float`**: a `number` stored in IEEE 754 format
-- **`generic`**: any json serializable type + ` Date``BigInt `
+- **`generic`**: any json serializable type + `Date``BigInt`
 - **`genericArray`**: array of `Generic`
 - **`genericObject`**: object with `Generic` values
 - **`number`**: any valid javascript `number`

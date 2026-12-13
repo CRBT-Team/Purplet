@@ -13,7 +13,7 @@ export default $userContextCommand({
   name: 'Get User Info',
   handle(user) {
     this.showMessage(`Selected user is ${user.tag}`);
-  }
+  },
 });
 ```
 
@@ -28,7 +28,7 @@ export default $messageContextCommand({
   name: 'Get Author Info',
   handle(message) {
     this.showMessage(`Selected message was sent by ${message.author.tag}`);
-  }
+  },
 });
 ```
 

@@ -1,5 +1,5 @@
 export function fillArray<T>(length: number, cb: (index: number) => T): T[] {
-  const arr = new Array(length);
+  const arr = Array.from<T>({ length });
   for (let i = 0; i < length; i++) {
     arr[i] = cb(i);
   }
