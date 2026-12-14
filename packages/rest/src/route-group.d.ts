@@ -53,7 +53,9 @@ export type RouteGroup<Routes extends Dict<RouteMeta>> = {
 
 type RemoveParamIfEmpty<T> = T extends (options: infer Options) => Promise<infer Result>
   ? Dict<unknown> extends Options
-    ? () => Promise<Result>
+    ? [keyof Options] extends [never]
+      ? () => Promise<Result>
+      : (options?: Options) => Promise<Result>
     : (options: Options) => Promise<Result>
   : never;
 

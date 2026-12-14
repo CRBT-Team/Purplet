@@ -1,3 +1,4 @@
+export { InvalidRequestLimitError } from './Fetcher';
 export { Rest } from './Rest';
 export type {
   BlobResolvable,

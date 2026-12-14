@@ -4,6 +4,22 @@
 
 import { group } from './route-group';
 
+export const Application = group({
+  getCurrentApplication: {
+    method: 'GET',
+    route: "/applications/@me",
+  },
+  editCurrentApplication: {
+    method: 'PATCH',
+    route: "/applications/@me",
+  },
+  getApplicationActivityInstance: {
+    method: 'GET',
+    route: (applicationId, instanceId) => `/applications/${applicationId}/activity-instances/${instanceId}`,
+    params: ["applicationId", "instanceId"],
+  },
+});
+
 export const ApplicationCommand = group({
   getGlobalApplicationCommands: {
     method: 'GET',
@@ -87,6 +103,19 @@ export const ApplicationCommand = group({
   },
 });
 
+export const ApplicationRoleConnectionMetadata = group({
+  getApplicationRoleConnectionMetadataRecords: {
+    method: 'GET',
+    route: (applicationId) => `/applications/${applicationId}/role-connections/metadata`,
+    params: ["applicationId"],
+  },
+  updateApplicationRoleConnectionMetadataRecords: {
+    method: 'PUT',
+    route: (applicationId) => `/applications/${applicationId}/role-connections/metadata`,
+    params: ["applicationId"],
+  },
+});
+
 export const AuditLog = group({
   getGuildAuditLog: {
     method: 'GET',
@@ -134,74 +163,14 @@ export const Channel = group({
     route: (channelId) => `/channels/${channelId}`,
     params: ["channelId"],
   },
+  setVoiceChannelStatus: {
+    method: 'PUT',
+    route: (channelId) => `/channels/${channelId}/voice-status`,
+    params: ["channelId"],
+  },
   deleteOrCloseChannel: {
     method: 'DELETE',
     route: (channelId) => `/channels/${channelId}`,
-    params: ["channelId"],
-  },
-  getChannelMessages: {
-    method: 'GET',
-    route: (channelId) => `/channels/${channelId}/messages`,
-    params: ["channelId"],
-  },
-  getChannelMessage: {
-    method: 'GET',
-    route: (channelId, messageId) => `/channels/${channelId}/messages/${messageId}`,
-    params: ["channelId", "messageId"],
-  },
-  createMessage: {
-    method: 'POST',
-    route: (channelId) => `/channels/${channelId}/messages`,
-    params: ["channelId"],
-  },
-  crosspostMessage: {
-    method: 'POST',
-    route: (channelId, messageId) => `/channels/${channelId}/messages/${messageId}/crosspost`,
-    params: ["channelId", "messageId"],
-  },
-  createReaction: {
-    method: 'PUT',
-    route: (channelId, messageId, emoji) => `/channels/${channelId}/messages/${messageId}/reactions/${emoji}/@me`,
-    params: ["channelId", "messageId", "emoji"],
-  },
-  deleteOwnReaction: {
-    method: 'DELETE',
-    route: (channelId, messageId, emoji) => `/channels/${channelId}/messages/${messageId}/reactions/${emoji}/@me`,
-    params: ["channelId", "messageId", "emoji"],
-  },
-  deleteUserReaction: {
-    method: 'DELETE',
-    route: (channelId, messageId, emoji, userId) => `/channels/${channelId}/messages/${messageId}/reactions/${emoji}/${userId}`,
-    params: ["channelId", "messageId", "emoji", "userId"],
-  },
-  getReactions: {
-    method: 'GET',
-    route: (channelId, messageId, emoji) => `/channels/${channelId}/messages/${messageId}/reactions/${emoji}`,
-    params: ["channelId", "messageId", "emoji"],
-  },
-  deleteAllReactions: {
-    method: 'DELETE',
-    route: (channelId, messageId) => `/channels/${channelId}/messages/${messageId}/reactions`,
-    params: ["channelId", "messageId"],
-  },
-  deleteAllReactionsForEmoji: {
-    method: 'DELETE',
-    route: (channelId, messageId, emoji) => `/channels/${channelId}/messages/${messageId}/reactions/${emoji}`,
-    params: ["channelId", "messageId", "emoji"],
-  },
-  editMessage: {
-    method: 'PATCH',
-    route: (channelId, messageId) => `/channels/${channelId}/messages/${messageId}`,
-    params: ["channelId", "messageId"],
-  },
-  deleteMessage: {
-    method: 'DELETE',
-    route: (channelId, messageId) => `/channels/${channelId}/messages/${messageId}`,
-    params: ["channelId", "messageId"],
-  },
-  bulkDeleteMessages: {
-    method: 'POST',
-    route: (channelId) => `/channels/${channelId}/messages/bulk-delete`,
     params: ["channelId"],
   },
   editChannelPermissions: {
@@ -233,27 +202,11 @@ export const Channel = group({
     method: 'POST',
     route: (channelId) => `/channels/${channelId}/followers`,
     params: ["channelId"],
-    deprecated: 'channel.followAnnouncementChannel'
   },
   triggerTypingIndicator: {
     method: 'POST',
     route: (channelId) => `/channels/${channelId}/typing`,
     params: ["channelId"],
-  },
-  getPinnedMessages: {
-    method: 'GET',
-    route: (channelId) => `/channels/${channelId}/pins`,
-    params: ["channelId"],
-  },
-  pinMessage: {
-    method: 'PUT',
-    route: (channelId, messageId) => `/channels/${channelId}/pins/${messageId}`,
-    params: ["channelId", "messageId"],
-  },
-  unpinMessage: {
-    method: 'DELETE',
-    route: (channelId, messageId) => `/channels/${channelId}/pins/${messageId}`,
-    params: ["channelId", "messageId"],
   },
   groupDMAddRecipient: {
     method: 'PUT',
@@ -271,6 +224,11 @@ export const Channel = group({
     params: ["channelId", "messageId"],
   },
   startThreadWithoutMessage: {
+    method: 'POST',
+    route: (channelId) => `/channels/${channelId}/threads`,
+    params: ["channelId"],
+  },
+  startThreadInForumOrMediaChannel: {
     method: 'POST',
     route: (channelId) => `/channels/${channelId}/threads`,
     params: ["channelId"],
@@ -325,6 +283,96 @@ export const Channel = group({
     route: (channelId) => `/channels/${channelId}/users/@me/threads/archived/private`,
     params: ["channelId"],
   },
+  getChannelMessages: {
+    method: 'GET',
+    route: (channelId) => `/channels/${channelId}/messages`,
+    params: ["channelId"],
+  },
+  searchGuildMessages: {
+    method: 'GET',
+    route: (guildId) => `/guilds/${guildId}/messages/search`,
+    params: ["guildId"],
+  },
+  getChannelMessage: {
+    method: 'GET',
+    route: (channelId, messageId) => `/channels/${channelId}/messages/${messageId}`,
+    params: ["channelId", "messageId"],
+  },
+  createMessage: {
+    method: 'POST',
+    route: (channelId) => `/channels/${channelId}/messages`,
+    params: ["channelId"],
+  },
+  crosspostMessage: {
+    method: 'POST',
+    route: (channelId, messageId) => `/channels/${channelId}/messages/${messageId}/crosspost`,
+    params: ["channelId", "messageId"],
+  },
+  createReaction: {
+    method: 'PUT',
+    route: (channelId, messageId, emojiId) => `/channels/${channelId}/messages/${messageId}/reactions/${emojiId}/@me`,
+    params: ["channelId", "messageId", "emojiId"],
+  },
+  deleteOwnReaction: {
+    method: 'DELETE',
+    route: (channelId, messageId, emojiId) => `/channels/${channelId}/messages/${messageId}/reactions/${emojiId}/@me`,
+    params: ["channelId", "messageId", "emojiId"],
+  },
+  deleteUserReaction: {
+    method: 'DELETE',
+    route: (channelId, messageId, emojiId, userId) => `/channels/${channelId}/messages/${messageId}/reactions/${emojiId}/${userId}`,
+    params: ["channelId", "messageId", "emojiId", "userId"],
+  },
+  getReactions: {
+    method: 'GET',
+    route: (channelId, messageId, emojiId) => `/channels/${channelId}/messages/${messageId}/reactions/${emojiId}`,
+    params: ["channelId", "messageId", "emojiId"],
+  },
+  deleteAllReactions: {
+    method: 'DELETE',
+    route: (channelId, messageId) => `/channels/${channelId}/messages/${messageId}/reactions`,
+    params: ["channelId", "messageId"],
+  },
+  deleteAllReactionsForEmoji: {
+    method: 'DELETE',
+    route: (channelId, messageId, emojiId) => `/channels/${channelId}/messages/${messageId}/reactions/${emojiId}`,
+    params: ["channelId", "messageId", "emojiId"],
+  },
+  editMessage: {
+    method: 'PATCH',
+    route: (channelId, messageId) => `/channels/${channelId}/messages/${messageId}`,
+    params: ["channelId", "messageId"],
+  },
+  deleteMessage: {
+    method: 'DELETE',
+    route: (channelId, messageId) => `/channels/${channelId}/messages/${messageId}`,
+    params: ["channelId", "messageId"],
+  },
+  bulkDeleteMessages: {
+    method: 'POST',
+    route: (channelId) => `/channels/${channelId}/messages/bulk-delete`,
+    params: ["channelId"],
+  },
+  getChannelPins: {
+    method: 'GET',
+    route: (channelId) => `/channels/${channelId}/messages/pins`,
+    params: ["channelId"],
+  },
+  pinMessage: {
+    method: 'PUT',
+    route: (channelId, messageId) => `/channels/${channelId}/messages/pins/${messageId}`,
+    params: ["channelId", "messageId"],
+  },
+  unpinMessage: {
+    method: 'DELETE',
+    route: (channelId, messageId) => `/channels/${channelId}/messages/pins/${messageId}`,
+    params: ["channelId", "messageId"],
+  },
+  getPinnedMessages: {
+    method: 'GET',
+    route: (channelId) => `/channels/${channelId}/pins`,
+    params: ["channelId"],
+  },
 });
 
 export const Emoji = group({
@@ -353,6 +401,59 @@ export const Emoji = group({
     route: (guildId, emojiId) => `/guilds/${guildId}/emojis/${emojiId}`,
     params: ["guildId", "emojiId"],
   },
+  listApplicationEmojis: {
+    method: 'GET',
+    route: (applicationId) => `/applications/${applicationId}/emojis`,
+    params: ["applicationId"],
+  },
+  getApplicationEmoji: {
+    method: 'GET',
+    route: (applicationId, emojiId) => `/applications/${applicationId}/emojis/${emojiId}`,
+    params: ["applicationId", "emojiId"],
+  },
+  createApplicationEmoji: {
+    method: 'POST',
+    route: (applicationId) => `/applications/${applicationId}/emojis`,
+    params: ["applicationId"],
+  },
+  modifyApplicationEmoji: {
+    method: 'PATCH',
+    route: (applicationId, emojiId) => `/applications/${applicationId}/emojis/${emojiId}`,
+    params: ["applicationId", "emojiId"],
+  },
+  deleteApplicationEmoji: {
+    method: 'DELETE',
+    route: (applicationId, emojiId) => `/applications/${applicationId}/emojis/${emojiId}`,
+    params: ["applicationId", "emojiId"],
+  },
+});
+
+export const Entitlement = group({
+  listEntitlements: {
+    method: 'GET',
+    route: (applicationId) => `/applications/${applicationId}/entitlements`,
+    params: ["applicationId"],
+  },
+  getEntitlement: {
+    method: 'GET',
+    route: (applicationId, entitlementId) => `/applications/${applicationId}/entitlements/${entitlementId}`,
+    params: ["applicationId", "entitlementId"],
+  },
+  consumeAnEntitlement: {
+    method: 'POST',
+    route: (applicationId, entitlementId) => `/applications/${applicationId}/entitlements/${entitlementId}/consume`,
+    params: ["applicationId", "entitlementId"],
+  },
+  createTestEntitlement: {
+    method: 'POST',
+    route: (applicationId) => `/applications/${applicationId}/entitlements`,
+    params: ["applicationId"],
+  },
+  deleteTestEntitlement: {
+    method: 'DELETE',
+    route: (applicationId, entitlementId) => `/applications/${applicationId}/entitlements/${entitlementId}`,
+    params: ["applicationId", "entitlementId"],
+  },
 });
 
 export const Gateway = group({
@@ -368,10 +469,6 @@ export const Gateway = group({
 });
 
 export const Guild = group({
-  createGuild: {
-    method: 'POST',
-    route: "/guilds",
-  },
   getGuild: {
     method: 'GET',
     route: (guildId) => `/guilds/${guildId}`,
@@ -384,11 +481,6 @@ export const Guild = group({
   },
   modifyGuild: {
     method: 'PATCH',
-    route: (guildId) => `/guilds/${guildId}`,
-    params: ["guildId"],
-  },
-  deleteGuild: {
-    method: 'DELETE',
     route: (guildId) => `/guilds/${guildId}`,
     params: ["guildId"],
   },
@@ -482,9 +574,24 @@ export const Guild = group({
     route: (guildId, userId) => `/guilds/${guildId}/bans/${userId}`,
     params: ["guildId", "userId"],
   },
+  bulkGuildBan: {
+    method: 'POST',
+    route: (guildId) => `/guilds/${guildId}/bulk-ban`,
+    params: ["guildId"],
+  },
   getGuildRoles: {
     method: 'GET',
     route: (guildId) => `/guilds/${guildId}/roles`,
+    params: ["guildId"],
+  },
+  getGuildRole: {
+    method: 'GET',
+    route: (guildId, roleId) => `/guilds/${guildId}/roles/${roleId}`,
+    params: ["guildId", "roleId"],
+  },
+  getGuildRoleMemberCounts: {
+    method: 'GET',
+    route: (guildId) => `/guilds/${guildId}/roles/member-counts`,
     params: ["guildId"],
   },
   createGuildRole: {
@@ -501,11 +608,6 @@ export const Guild = group({
     method: 'PATCH',
     route: (guildId, roleId) => `/guilds/${guildId}/roles/${roleId}`,
     params: ["guildId", "roleId"],
-  },
-  modifyGuildMFALevel: {
-    method: 'POST',
-    route: (guildId) => `/guilds/${guildId}/mfa`,
-    params: ["guildId"],
   },
   deleteGuildRole: {
     method: 'DELETE',
@@ -577,15 +679,20 @@ export const Guild = group({
     route: (guildId) => `/guilds/${guildId}/welcome-screen`,
     params: ["guildId"],
   },
-  modifyCurrentUserVoiceState: {
-    method: 'PATCH',
-    route: (guildId) => `/guilds/${guildId}/voice-states/@me`,
+  getGuildOnboarding: {
+    method: 'GET',
+    route: (guildId) => `/guilds/${guildId}/onboarding`,
     params: ["guildId"],
   },
-  modifyUserVoiceState: {
-    method: 'PATCH',
-    route: (guildId, userId) => `/guilds/${guildId}/voice-states/${userId}`,
-    params: ["guildId", "userId"],
+  modifyGuildOnboarding: {
+    method: 'PUT',
+    route: (guildId) => `/guilds/${guildId}/onboarding`,
+    params: ["guildId"],
+  },
+  modifyGuildIncidentActions: {
+    method: 'PUT',
+    route: (guildId) => `/guilds/${guildId}/incident-actions`,
+    params: ["guildId"],
   },
 });
 
@@ -625,11 +732,6 @@ export const GuildScheduledEvent = group({
 export const GuildTemplate = group({
   getGuildTemplate: {
     method: 'GET',
-    route: (templateCode) => `/guilds/templates/${templateCode}`,
-    params: ["templateCode"],
-  },
-  createGuildFromGuildTemplate: {
-    method: 'POST',
     route: (templateCode) => `/guilds/templates/${templateCode}`,
     params: ["templateCode"],
   },
@@ -714,6 +816,41 @@ export const Invite = group({
     route: (inviteCode) => `/invites/${inviteCode}`,
     params: ["inviteCode"],
   },
+  getTargetUsers: {
+    method: 'GET',
+    route: (inviteCode) => `/invites/${inviteCode}/target-users`,
+    params: ["inviteCode"],
+  },
+  addTargetUser: {
+    method: 'PUT',
+    route: (inviteCode, userId) => `/invites/${inviteCode}/target-users/${userId}`,
+    params: ["inviteCode", "userId"],
+  },
+  removeTargetUser: {
+    method: 'DELETE',
+    route: (inviteCode, userId) => `/invites/${inviteCode}/target-users/${userId}`,
+    params: ["inviteCode", "userId"],
+  },
+  updateTargetUsers: {
+    method: 'PUT',
+    route: (inviteCode) => `/invites/${inviteCode}/target-users`,
+    params: ["inviteCode"],
+  },
+  bulkAddTargetUsers: {
+    method: 'POST',
+    route: (inviteCode) => `/invites/${inviteCode}/target-users/bulk-add`,
+    params: ["inviteCode"],
+  },
+  bulkDeleteTargetUsers: {
+    method: 'POST',
+    route: (inviteCode) => `/invites/${inviteCode}/target-users/bulk-delete`,
+    params: ["inviteCode"],
+  },
+  getTargetUsersJobStatus: {
+    method: 'GET',
+    route: (inviteCode) => `/invites/${inviteCode}/target-users/job-status`,
+    params: ["inviteCode"],
+  },
 });
 
 export const Oauth2 = group({
@@ -724,6 +861,64 @@ export const Oauth2 = group({
   getCurrentAuthorizationInformation: {
     method: 'GET',
     route: "/oauth2/@me",
+  },
+});
+
+export const Poll = group({
+  getAnswerVoters: {
+    method: 'GET',
+    route: (channelId, messageId, answerId) => `/channels/${channelId}/polls/${messageId}/answers/${answerId}`,
+    params: ["channelId", "messageId", "answerId"],
+  },
+  endPoll: {
+    method: 'POST',
+    route: (channelId, messageId) => `/channels/${channelId}/polls/${messageId}/expire`,
+    params: ["channelId", "messageId"],
+  },
+});
+
+export const Sku = group({
+  listSKUs: {
+    method: 'GET',
+    route: (applicationId) => `/applications/${applicationId}/skus`,
+    params: ["applicationId"],
+  },
+});
+
+export const Soundboard = group({
+  sendSoundboardSound: {
+    method: 'POST',
+    route: (channelId) => `/channels/${channelId}/send-soundboard-sound`,
+    params: ["channelId"],
+  },
+  listDefaultSoundboardSounds: {
+    method: 'GET',
+    route: "/soundboard-default-sounds",
+  },
+  listGuildSoundboardSounds: {
+    method: 'GET',
+    route: (guildId) => `/guilds/${guildId}/soundboard-sounds`,
+    params: ["guildId"],
+  },
+  getGuildSoundboardSound: {
+    method: 'GET',
+    route: (guildId, soundId) => `/guilds/${guildId}/soundboard-sounds/${soundId}`,
+    params: ["guildId", "soundId"],
+  },
+  createGuildSoundboardSound: {
+    method: 'POST',
+    route: (guildId) => `/guilds/${guildId}/soundboard-sounds`,
+    params: ["guildId"],
+  },
+  modifyGuildSoundboardSound: {
+    method: 'PATCH',
+    route: (guildId, soundId) => `/guilds/${guildId}/soundboard-sounds/${soundId}`,
+    params: ["guildId", "soundId"],
+  },
+  deleteGuildSoundboardSound: {
+    method: 'DELETE',
+    route: (guildId, soundId) => `/guilds/${guildId}/soundboard-sounds/${soundId}`,
+    params: ["guildId", "soundId"],
   },
 });
 
@@ -755,9 +950,18 @@ export const Sticker = group({
     route: (stickerId) => `/stickers/${stickerId}`,
     params: ["stickerId"],
   },
+  listStickerPacks: {
+    method: 'GET',
+    route: "/sticker-packs",
+  },
   listNitroStickerPacks: {
     method: 'GET',
     route: "/sticker-packs",
+  },
+  getStickerPack: {
+    method: 'GET',
+    route: (packId) => `/sticker-packs/${packId}`,
+    params: ["packId"],
   },
   listGuildStickers: {
     method: 'GET',
@@ -783,6 +987,19 @@ export const Sticker = group({
     method: 'DELETE',
     route: (guildId, stickerId) => `/guilds/${guildId}/stickers/${stickerId}`,
     params: ["guildId", "stickerId"],
+  },
+});
+
+export const Subscription = group({
+  listSKUSubscriptions: {
+    method: 'GET',
+    route: (skuId) => `/skus/${skuId}/subscriptions`,
+    params: ["skuId"],
+  },
+  getSKUSubscription: {
+    method: 'GET',
+    route: (skuId, subscriptionId) => `/skus/${skuId}/subscriptions/${subscriptionId}`,
+    params: ["skuId", "subscriptionId"],
   },
 });
 
@@ -822,9 +1039,28 @@ export const User = group({
     method: 'POST',
     route: "/users/@me/channels",
   },
+  getCurrentUserConnections: {
+    method: 'GET',
+    route: "/users/@me/connections",
+  },
   getUserConnections: {
     method: 'GET',
     route: "/users/@me/connections",
+  },
+  getCurrentUserApplicationRoleConnection: {
+    method: 'GET',
+    route: (applicationId) => `/users/@me/applications/${applicationId}/role-connection`,
+    params: ["applicationId"],
+  },
+  updateCurrentUserApplicationRoleConnection: {
+    method: 'PUT',
+    route: (applicationId) => `/users/@me/applications/${applicationId}/role-connection`,
+    params: ["applicationId"],
+  },
+  deleteCurrentUserApplicationRoleConnection: {
+    method: 'DELETE',
+    route: (applicationId) => `/users/@me/applications/${applicationId}/role-connection`,
+    params: ["applicationId"],
   },
 });
 
@@ -832,6 +1068,26 @@ export const Voice = group({
   listVoiceRegions: {
     method: 'GET',
     route: "/voice/regions",
+  },
+  getCurrentUserVoiceState: {
+    method: 'GET',
+    route: (guildId) => `/guilds/${guildId}/voice-states/@me`,
+    params: ["guildId"],
+  },
+  getUserVoiceState: {
+    method: 'GET',
+    route: (guildId, userId) => `/guilds/${guildId}/voice-states/${userId}`,
+    params: ["guildId", "userId"],
+  },
+  modifyCurrentUserVoiceState: {
+    method: 'PATCH',
+    route: (guildId) => `/guilds/${guildId}/voice-states/@me`,
+    params: ["guildId"],
+  },
+  modifyUserVoiceState: {
+    method: 'PATCH',
+    route: (guildId, userId) => `/guilds/${guildId}/voice-states/${userId}`,
+    params: ["guildId", "userId"],
   },
 });
 

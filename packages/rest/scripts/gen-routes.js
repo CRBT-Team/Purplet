@@ -1,38 +1,69 @@
 #!/usr/bin/env node
 import { execSync } from 'child_process';
-import { existsSync, readFileSync, writeFileSync } from 'fs';
-import { capitalize } from '@paperdave/utils';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'fs';
+import { createRequire } from 'module';
+import { dirname, join } from 'path';
+
+const capitalize = str => str[0].toUpperCase() + str.slice(1);
 
 if (!existsSync('discord-api-docs')) {
-  execSync('git clone https://github.com/discord/discord-api-docs');
+  execSync('git clone --depth 1 https://github.com/discord/discord-api-docs');
 } else {
-  process.chdir('discord-api-docs');
-  execSync('git pull');
-  process.chdir('../');
+  execSync('git pull', { cwd: 'discord-api-docs' });
 }
 
+const docs = 'discord-api-docs/developers/';
+
+// A group can span several pages, so groups don't move when Discord splits a page.
 const routeMap = {
-  ApplicationCommand: 'discord-api-docs/docs/interactions/Application_Commands.md',
-  AuditLog: 'discord-api-docs/docs/resources/Audit_Log.md',
-  AutoModeration: 'discord-api-docs/docs/resources/Auto_Moderation.md',
-  Channel: 'discord-api-docs/docs/resources/Channel.md',
-  Emoji: 'discord-api-docs/docs/resources/Emoji.md',
-  Gateway: 'discord-api-docs/docs/topics/Gateway.md',
-  Guild: 'discord-api-docs/docs/resources/Guild.md',
-  GuildScheduledEvent: 'discord-api-docs/docs/resources/Guild_Scheduled_Event.md',
-  GuildTemplate: 'discord-api-docs/docs/resources/Guild_Template.md',
-  InteractionResponse: 'discord-api-docs/docs/interactions/Receiving_and_Responding.md',
-  Invite: 'discord-api-docs/docs/resources/Invite.md',
-  Oauth2: 'discord-api-docs/docs/topics/OAuth2.md',
-  StageInstance: 'discord-api-docs/docs/resources/Stage_Instance.md',
-  Sticker: 'discord-api-docs/docs/resources/Sticker.md',
-  User: 'discord-api-docs/docs/resources/User.md',
-  Voice: 'discord-api-docs/docs/resources/Voice.md',
-  Webhook: 'discord-api-docs/docs/resources/Webhook.md',
+  Application: ['resources/application.mdx'],
+  ApplicationCommand: ['interactions/application-commands.mdx'],
+  ApplicationRoleConnectionMetadata: ['resources/application-role-connection-metadata.mdx'],
+  AuditLog: ['resources/audit-log.mdx'],
+  AutoModeration: ['resources/auto-moderation.mdx'],
+  Channel: ['resources/channel.mdx', 'resources/message.mdx'],
+  Emoji: ['resources/emoji.mdx'],
+  Entitlement: ['resources/entitlement.mdx'],
+  Gateway: ['events/gateway.mdx'],
+  Guild: ['resources/guild.mdx'],
+  GuildScheduledEvent: ['resources/guild-scheduled-event.mdx'],
+  GuildTemplate: ['resources/guild-template.mdx'],
+  InteractionResponse: ['interactions/receiving-and-responding.mdx'],
+  Invite: ['resources/invite.mdx'],
+  Oauth2: ['topics/oauth2.mdx'],
+  Poll: ['resources/poll.mdx'],
+  Sku: ['resources/sku.mdx'],
+  Soundboard: ['resources/soundboard.mdx'],
+  StageInstance: ['resources/stage-instance.mdx'],
+  Sticker: ['resources/sticker.mdx'],
+  Subscription: ['resources/subscription.mdx'],
+  User: ['resources/user.mdx'],
+  Voice: ['resources/voice.mdx'],
+  Webhook: ['resources/webhook.mdx'],
 };
+
+/** Turns Discord's MDX docs back into the markdown dialect the parser below was written for. */
+function normalize(mdx) {
+  return mdx
+    .replaceAll('\r\n', '\n')
+    .replace(
+      /^## (.+)\n<Route method="(\w+)">(.+)<\/Route>/gm,
+      (_, name, method, path) =>
+        `## ${name} % ${method} ${path.replace(/\[\\\{([\w.]+)\\\}\]\(([^)]*)\)/g, '{$1#$2}')}`
+    )
+    .replace(/^<ManualAnchor .*\/>\n/gm, '')
+    .replace(/^<(Danger|Warning|Info|Note)>\n([\s\S]*?)\n<\/\1>/gm, (_, kind, text) =>
+      [kind.toLowerCase(), ...text.split('\n')].map(x => '> ' + x).join('\n')
+    )
+    .replace(/\]\(\/developers\//g, '](https://docs.discord.com/developers/');
+}
 
 const overrides = {
   noBody: [
+    'pinMessage',
+    'consumeAnEntitlement',
+    'endPoll',
+    'addTargetUser',
     //
     'crosspostMessage',
     'createReaction',
@@ -45,6 +76,32 @@ const overrides = {
     'createGuildSticker',
   ],
   typeBase: {
+    getCurrentApplication: 'Discord.RESTGetCurrentApplication',
+    editCurrentApplication: 'Discord.RESTPatchCurrentApplication',
+    getApplicationRoleConnectionMetadataRecords:
+      'Discord.RESTGetAPIApplicationRoleConnectionMetadata',
+    updateApplicationRoleConnectionMetadataRecords:
+      'Discord.RESTPutAPIApplicationRoleConnectionMetadata',
+    getChannelPins: 'Discord.RESTGetAPIChannelMessagesPins',
+    getPinnedMessages: 'Discord.RESTGetAPIChannelPins',
+    listPublicArchivedThreads: 'Discord.RESTGetAPIChannelThreadsArchivedPublic',
+    listPrivateArchivedThreads: 'Discord.RESTGetAPIChannelThreadsArchivedPrivate',
+    createApplicationEmoji: 'Discord.RESTPostAPIApplicationEmoji',
+    listEntitlements: 'Discord.RESTGetAPIEntitlements',
+    getEntitlement: 'Discord.RESTGetAPIEntitlement',
+    consumeAnEntitlement: 'Discord.RESTPostAPIEntitlementConsume',
+    createTestEntitlement: 'Discord.RESTPostAPIEntitlement',
+    addTargetUser: 'Discord.RESTPutAPIInviteTargetUser',
+    updateTargetUsers: 'Discord.RESTPutAPIInviteTargetUsers',
+    getAnswerVoters: 'Discord.RESTGetAPIPollAnswerVoters',
+    endPoll: 'Discord.RESTPostAPIPollExpire',
+    listSKUs: 'Discord.RESTGetAPISKUs',
+    sendSoundboardSound: 'Discord.RESTPostAPISendSoundboardSound',
+    createGuildSoundboardSound: 'Discord.RESTPostAPIGuildSoundboardSound',
+    listStickerPacks: 'Discord.RESTGetStickerPacks',
+    getSKUSubscription: 'Discord.RESTGetAPISKUSubscription',
+    listSKUSubscriptions: 'Discord.RESTGetAPISKUSubscriptions',
+    getCurrentUserVoiceState: 'Discord.RESTGetAPIGuildVoiceStateCurrentMember',
     createMessage: 'Discord.RESTPostAPIChannelMessage',
     deleteAllReactions: 'Discord.RESTDeleteAPIChannelAllMessageReactions',
     getReactions: 'Discord.RESTGetAPIChannelMessageReactionUsers',
@@ -79,11 +136,14 @@ const overrides = {
     createAutoModerationRule: 'Discord.RESTPostAPIAutoModerationRule',
   },
   body: {
+    updateTargetUsers: 'Discord.RESTPutAPIInviteTargetUsersFormDataBody',
     createGroupDM: '{ access_tokens: string[]; nicks: Record<string, string> }',
     executeSlackCompatibleWebhook: 'any',
     executeGitHubCompatibleWebhook: 'any',
   },
   query: {
+    listPublicArchivedThreads: '{ before?: string; limit?: number }',
+    listPrivateArchivedThreads: '{ before?: string; limit?: number }',
     getGlobalApplicationCommands: '{ with_localizations?: boolean }',
     getGuildApplicationCommands: '{ with_localizations?: boolean }',
     getWebhookMessage: '{ thread_id?: boolean }',
@@ -100,25 +160,28 @@ const overrides = {
       "Omit<Discord.RESTPostAPIGuildStickerFormDataBody, 'file'> & { file: FileData }",
   },
   deprecated: {
+    getPinnedMessages: 'Use `getChannelPins` instead',
     createGroupDM: 'DMs created with this endpoint will not be shown in the Discord client',
   },
   noAuth: ['getGateway'],
+  // Endpoints left out of the output.
+  skip: ['pinMessagedeprecated', 'unpinMessagedeprecated'],
+  rename: {
+    getPinnedMessagesdeprecated: 'getPinnedMessages',
+  },
+  // Old name -> new name, for endpoints Discord renamed.
+  aliases: {
+    followNewsChannel: 'followAnnouncementChannel',
+    getUserConnections: 'getCurrentUserConnections',
+    listNitroStickerPacks: 'listStickerPacks',
+    startThreadInForumChannel: 'startThreadInForumOrMediaChannel',
+  },
 };
 
-const docBaseURL = 'https://discordapp.com/developers/docs';
+const docBaseURL = 'https://docs.discord.com/developers';
 
 function fileToDocURL(file) {
-  file = file.replace(/^discord-api-docs\//, '');
-  file = file.replace(/^docs\//, '');
-  file = file.replace(/^\//, '');
-
-  return `${docBaseURL}/${file.replace('.md', '').replaceAll('_', '-').toLowerCase()}`;
-}
-
-/** `#DOCS_CATEGORY_PAGE_NAME` -> proper url. */
-function slugToDocsURL(slug) {
-  const [, category, ...pageName] = slug.replace(/^\//, '').toLowerCase().split('_');
-  return `${docBaseURL}/${category}/${pageName.join('-').replace('/', '#')}`;
+  return `${docBaseURL}/${file.replace(docs, '').replace('.mdx', '')}`;
 }
 
 // ## Endpoint name % METHOD /path/to/file
@@ -127,7 +190,7 @@ const regexEndpointHeader = /^## (.+) % (\w+) (\/.+)$/;
 // We should split this function up. I opened a GitHub issue for this particular func:
 // https://github.com/CRBT-Team/Purplet/issues/65
 // eslint-disable-next-line complexity
-function transformContents({ contents, exportName, filename }) {
+function transformContents({ contents, filename }) {
   const lines = contents.split('\n').concat('## EOF');
 
   let currentEndpoint = null;
@@ -141,12 +204,13 @@ function transformContents({ contents, exportName, filename }) {
     const line = lines[i];
     if ((tempMatch = line.match(regexEndpointHeader)) || line.startsWith('## ')) {
       if (currentEndpoint) {
-        const camelCasedName = (
+        let camelCasedName = (
           currentEndpoint[1][0].toLowerCase() +
           currentEndpoint[1].slice(1).replace(/\s+(\w)/g, (match, p1) => p1.toUpperCase())
         )
           .replace('/', 'Or')
           .replace(/[^a-zA-Z0-9]/g, '');
+        camelCasedName = overrides.rename[camelCasedName] ?? camelCasedName;
 
         const params = [];
         const method = currentEndpoint[2];
@@ -161,7 +225,7 @@ function transformContents({ contents, exportName, filename }) {
         }
 
         const deprecationNote =
-          /> danger\n> (Deprecated.*)/.exec(mdContent) ??
+          /> (?:danger|warning)\n> (Deprecated.*)/i.exec(mdContent) ??
           (overrides.deprecated[camelCasedName]
             ? [null, overrides.deprecated[camelCasedName]]
             : null);
@@ -177,9 +241,14 @@ function transformContents({ contents, exportName, filename }) {
             .replace(/\n##* (?:.|\n)*/, '')
         )
           .replace(/^######/gm, '###')
-          .replace(/> danger\n> (Deprecated.*)/gm, '')
-          .replace(/> .*\n> (.*)/gm, (_, text) => (text.includes('X-Audit-Log-Reason') ? '' : text))
-          .replace(/#DOCS_[a-zA-Z/_-]+/, str => slugToDocsURL(str))
+          .replace(/> (?:danger|warning)\n> (Deprecated.*)/gim, '')
+          // Callouts become plain paragraphs, except the audit log reason one.
+          .replace(/(?:^> .*\n?)+/gm, block => {
+            const text = block.replace(/^> ?/gm, '').split('\n').slice(1).join(' ').trim();
+            return text.includes('X-Audit-Log-Reason') ? '' : text + '\n';
+          })
+          // Escape `*/`, which would end the JSDoc comment.
+          .replaceAll('*/', '*\\/')
           .replace(/\n\n+/g, '\n\n')
           .trim();
 
@@ -246,8 +315,8 @@ function transformContents({ contents, exportName, filename }) {
         const paramValueJS =
           params.length === 0 ? '' : `params: [${params.map(param => `"${param}"`).join(', ')}],`;
         const fileValueJS =
-          mdContent.includes('#DOCS_REFERENCE/uploading-files') ||
-          mdContent.includes('#DOCS_RESOURCES_WEBHOOK/edit-webhook-message')
+          mdContent.includes('reference#uploading-files') ||
+          mdContent.includes('webhook#edit-webhook-message')
             ? `file: true,`
             : '';
 
@@ -291,8 +360,21 @@ ${[paramValueJS, queryValueJS, bodyValueJS, resultValueJS, fileValueJS, reasonVa
     }
   },`;
 
-        tsSource.push(finalCodeSnippetTS);
-        jsSource.push(finalCodeSnippetJS);
+        if (!overrides.skip.includes(camelCasedName)) {
+          tsSource.push(finalCodeSnippetTS);
+          jsSource.push(finalCodeSnippetJS);
+          // Old names of renamed endpoints keep working, marked as deprecated.
+          for (const [alias, target] of Object.entries(overrides.aliases)) {
+            if (target !== camelCasedName) continue;
+            const re = new RegExp(`\\b${camelCasedName}:`);
+            tsSource.push(
+              finalCodeSnippetTS
+                .replace('/**\n', `/**\n   * @deprecated Renamed to \`${target}\`.\n   *\n`)
+                .replace(re, `${alias}:`)
+            );
+            jsSource.push(finalCodeSnippetJS.replace(re, `${alias}:`));
+          }
+        }
       }
 
       mdContent = '';
@@ -302,34 +384,65 @@ ${[paramValueJS, queryValueJS, bodyValueJS, resultValueJS, fileValueJS, reasonVa
     }
   }
 
+  return { ts: tsSource, js: jsSource };
+}
+
+const data = Object.entries(routeMap).map(([exportName, files]) => {
+  const parts = files.map(file =>
+    transformContents({
+      contents: normalize(readFileSync(docs + file, 'utf8')),
+      filename: docs + file,
+    })
+  );
   return {
     ts: `
 export type ${exportName} = RouteGroup<{
-${tsSource.join('\n')}
+${parts.flatMap(x => x.ts).join('\n')}
 }>;
 export declare const ${exportName}: RouteGroupClass<${exportName}>;
 `,
     js: `
 export const ${exportName} = group({
-${jsSource.join('\n')}
+${parts.flatMap(x => x.js).join('\n')}
 });`,
   };
-}
+});
 
-const data = Object.keys(routeMap).map(exportName =>
-  transformContents({
-    contents: readFileSync(routeMap[exportName]).toString(),
-    exportName,
-    filename: routeMap[exportName],
-  })
-);
+// Types that discord-api-types doesn't have become `any`, so the output always typechecks.
+const require = createRequire(import.meta.url);
+const known = new Set();
+(function scan(dir) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) scan(full);
+    else if (entry.name.endsWith('.d.ts')) {
+      const source = readFileSync(full, 'utf8');
+      for (const [, name] of source.matchAll(/export (?:declare )?(?:type|interface) (\w+)/g)) {
+        known.add(name);
+      }
+    }
+  }
+})(join(dirname(require.resolve('discord-api-types/v10')), 'rest'));
+
+const missing = new Set();
+for (const group of data) {
+  group.ts = group.ts.replace(/Discord\.(\w+)/g, (match, name) => {
+    if (known.has(name)) return match;
+    missing.add(name);
+    return 'any';
+  });
+}
+if (missing.size) {
+  console.warn(`${missing.size} types missing from discord-api-types, typed as any:`);
+  console.warn('  ' + [...missing].join('\n  '));
+}
 
 const finalFileTS = `// This file is generated by scripts/gen-routes.js
 // Do not modify directly.
 // @no-line-count
 
 import type * as Discord from 'discord-api-types/rest';
-import type { FileData } from './types';
+import type { RawFile as FileData } from './types';
 import type { Route, RouteGroup, RouteGroupClass } from './route-group';
 ${data.map(x => x.ts).join('\n')}`;
 

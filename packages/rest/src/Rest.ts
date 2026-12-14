@@ -1,11 +1,14 @@
 import { API_BASE_URL, API_VERSION, toBlob } from '@purplet/utils';
 import { Fetcher } from './Fetcher';
 import {
+  Application,
   ApplicationCommand,
+  ApplicationRoleConnectionMetadata,
   AuditLog,
   AutoModeration,
   Channel,
   Emoji,
+  Entitlement,
   Gateway,
   Guild,
   GuildScheduledEvent,
@@ -13,8 +16,12 @@ import {
   InteractionResponse,
   Invite,
   Oauth2,
+  Poll,
+  Sku,
+  Soundboard,
   StageInstance,
   Sticker,
+  Subscription,
   User,
   Voice,
   Webhook,
@@ -76,6 +83,14 @@ export class Rest {
   webhook: Webhook = new Webhook(this);
   gateway: Gateway = new Gateway(this);
   oauth2: Oauth2 = new Oauth2(this);
+  application: Application = new Application(this);
+  applicationRoleConnectionMetadata: ApplicationRoleConnectionMetadata =
+    new ApplicationRoleConnectionMetadata(this);
+  entitlement: Entitlement = new Entitlement(this);
+  poll: Poll = new Poll(this);
+  sku: Sku = new Sku(this);
+  soundboard: Soundboard = new Soundboard(this);
+  subscription: Subscription = new Subscription(this);
 
   /** Runs a request against the Discord API. */
   async request<Output>(endpoint: string, options: RequestOptionsWithMethod): Promise<Output> {

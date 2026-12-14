@@ -1,4 +1,3 @@
-import { deferred } from '@paperdave/utils';
 import { DiscordAPIError } from './DiscordAPIError';
 import type { RequestData } from './types';
 import { classifyEndpoint } from './utils';
@@ -31,9 +30,26 @@ export interface SubBucket {
   timer?: ReturnType<typeof setTimeout> | undefined;
 }
 
+/**
+ * Discord bans an IP for a while after 10,000 invalid requests (401, 403 and non-shared 429) in 10
+ * minutes. We stop sending requests a bit before that.
+ * https://discord.com/developers/docs/topics/rate-limits#invalid-request-limit
+ */
+const INVALID_LIMIT = 9_500;
+const INVALID_WINDOW = 10 * 60 * 1000;
+
+export class InvalidRequestLimitError extends Error {
+  constructor() {
+    super(
+      `Too many invalid requests (401, 403 or 429) in the last 10 minutes. Requests are paused to avoid a Cloudflare ban.`
+    );
+  }
+}
+
 /** Implements fetching Discord API endpoints, given endpoints and options. */
-// TODO: handle the 10000 errors per 10 min limit
 export class Fetcher {
+  /** Timestamps of recent invalid requests. */
+  #invalid: number[] = [];
   #buckets = new Map<string, Bucket>();
   #bucketIds = new Map<string, string>();
 
@@ -41,7 +57,17 @@ export class Fetcher {
   #globalCount = 0;
   #globalRateLimited?: QueueEntry[];
 
+  /** Number of invalid requests in the last 10 minutes. */
+  get invalidRequestCount() {
+    const since = Date.now() - INVALID_WINDOW;
+    while (this.#invalid.length && this.#invalid[0]! < since) this.#invalid.shift();
+    return this.#invalid.length;
+  }
+
   async queue<Output>(request: RequestData) {
+    if (this.invalidRequestCount >= INVALID_LIMIT) {
+      throw new InvalidRequestLimitError();
+    }
     const { endpointId, majorId } = classifyEndpoint(
       /^\/api(?:\/v\d+)?(\/.*)/.exec(request.url.pathname)![1],
       request.init.method ?? 'GET'
@@ -49,7 +75,7 @@ export class Fetcher {
 
     const bucketId = this.#bucketIds.get(endpointId) ?? endpointId;
 
-    const [promise, resolve, reject] = deferred<Output>();
+    const { promise, resolve, reject } = Promise.withResolvers<Output>();
     const entry = { request, resolve, reject, bucketId, endpointId, majorId };
 
     let bucket = this.#buckets.get(bucketId);
@@ -181,6 +207,14 @@ export class Fetcher {
       }
     }
 
+    if (
+      response.status === 401 ||
+      response.status === 403 ||
+      (response.status === 429 && response.headers.get('X-RateLimit-Scope') !== 'shared')
+    ) {
+      this.#invalid.push(Date.now());
+    }
+
     if (response.ok) {
       entry.resolve(response.status === 204 ? undefined : await response.json());
       return;
@@ -190,10 +224,10 @@ export class Fetcher {
       const { global, retry_after } = (await response.json()) as Error429;
       if (global) {
         this.#globalRateLimited = [entry];
-        this.setGlobalTimer(retry_after - timeOffset);
+        this.setGlobalTimer(retry_after * 1000);
       } else {
         subBucket.remaining = 0;
-        subBucket.refresh = retry_after * 1000 - timeOffset;
+        subBucket.refresh = Date.now() + retry_after * 1000;
         subBucket.queue.unshift(entry);
         this.setBucketTimer(bucket, subBucket);
       }

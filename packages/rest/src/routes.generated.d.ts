@@ -6,13 +6,46 @@ import type * as Discord from 'discord-api-types/rest';
 import type { RawFile as FileData } from './types';
 import type { Route, RouteGroup, RouteGroupClass } from './route-group';
 
+export type Application = RouteGroup<{
+  /**
+   * ## [Get Current Application](https://docs.discord.com/developers/resources/application#get-current-application)
+   * 
+   * Returns the [application](https://docs.discord.com/developers/resources/application#application-object) object associated with the requesting bot user.
+   */
+  getCurrentApplication: Route<{
+    result: Discord.RESTGetCurrentApplicationResult,
+  }>,
+  /**
+   * ## [Edit Current Application](https://docs.discord.com/developers/resources/application#edit-current-application)
+   * 
+   * Edit properties of the app associated with the requesting bot user. Only properties that are passed will be updated. Returns the updated [application](https://docs.discord.com/developers/resources/application#application-object) object on success.
+   * 
+   * All parameters to this endpoint are optional.
+   */
+  editCurrentApplication: Route<{
+    body: Discord.RESTPatchCurrentApplicationJSONBody,
+    result: Discord.RESTPatchCurrentApplicationResult,
+  }>,
+  /**
+   * ## [Get Application Activity Instance](https://docs.discord.com/developers/resources/application#get-application-activity-instance)
+   * 
+   * Returns a serialized activity instance, if it exists. Useful for [preventing unwanted activity sessions](https://docs.discord.com/developers/activities/development-guides/multiplayer-experience#preventing-unwanted-activity-sessions).
+   */
+  getApplicationActivityInstance: Route<{
+    params: ["applicationId", "instanceId"],
+    result: Discord.RESTGetAPIApplicationActivityInstanceResult,
+  }>,
+}>;
+export declare const Application: RouteGroupClass<Application>;
+
+
 export type ApplicationCommand = RouteGroup<{
   /**
-   * ## [Get Global Application Commands](https://discordapp.com/developers/docs/interactions/application-commands#get-global-application-commands)
+   * ## [Get Global Application Commands](https://docs.discord.com/developers/interactions/application-commands#get-global-application-commands)
    * 
-   * The objects returned by this endpoint may be augmented with [additional fields if localization is active](https://discordapp.com/developers/docs/interactions/application-commands#retrieving-localized-commands).
+   * The objects returned by this endpoint may be augmented with [additional fields if localization is active](https://docs.discord.com/developers/interactions/application-commands#retrieving-localized-commands).
    * 
-   * Fetch all of the global commands for your application. Returns an array of [application command](#DOCS_INTERACTIONS_APPLICATION_COMMANDS/application-command-object) objects.
+   * Fetch all of the global commands for your application. Returns an array of [application command](https://docs.discord.com/developers/interactions/application-commands#application-command-object) objects.
    */
   getGlobalApplicationCommands: Route<{
     params: ["applicationId"],
@@ -20,11 +53,11 @@ export type ApplicationCommand = RouteGroup<{
     result: Discord.RESTGetAPIApplicationCommandsResult,
   }>,
   /**
-   * ## [Create Global Application Command](https://discordapp.com/developers/docs/interactions/application-commands#create-global-application-command)
+   * ## [Create Global Application Command](https://docs.discord.com/developers/interactions/application-commands#create-global-application-command)
    * 
    * Creating a command with the same name as an existing command for your application will overwrite the old command.
    * 
-   * Create a new global command. Returns `201` if a command with the same name does not already exist, or a `200` if it does (in which case the previous command will be overwritten). Both responses include an [application command](https://discordapp.com/developers/docs/interactions/application-commands#application-command-object) object.
+   * Create a new global command. Returns `201` if a command with the same name does not already exist, or a `200` if it does (in which case the previous command will be overwritten). Both responses include an [application command](https://docs.discord.com/developers/interactions/application-commands#application-command-object) object.
    */
   createGlobalApplicationCommand: Route<{
     params: ["applicationId"],
@@ -32,20 +65,20 @@ export type ApplicationCommand = RouteGroup<{
     result: Discord.RESTPostAPIApplicationCommandsResult,
   }>,
   /**
-   * ## [Get Global Application Command](https://discordapp.com/developers/docs/interactions/application-commands#get-global-application-command)
+   * ## [Get Global Application Command](https://docs.discord.com/developers/interactions/application-commands#get-global-application-command)
    * 
-   * Fetch a global command for your application. Returns an [application command](https://discordapp.com/developers/docs/interactions/application-commands#application-command-object) object.
+   * Fetch a global command for your application. Returns an [application command](https://docs.discord.com/developers/interactions/application-commands#application-command-object) object.
    */
   getGlobalApplicationCommand: Route<{
     params: ["applicationId", "commandId"],
     result: Discord.RESTGetAPIApplicationCommandResult,
   }>,
   /**
-   * ## [Edit Global Application Command](https://discordapp.com/developers/docs/interactions/application-commands#edit-global-application-command)
+   * ## [Edit Global Application Command](https://docs.discord.com/developers/interactions/application-commands#edit-global-application-command)
    * 
    * All parameters for this endpoint are optional.
    * 
-   * Edit a global command. Returns `200` and an [application command](https://discordapp.com/developers/docs/interactions/application-commands#application-command-object) object. All fields are optional, but any fields provided will entirely overwrite the existing values of those fields.
+   * Edit a global command. Returns `200` and an [application command](https://docs.discord.com/developers/interactions/application-commands#application-command-object) object. All fields are optional, but any fields provided will entirely overwrite the existing values of those fields.
    */
   editGlobalApplicationCommand: Route<{
     params: ["applicationId", "commandId"],
@@ -53,7 +86,7 @@ export type ApplicationCommand = RouteGroup<{
     result: Discord.RESTPatchAPIApplicationCommandResult,
   }>,
   /**
-   * ## [Delete Global Application Command](https://discordapp.com/developers/docs/interactions/application-commands#delete-global-application-command)
+   * ## [Delete Global Application Command](https://docs.discord.com/developers/interactions/application-commands#delete-global-application-command)
    * 
    * Deletes a global command. Returns `204 No Content` on success.
    */
@@ -62,9 +95,9 @@ export type ApplicationCommand = RouteGroup<{
     result: never,
   }>,
   /**
-   * ## [Bulk Overwrite Global Application Commands](https://discordapp.com/developers/docs/interactions/application-commands#bulk-overwrite-global-application-commands)
+   * ## [Bulk Overwrite Global Application Commands](https://docs.discord.com/developers/interactions/application-commands#bulk-overwrite-global-application-commands)
    * 
-   * Takes a list of application commands, overwriting the existing global command list for this application. Returns `200` and a list of [application command](https://discordapp.com/developers/docs/interactions/application-commands#application-command-object) objects. Commands that do not already exist will count toward daily application command create limits.
+   * Takes a list of application commands, overwriting the existing global command list for this application. Returns `200` and a list of [application command](https://docs.discord.com/developers/interactions/application-commands#application-command-object) objects. Commands that do not already exist will count toward daily application command create limits.
    * 
    * This will overwrite **all** types of application commands: slash commands, user commands, and message commands.
    */
@@ -74,11 +107,11 @@ export type ApplicationCommand = RouteGroup<{
     result: Discord.RESTPutAPIApplicationCommandsResult,
   }>,
   /**
-   * ## [Get Guild Application Commands](https://discordapp.com/developers/docs/interactions/application-commands#get-guild-application-commands)
+   * ## [Get Guild Application Commands](https://docs.discord.com/developers/interactions/application-commands#get-guild-application-commands)
    * 
-   * The objects returned by this endpoint may be augmented with [additional fields if localization is active](https://discordapp.com/developers/docs/interactions/application-commands#retrieving-localized-commands).
+   * The objects returned by this endpoint may be augmented with [additional fields if localization is active](https://docs.discord.com/developers/interactions/application-commands#retrieving-localized-commands).
    * 
-   * Fetch all of the guild commands for your application for a specific guild. Returns an array of [application command](#DOCS_INTERACTIONS_APPLICATION_COMMANDS/application-command-object) objects.
+   * Fetch all of the guild commands for your application for a specific guild. Returns an array of [application command](https://docs.discord.com/developers/interactions/application-commands#application-command-object) objects.
    */
   getGuildApplicationCommands: Route<{
     params: ["applicationId", "guildId"],
@@ -86,11 +119,11 @@ export type ApplicationCommand = RouteGroup<{
     result: Discord.RESTGetAPIApplicationGuildCommandsResult,
   }>,
   /**
-   * ## [Create Guild Application Command](https://discordapp.com/developers/docs/interactions/application-commands#create-guild-application-command)
+   * ## [Create Guild Application Command](https://docs.discord.com/developers/interactions/application-commands#create-guild-application-command)
    * 
    * Creating a command with the same name as an existing command for your application will overwrite the old command.
    * 
-   * Create a new guild command. New guild commands will be available in the guild immediately. Returns `201` if a command with the same name does not already exist, or a `200` if it does (in which case the previous command will be overwritten). Both responses include an [application command](https://discordapp.com/developers/docs/interactions/application-commands#application-command-object) object.
+   * Create a new guild command. New guild commands will be available in the guild immediately. Returns `201` if a command with the same name does not already exist, or a `200` if it does (in which case the previous command will be overwritten). Both responses include an [application command](https://docs.discord.com/developers/interactions/application-commands#application-command-object) object.
    */
   createGuildApplicationCommand: Route<{
     params: ["applicationId", "guildId"],
@@ -98,20 +131,20 @@ export type ApplicationCommand = RouteGroup<{
     result: Discord.RESTPostAPIApplicationGuildCommandsResult,
   }>,
   /**
-   * ## [Get Guild Application Command](https://discordapp.com/developers/docs/interactions/application-commands#get-guild-application-command)
+   * ## [Get Guild Application Command](https://docs.discord.com/developers/interactions/application-commands#get-guild-application-command)
    * 
-   * Fetch a guild command for your application. Returns an [application command](https://discordapp.com/developers/docs/interactions/application-commands#application-command-object) object.
+   * Fetch a guild command for your application. Returns an [application command](https://docs.discord.com/developers/interactions/application-commands#application-command-object) object.
    */
   getGuildApplicationCommand: Route<{
     params: ["applicationId", "guildId", "commandId"],
     result: Discord.RESTGetAPIApplicationGuildCommandResult,
   }>,
   /**
-   * ## [Edit Guild Application Command](https://discordapp.com/developers/docs/interactions/application-commands#edit-guild-application-command)
+   * ## [Edit Guild Application Command](https://docs.discord.com/developers/interactions/application-commands#edit-guild-application-command)
    * 
    * All parameters for this endpoint are optional.
    * 
-   * Edit a guild command. Updates for guild commands will be available immediately. Returns `200` and an [application command](https://discordapp.com/developers/docs/interactions/application-commands#application-command-object) object. All fields are optional, but any fields provided will entirely overwrite the existing values of those fields.
+   * Edit a guild command. Updates for guild commands will be available immediately. Returns `200` and an [application command](https://docs.discord.com/developers/interactions/application-commands#application-command-object) object. All fields are optional, but any fields provided will entirely overwrite the existing values of those fields.
    */
   editGuildApplicationCommand: Route<{
     params: ["applicationId", "guildId", "commandId"],
@@ -119,7 +152,7 @@ export type ApplicationCommand = RouteGroup<{
     result: Discord.RESTPatchAPIApplicationGuildCommandResult,
   }>,
   /**
-   * ## [Delete Guild Application Command](https://discordapp.com/developers/docs/interactions/application-commands#delete-guild-application-command)
+   * ## [Delete Guild Application Command](https://docs.discord.com/developers/interactions/application-commands#delete-guild-application-command)
    * 
    * Delete a guild command. Returns `204 No Content` on success.
    */
@@ -128,9 +161,9 @@ export type ApplicationCommand = RouteGroup<{
     result: never,
   }>,
   /**
-   * ## [Bulk Overwrite Guild Application Commands](https://discordapp.com/developers/docs/interactions/application-commands#bulk-overwrite-guild-application-commands)
+   * ## [Bulk Overwrite Guild Application Commands](https://docs.discord.com/developers/interactions/application-commands#bulk-overwrite-guild-application-commands)
    * 
-   * Takes a list of application commands, overwriting the existing command list for this application for the targeted guild. Returns `200` and a list of [application command](https://discordapp.com/developers/docs/interactions/application-commands#application-command-object) objects.
+   * Takes a list of application commands, overwriting the existing command list for this application for the targeted guild. Returns `200` and a list of [application command](https://docs.discord.com/developers/interactions/application-commands#application-command-object) objects.
    * 
    * This will overwrite **all** types of application commands: slash commands, user commands, and message commands.
    */
@@ -140,33 +173,33 @@ export type ApplicationCommand = RouteGroup<{
     result: Discord.RESTPutAPIApplicationGuildCommandsResult,
   }>,
   /**
-   * ## [Get Guild Application Command Permissions](https://discordapp.com/developers/docs/interactions/application-commands#get-guild-application-command-permissions)
+   * ## [Get Guild Application Command Permissions](https://docs.discord.com/developers/interactions/application-commands#get-guild-application-command-permissions)
    * 
-   * Fetches permissions for all commands for your application in a guild. Returns an array of [guild application command permissions](https://discordapp.com/developers/docs/interactions/application-commands#application-command-permissions-object-guild-application-command-permissions-structure) objects.
+   * Fetches permissions for all commands for your application in a guild. Returns an array of [guild application command permissions](https://docs.discord.com/developers/interactions/application-commands#application-command-permissions-object-guild-application-command-permissions-structure) objects.
    */
   getGuildApplicationCommandPermissions: Route<{
     params: ["applicationId", "guildId"],
     result: Discord.RESTGetAPIGuildApplicationCommandsPermissionsResult,
   }>,
   /**
-   * ## [Get Application Command Permissions](https://discordapp.com/developers/docs/interactions/application-commands#get-application-command-permissions)
+   * ## [Get Application Command Permissions](https://docs.discord.com/developers/interactions/application-commands#get-application-command-permissions)
    * 
-   * Fetches permissions for a specific command for your application in a guild. Returns a [guild application command permissions](https://discordapp.com/developers/docs/interactions/application-commands#application-command-permissions-object-guild-application-command-permissions-structure) object.
+   * Fetches permissions for a specific command for your application in a guild. Returns a [guild application command permissions](https://docs.discord.com/developers/interactions/application-commands#application-command-permissions-object-guild-application-command-permissions-structure) object.
    */
   getApplicationCommandPermissions: Route<{
     params: ["applicationId", "guildId", "commandId"],
     result: Discord.RESTGetAPIApplicationCommandPermissionsResult,
   }>,
   /**
-   * ## [Edit Application Command Permissions](https://discordapp.com/developers/docs/interactions/application-commands#edit-application-command-permissions)
+   * ## [Edit Application Command Permissions](https://docs.discord.com/developers/interactions/application-commands#edit-application-command-permissions)
    * 
    * This endpoint will overwrite existing permissions for the command in that guild
    * 
-   * Edits command permissions for a specific command for your application in a guild and returns a [guild application command permissions](https://discordapp.com/developers/docs/interactions/application-commands#application-command-permissions-object-guild-application-command-permissions-structure) object. Fires an [Application Command Permissions Update](#DOCS_TOPICS_GATEWAY_EVENTS/application-command-permissions-update) Gateway event.
+   * Edits command permissions for a specific command for your application in a guild and returns a [guild application command permissions](https://docs.discord.com/developers/interactions/application-commands#application-command-permissions-object-guild-application-command-permissions-structure) object. Fires an [Application Command Permissions Update](https://docs.discord.com/developers/events/gateway-events#application-command-permissions-update) Gateway event.
    * 
    * You can add up to 100 permission overwrites for a command.
    * 
-   * This endpoint requires authentication with a Bearer token that has permission to manage the guild and its roles. For more information, read above about [application command permissions](#DOCS_INTERACTIONS_APPLICATION_COMMANDS/permissions).
+   * This endpoint requires authentication with a Bearer token that has permission to manage the guild and its roles. For more information, read above about [application command permissions](https://docs.discord.com/developers/interactions/application-commands#permissions).
    * 
    * Deleting or renaming a command will permanently delete all permissions for the command
    */
@@ -176,9 +209,9 @@ export type ApplicationCommand = RouteGroup<{
     result: Discord.RESTPutAPIApplicationCommandPermissionsResult,
   }>,
   /**
-   * ## [Batch Edit Application Command Permissions](https://discordapp.com/developers/docs/interactions/application-commands#batch-edit-application-command-permissions)
+   * ## [Batch Edit Application Command Permissions](https://docs.discord.com/developers/interactions/application-commands#batch-edit-application-command-permissions)
    * 
-   * This endpoint has been disabled with [updates to command permissions (Permissions v2)](https://discordapp.com/developers/docs/change/log#updated-command-permissions). Instead, you can [edit each application command permissions](#DOCS_INTERACTIONS_APPLICATION_COMMANDS/edit-application-command-permissions) (though you should be careful to handle any potential [rate limits](#DOCS_TOPICS_RATE_LIMITS)).
+   * This endpoint has been disabled with [updates to command permissions (Permissions v2)](https://docs.discord.com/developers/change-log#updated-command-permissions). Instead, you can [edit each application command permissions](https://docs.discord.com/developers/interactions/application-commands#edit-application-command-permissions) (though you should be careful to handle any potential [rate limits](https://docs.discord.com/developers/topics/rate-limits)).
    */
   batchEditApplicationCommandPermissions: Route<{
     params: ["applicationId", "guildId"],
@@ -189,11 +222,39 @@ export type ApplicationCommand = RouteGroup<{
 export declare const ApplicationCommand: RouteGroupClass<ApplicationCommand>;
 
 
+export type ApplicationRoleConnectionMetadata = RouteGroup<{
+  /**
+   * ## [Get Application Role Connection Metadata Records](https://docs.discord.com/developers/resources/application-role-connection-metadata#get-application-role-connection-metadata-records)
+   * 
+   * Returns a list of [application role connection metadata](https://docs.discord.com/developers/resources/application-role-connection-metadata#application-role-connection-metadata-object) objects for the given application.
+   */
+  getApplicationRoleConnectionMetadataRecords: Route<{
+    params: ["applicationId"],
+    result: Discord.RESTGetAPIApplicationRoleConnectionMetadataResult,
+  }>,
+  /**
+   * ## [Update Application Role Connection Metadata Records](https://docs.discord.com/developers/resources/application-role-connection-metadata#update-application-role-connection-metadata-records)
+   * 
+   * Updates and returns a list of [application role connection metadata](https://docs.discord.com/developers/resources/application-role-connection-metadata#application-role-connection-metadata-object) objects for the given application.
+   * 
+   * An application can have a maximum of 5 metadata records.
+   */
+  updateApplicationRoleConnectionMetadataRecords: Route<{
+    params: ["applicationId"],
+    body: Discord.RESTPutAPIApplicationRoleConnectionMetadataJSONBody,
+    result: Discord.RESTPutAPIApplicationRoleConnectionMetadataResult,
+  }>,
+}>;
+export declare const ApplicationRoleConnectionMetadata: RouteGroupClass<ApplicationRoleConnectionMetadata>;
+
+
 export type AuditLog = RouteGroup<{
   /**
-   * ## [Get Guild Audit Log](https://discordapp.com/developers/docs/resources/audit-log#get-guild-audit-log)
+   * ## [Get Guild Audit Log](https://docs.discord.com/developers/resources/audit-log#get-guild-audit-log)
    * 
-   * Returns an [audit log](https://discordapp.com/developers/docs/resources/audit-log#audit-log-object) object for the guild. Requires the [`VIEW_AUDIT_LOG`](#DOCS_TOPICS_PERMISSIONS/permissions-bitwise-permission-flags) permission.
+   * Returns an [audit log](https://docs.discord.com/developers/resources/audit-log#audit-log-object) object for the guild. Requires the [`VIEW_AUDIT_LOG`](https://docs.discord.com/developers/topics/permissions#permissions-bitwise-permission-flags) permission.
+   * 
+   * The returned list of audit log entries is ordered based on whether you use `before` or `after`. When using `before`, the list is ordered by the audit log entry ID **descending** (newer entries first). If `after` is used, the list is reversed and appears in **ascending** order (older entries first). Omitting both `before` and `after` defaults to `before` the current timestamp and will show the most recent entries in descending order by ID, the opposite can be achieved using `after=0` (showing oldest entries).
    */
   getGuildAuditLog: Route<{
     params: ["guildId"],
@@ -206,33 +267,33 @@ export declare const AuditLog: RouteGroupClass<AuditLog>;
 
 export type AutoModeration = RouteGroup<{
   /**
-   * ## [List Auto Moderation Rules for Guild](https://discordapp.com/developers/docs/resources/auto-moderation#list-auto-moderation-rules-for-guild)
+   * ## [List Auto Moderation Rules for Guild](https://docs.discord.com/developers/resources/auto-moderation#list-auto-moderation-rules-for-guild)
    * 
-   * Get a list of all rules currently configured for the guild. Returns a list of [auto moderation rule](https://discordapp.com/developers/docs/resources/auto-moderation#auto-moderation-rule-object) objects for the given guild.
+   * Get a list of all rules currently configured for the guild. Returns a list of [auto moderation rule](https://docs.discord.com/developers/resources/auto-moderation#auto-moderation-rule-object) objects for the given guild.
    * 
-   * This endpoint requires the `MANAGE_GUILD` [permission](#DOCS_RESOURCES_AUTO_MODERATION/auto-moderation-permission-requirements).
+   * This endpoint requires the `MANAGE_GUILD` [permission](https://docs.discord.com/developers/resources/auto-moderation#auto-moderation-permission-requirements).
    */
   listAutoModerationRulesForGuild: Route<{
     params: ["guildId"],
     result: Discord.RESTGetAPIAutoModerationRulesResult,
   }>,
   /**
-   * ## [Get Auto Moderation Rule](https://discordapp.com/developers/docs/resources/auto-moderation#get-auto-moderation-rule)
+   * ## [Get Auto Moderation Rule](https://docs.discord.com/developers/resources/auto-moderation#get-auto-moderation-rule)
    * 
-   * Get a single rule. Returns an [auto moderation rule](https://discordapp.com/developers/docs/resources/auto-moderation#auto-moderation-rule-object) object.
+   * Get a single rule. Returns an [auto moderation rule](https://docs.discord.com/developers/resources/auto-moderation#auto-moderation-rule-object) object.
    * 
-   * This endpoint requires the `MANAGE_GUILD` [permission](#DOCS_RESOURCES_AUTO_MODERATION/auto-moderation-permission-requirements).
+   * This endpoint requires the `MANAGE_GUILD` [permission](https://docs.discord.com/developers/resources/auto-moderation#auto-moderation-permission-requirements).
    */
   getAutoModerationRule: Route<{
     params: ["guildId", "autoModerationRuleId"],
     result: Discord.RESTGetAPIAutoModerationRuleResult,
   }>,
   /**
-   * ## [Create Auto Moderation Rule](https://discordapp.com/developers/docs/resources/auto-moderation#create-auto-moderation-rule)
+   * ## [Create Auto Moderation Rule](https://docs.discord.com/developers/resources/auto-moderation#create-auto-moderation-rule)
    * 
-   * Create a new rule. Returns an [auto moderation rule](https://discordapp.com/developers/docs/resources/auto-moderation#auto-moderation-rule-object) on success. Fires an [Auto Moderation Rule Create](#DOCS_TOPICS_GATEWAY_EVENTS/auto-moderation-rule-create) Gateway event.
+   * Create a new rule. Returns an [auto moderation rule](https://docs.discord.com/developers/resources/auto-moderation#auto-moderation-rule-object) on success. Fires an [Auto Moderation Rule Create](https://docs.discord.com/developers/events/gateway-events#auto-moderation-rule-create) Gateway event.
    * 
-   * This endpoint requires the `MANAGE_GUILD` [permission](#DOCS_RESOURCES_AUTO_MODERATION/auto-moderation-permission-requirements).
+   * This endpoint requires the `MANAGE_GUILD` [permission](https://docs.discord.com/developers/resources/auto-moderation#auto-moderation-permission-requirements).
    */
   createAutoModerationRule: Route<{
     params: ["guildId"],
@@ -241,11 +302,11 @@ export type AutoModeration = RouteGroup<{
     reason: true,
   }>,
   /**
-   * ## [Modify Auto Moderation Rule](https://discordapp.com/developers/docs/resources/auto-moderation#modify-auto-moderation-rule)
+   * ## [Modify Auto Moderation Rule](https://docs.discord.com/developers/resources/auto-moderation#modify-auto-moderation-rule)
    * 
-   * Modify an existing rule. Returns an [auto moderation rule](https://discordapp.com/developers/docs/resources/auto-moderation#auto-moderation-rule-object) on success. Fires an [Auto Moderation Rule Update](#DOCS_TOPICS_GATEWAY_EVENTS/auto-moderation-rule-update) Gateway event.
+   * Modify an existing rule. Returns an [auto moderation rule](https://docs.discord.com/developers/resources/auto-moderation#auto-moderation-rule-object) on success. Fires an [Auto Moderation Rule Update](https://docs.discord.com/developers/events/gateway-events#auto-moderation-rule-update) Gateway event.
    * 
-   * Requires `MANAGE_GUILD` [permissions](#DOCS_RESOURCES_AUTO_MODERATION/auto-moderation-permission-requirements).
+   * Requires `MANAGE_GUILD` [permissions](https://docs.discord.com/developers/resources/auto-moderation#auto-moderation-permission-requirements).
    * 
    * All parameters for this endpoint are optional.
    */
@@ -256,11 +317,11 @@ export type AutoModeration = RouteGroup<{
     reason: true,
   }>,
   /**
-   * ## [Delete Auto Moderation Rule](https://discordapp.com/developers/docs/resources/auto-moderation#delete-auto-moderation-rule)
+   * ## [Delete Auto Moderation Rule](https://docs.discord.com/developers/resources/auto-moderation#delete-auto-moderation-rule)
    * 
-   * Delete a rule. Returns a `204` on success. Fires an [Auto Moderation Rule Delete](https://discordapp.com/developers/docs/topics/gateway-events#auto-moderation-rule-delete) Gateway event.
+   * Delete a rule. Returns a `204` on success. Fires an [Auto Moderation Rule Delete](https://docs.discord.com/developers/events/gateway-events#auto-moderation-rule-delete) Gateway event.
    * 
-   * This endpoint requires the `MANAGE_GUILD` [permission](#DOCS_RESOURCES_AUTO_MODERATION/auto-moderation-permission-requirements).
+   * This endpoint requires the `MANAGE_GUILD` [permission](https://docs.discord.com/developers/resources/auto-moderation#auto-moderation-permission-requirements).
    */
   deleteAutoModerationRule: Route<{
     params: ["guildId", "autoModerationRuleId"],
@@ -273,18 +334,20 @@ export declare const AutoModeration: RouteGroupClass<AutoModeration>;
 
 export type Channel = RouteGroup<{
   /**
-   * ## [Get Channel](https://discordapp.com/developers/docs/resources/channel#get-channel)
+   * ## [Get Channel](https://docs.discord.com/developers/resources/channel#get-channel)
    * 
-   * Get a channel by ID. Returns a [channel](https://discordapp.com/developers/docs/resources/channel#channel-object) object.  If the channel is a thread, a [thread member](#DOCS_RESOURCES_CHANNEL/thread-member-object) object is included in the returned result.
+   * Get a channel by ID. Returns a [channel](https://docs.discord.com/developers/resources/channel#channel-object) object.  If the channel is a thread, a [thread member](https://docs.discord.com/developers/resources/channel#thread-member-object) object is included in the returned result.
    */
   getChannel: Route<{
     params: ["channelId"],
     result: Discord.RESTGetAPIChannelResult,
   }>,
   /**
-   * ## [Modify Channel](https://discordapp.com/developers/docs/resources/channel#modify-channel)
+   * ## [Modify Channel](https://docs.discord.com/developers/resources/channel#modify-channel)
    * 
-   * Update a channel's settings. Returns a [channel](https://discordapp.com/developers/docs/resources/channel#channel-object) on success, and a 400 BAD REQUEST on invalid parameters. All JSON parameters are optional.
+   * Update a channel's settings. Returns a [channel](https://docs.discord.com/developers/resources/channel#channel-object) on success, and a 400 BAD REQUEST on invalid parameters.
+   * 
+   * All parameters to this endpoint are optional.
    */
   modifyChannel: Route<{
     params: ["channelId"],
@@ -293,9 +356,20 @@ export type Channel = RouteGroup<{
     reason: true,
   }>,
   /**
-   * ## [Delete/Close Channel](https://discordapp.com/developers/docs/resources/channel#deleteclose-channel)
+   * ## [Set Voice Channel Status](https://docs.discord.com/developers/resources/channel#set-voice-channel-status)
    * 
-   * Delete a channel, or close a private message. Requires the `MANAGE_CHANNELS` permission for the guild, or `MANAGE_THREADS` if the channel is a thread. Deleting a category does not delete its child channels; they will have their `parent_id` removed and a [Channel Update](https://discordapp.com/developers/docs/topics/gateway-events#channel-update) Gateway event will fire for each of them. Returns a [channel](#DOCS_RESOURCES_CHANNEL/channel-object) object on success. Fires a [Channel Delete](#DOCS_TOPICS_GATEWAY_EVENTS/channel-delete) Gateway event (or [Thread Delete](#DOCS_TOPICS_GATEWAY_EVENTS/thread-delete) if the channel was a thread).
+   * Set a voice channel's status. Requires the `SET_VOICE_CHANNEL_STATUS` permission, and additionally the `MANAGE_CHANNELS` permission if the current user is not connected to the voice channel. Users who are connected to the voice channel do not need the `CONNECT` permission (see [Implicit Permissions](https://docs.discord.com/developers/topics/permissions#implicit-permissions)). Fires a [Voice Channel Status Update](https://docs.discord.com/developers/events/gateway-events#voice-channel-status-update) Gateway event.
+   */
+  setVoiceChannelStatus: Route<{
+    params: ["channelId"],
+    body: Discord.RESTPutAPIChannelVoiceStatusJSONBody,
+    result: Discord.RESTPutAPIChannelVoiceStatusResult,
+    reason: true,
+  }>,
+  /**
+   * ## [Delete/Close Channel](https://docs.discord.com/developers/resources/channel#deleteclose-channel)
+   * 
+   * Delete a channel, or close a private message. Requires the `MANAGE_CHANNELS` permission for the guild, or `MANAGE_THREADS` if the channel is a thread. Deleting a category does not delete its child channels; they will have their `parent_id` removed and a [Channel Update](https://docs.discord.com/developers/events/gateway-events#channel-update) Gateway event will fire for each of them. Returns a [channel](https://docs.discord.com/developers/resources/channel#channel-object) object on success. Fires a [Channel Delete](https://docs.discord.com/developers/events/gateway-events#channel-delete) Gateway event (or [Thread Delete](https://docs.discord.com/developers/events/gateway-events#thread-delete) if the channel was a thread).
    * 
    * Deleting a guild channel cannot be undone. Use this with caution, as it is impossible to undo this action when performed on a guild channel. In contrast, when used with a private message, it is possible to undo the action by opening a private message with the recipient again.
    * 
@@ -307,9 +381,274 @@ export type Channel = RouteGroup<{
     reason: true,
   }>,
   /**
-   * ## [Get Channel Messages](https://discordapp.com/developers/docs/resources/channel#get-channel-messages)
+   * ## [Edit Channel Permissions](https://docs.discord.com/developers/resources/channel#edit-channel-permissions)
    * 
-   * Returns the messages for a channel. If operating on a guild channel, this endpoint requires the `VIEW_CHANNEL` permission to be present on the current user. If the current user is missing the `READ_MESSAGE_HISTORY` permission in the channel then this will return no messages (since they cannot read the message history). Returns an array of [message](https://discordapp.com/developers/docs/resources/channel#message-object) objects on success.
+   * Edit the channel permission overwrites for a user or role in a channel. Only usable for guild channels. Requires the `MANAGE_ROLES` permission. Only permissions your bot has in the guild or parent channel (if applicable) can be allowed/denied (unless your bot has a `MANAGE_ROLES` overwrite in the channel). Returns a 204 empty response on success. Fires a [Channel Update](https://docs.discord.com/developers/events/gateway-events#channel-update) Gateway event. For more information about permissions, see [permissions](https://docs.discord.com/developers/topics/permissions#permissions).
+   */
+  editChannelPermissions: Route<{
+    params: ["channelId", "overwriteId"],
+    body: Discord.RESTPutAPIChannelPermissionJSONBody,
+    result: Discord.RESTPutAPIChannelPermissionResult,
+    reason: true,
+  }>,
+  /**
+   * ## [Get Channel Invites](https://docs.discord.com/developers/resources/channel#get-channel-invites)
+   * 
+   * Returns a list of [invite](https://docs.discord.com/developers/resources/invite#invite-object) objects (with [invite metadata](https://docs.discord.com/developers/resources/invite#invite-metadata-object)) for the channel. Only usable for guild channels. Requires the `MANAGE_CHANNELS` permission.
+   */
+  getChannelInvites: Route<{
+    params: ["channelId"],
+    result: Discord.RESTGetAPIChannelInvitesResult,
+  }>,
+  /**
+   * ## [Create Channel Invite](https://docs.discord.com/developers/resources/channel#create-channel-invite)
+   * 
+   * Create a new [invite](https://docs.discord.com/developers/resources/invite#invite-object) object for the channel. Only usable for guild channels. Requires the `CREATE_INSTANT_INVITE` permission. All JSON parameters for this route are optional, however the request body is not. If you are not sending any fields, you still have to send an empty JSON object (`{}`). Returns an [invite](https://docs.discord.com/developers/resources/invite#invite-object) object. Fires an [Invite Create](https://docs.discord.com/developers/events/gateway-events#invite-create) Gateway event.
+   */
+  createChannelInvite: Route<{
+    params: ["channelId"],
+    body: Discord.RESTPostAPIChannelInviteJSONBody,
+    result: Discord.RESTPostAPIChannelInviteResult,
+    reason: true,
+  }>,
+  /**
+   * ## [Delete Channel Permission](https://docs.discord.com/developers/resources/channel#delete-channel-permission)
+   * 
+   * Delete a channel permission overwrite for a user or role in a channel. Only usable for guild channels. Requires the `MANAGE_ROLES` permission. Returns a 204 empty response on success. Fires a [Channel Update](https://docs.discord.com/developers/events/gateway-events#channel-update) Gateway event. For more information about permissions, see [permissions](https://docs.discord.com/developers/topics/permissions#permissions)
+   */
+  deleteChannelPermission: Route<{
+    params: ["channelId", "overwriteId"],
+    result: Discord.RESTDeleteAPIChannelPermissionResult,
+    reason: true,
+  }>,
+  /**
+   * ## [Follow Announcement Channel](https://docs.discord.com/developers/resources/channel#follow-announcement-channel)
+   * 
+   * Follow an Announcement Channel to send messages to a target channel. Requires the `MANAGE_WEBHOOKS` permission in the target channel. Returns a [followed channel](https://docs.discord.com/developers/resources/channel#followed-channel-object) object. Fires a [Webhooks Update](https://docs.discord.com/developers/events/gateway-events#webhooks-update) Gateway event for the target channel.
+   */
+  followAnnouncementChannel: Route<{
+    params: ["channelId"],
+    body: Discord.RESTPostAPIChannelFollowersJSONBody,
+    result: Discord.RESTPostAPIChannelFollowersResult,
+    reason: true,
+  }>,
+  /**
+   * @deprecated Renamed to `followAnnouncementChannel`.
+   *
+   * ## [Follow Announcement Channel](https://docs.discord.com/developers/resources/channel#follow-announcement-channel)
+   * 
+   * Follow an Announcement Channel to send messages to a target channel. Requires the `MANAGE_WEBHOOKS` permission in the target channel. Returns a [followed channel](https://docs.discord.com/developers/resources/channel#followed-channel-object) object. Fires a [Webhooks Update](https://docs.discord.com/developers/events/gateway-events#webhooks-update) Gateway event for the target channel.
+   */
+  followNewsChannel: Route<{
+    params: ["channelId"],
+    body: Discord.RESTPostAPIChannelFollowersJSONBody,
+    result: Discord.RESTPostAPIChannelFollowersResult,
+    reason: true,
+  }>,
+  /**
+   * ## [Trigger Typing Indicator](https://docs.discord.com/developers/resources/channel#trigger-typing-indicator)
+   * 
+   * Post a typing indicator for the specified channel, which expires after 10 seconds. Returns a 204 empty response on success. Fires a [Typing Start](https://docs.discord.com/developers/events/gateway-events#typing-start) Gateway event.
+   * 
+   * Generally bots should **not** use this route. However, if a bot is responding to a command and expects the computation to take a few seconds, this endpoint may be called to let the user know that the bot is processing their message.
+   */
+  triggerTypingIndicator: Route<{
+    params: ["channelId"],
+    result: Discord.RESTPostAPIChannelTypingResult,
+  }>,
+  /**
+   * ## [Group DM Add Recipient](https://docs.discord.com/developers/resources/channel#group-dm-add-recipient)
+   * 
+   * Adds a recipient to a Group DM using their access token.
+   */
+  groupDMAddRecipient: Route<{
+    params: ["channelId", "userId"],
+    body: Discord.RESTPutAPIChannelRecipientJSONBody,
+    result: Discord.RESTPutAPIChannelRecipientResult,
+  }>,
+  /**
+   * ## [Group DM Remove Recipient](https://docs.discord.com/developers/resources/channel#group-dm-remove-recipient)
+   * 
+   * Removes a recipient from a Group DM.
+   */
+  groupDMRemoveRecipient: Route<{
+    params: ["channelId", "userId"],
+    result: Discord.RESTDeleteAPIChannelRecipientResult,
+  }>,
+  /**
+   * ## [Start Thread from Message](https://docs.discord.com/developers/resources/channel#start-thread-from-message)
+   * 
+   * Creates a new thread from an existing message. Returns a [channel](https://docs.discord.com/developers/resources/channel#channel-object) on success, and a 400 BAD REQUEST on invalid parameters. Fires a [Thread Create](https://docs.discord.com/developers/events/gateway-events#thread-create) and a [Message Update](https://docs.discord.com/developers/events/gateway-events#message-update) Gateway event.
+   * 
+   * When called on a `GUILD_TEXT` channel, creates a `PUBLIC_THREAD`. When called on a `GUILD_ANNOUNCEMENT` channel, creates a `ANNOUNCEMENT_THREAD`. Does not work on a [`GUILD_FORUM`](https://docs.discord.com/developers/resources/channel#start-thread-in-forum-or-media-channel) or a `GUILD_MEDIA` channel. The id of the created thread will be the same as the id of the source message, and as such a message can only have a single thread created from it.
+   */
+  startThreadFromMessage: Route<{
+    params: ["channelId", "messageId"],
+    body: Discord.RESTPostAPIChannelMessagesThreadsJSONBody,
+    result: Discord.RESTPostAPIChannelMessagesThreadsResult,
+    reason: true,
+  }>,
+  /**
+   * ## [Start Thread without Message](https://docs.discord.com/developers/resources/channel#start-thread-without-message)
+   * 
+   * Creates a new thread that is not connected to an existing message. Returns a [channel](https://docs.discord.com/developers/resources/channel#channel-object) on success, and a 400 BAD REQUEST on invalid parameters. Fires a [Thread Create](https://docs.discord.com/developers/events/gateway-events#thread-create) Gateway event.
+   */
+  startThreadWithoutMessage: Route<{
+    params: ["channelId"],
+    body: Discord.RESTPostAPIChannelThreadsJSONBody,
+    result: Discord.RESTPostAPIChannelThreadsResult,
+    reason: true,
+  }>,
+  /**
+   * ## [Start Thread in Forum or Media Channel](https://docs.discord.com/developers/resources/channel#start-thread-in-forum-or-media-channel)
+   * 
+   * Creates a new thread in a forum or a media channel, and sends a message within the created thread. Returns a [channel](https://docs.discord.com/developers/resources/channel#channel-object), with a nested [message](https://docs.discord.com/developers/resources/message#message-object) object, on success, and a 400 BAD REQUEST on invalid parameters. Fires a [Thread Create](https://docs.discord.com/developers/events/gateway-events#thread-create) and [Message Create](https://docs.discord.com/developers/events/gateway-events#message-create) Gateway event.
+   * 
+   * - The type of the created thread is `PUBLIC_THREAD`.
+   * - See [message formatting](https://docs.discord.com/developers/reference#message-formatting) for more information on how to properly format messages.
+   * - The current user must have the `SEND_MESSAGES` permission (`CREATE_PUBLIC_THREADS` is ignored).
+   * - The maximum request size when sending a message is **25 MiB**.
+   * - For the embed object, you can set every field except `type` (it will be `rich` regardless of if you try to set it), `provider`, `video`, and any `height`, `width`, or `proxy_url` values for images.
+   * - Examples for file uploads are available in [Uploading Files](https://docs.discord.com/developers/reference#uploading-files).
+   * - Files must be attached using a `multipart/form-data` body as described in [Uploading Files](https://docs.discord.com/developers/reference#uploading-files).
+   * - Note that when sending a message, you must provide a value for at **least one of** `content`, `embeds`, `sticker_ids`, `components`, or `files[n]`.
+   * 
+   * Discord may strip certain characters from message content, like invalid unicode characters or characters which cause unexpected message formatting. If you are passing user-generated strings into message content, consider sanitizing the data to prevent unexpected behavior and using `allowed_mentions` to prevent unexpected mentions.
+   */
+  startThreadInForumOrMediaChannel: Route<{
+    params: ["channelId"],
+    body: Discord.RESTPostAPIChannelThreadsJSONBody,
+    result: Discord.RESTPostAPIChannelThreadsResult,
+    file: true,
+    reason: true,
+  }>,
+  /**
+   * @deprecated Renamed to `startThreadInForumOrMediaChannel`.
+   *
+   * ## [Start Thread in Forum or Media Channel](https://docs.discord.com/developers/resources/channel#start-thread-in-forum-or-media-channel)
+   * 
+   * Creates a new thread in a forum or a media channel, and sends a message within the created thread. Returns a [channel](https://docs.discord.com/developers/resources/channel#channel-object), with a nested [message](https://docs.discord.com/developers/resources/message#message-object) object, on success, and a 400 BAD REQUEST on invalid parameters. Fires a [Thread Create](https://docs.discord.com/developers/events/gateway-events#thread-create) and [Message Create](https://docs.discord.com/developers/events/gateway-events#message-create) Gateway event.
+   * 
+   * - The type of the created thread is `PUBLIC_THREAD`.
+   * - See [message formatting](https://docs.discord.com/developers/reference#message-formatting) for more information on how to properly format messages.
+   * - The current user must have the `SEND_MESSAGES` permission (`CREATE_PUBLIC_THREADS` is ignored).
+   * - The maximum request size when sending a message is **25 MiB**.
+   * - For the embed object, you can set every field except `type` (it will be `rich` regardless of if you try to set it), `provider`, `video`, and any `height`, `width`, or `proxy_url` values for images.
+   * - Examples for file uploads are available in [Uploading Files](https://docs.discord.com/developers/reference#uploading-files).
+   * - Files must be attached using a `multipart/form-data` body as described in [Uploading Files](https://docs.discord.com/developers/reference#uploading-files).
+   * - Note that when sending a message, you must provide a value for at **least one of** `content`, `embeds`, `sticker_ids`, `components`, or `files[n]`.
+   * 
+   * Discord may strip certain characters from message content, like invalid unicode characters or characters which cause unexpected message formatting. If you are passing user-generated strings into message content, consider sanitizing the data to prevent unexpected behavior and using `allowed_mentions` to prevent unexpected mentions.
+   */
+  startThreadInForumChannel: Route<{
+    params: ["channelId"],
+    body: Discord.RESTPostAPIChannelThreadsJSONBody,
+    result: Discord.RESTPostAPIChannelThreadsResult,
+    file: true,
+    reason: true,
+  }>,
+  /**
+   * ## [Join Thread](https://docs.discord.com/developers/resources/channel#join-thread)
+   * 
+   * Adds the current user to a thread. Also requires the thread is not archived. Returns a 204 empty response on success. Fires a [Thread Members Update](https://docs.discord.com/developers/events/gateway-events#thread-members-update) and a [Thread Create](https://docs.discord.com/developers/events/gateway-events#thread-create) Gateway event.
+   */
+  joinThread: Route<{
+    params: ["channelId"],
+    result: Discord.RESTPutAPIChannelThreadMembersResult,
+  }>,
+  /**
+   * ## [Add Thread Member](https://docs.discord.com/developers/resources/channel#add-thread-member)
+   * 
+   * Adds another member to a thread. Requires the ability to send messages in the thread. Also requires the thread is not archived. Returns a 204 empty response if the member is successfully added or was already a member of the thread. Fires a [Thread Members Update](https://docs.discord.com/developers/events/gateway-events#thread-members-update) Gateway event.
+   */
+  addThreadMember: Route<{
+    params: ["channelId", "userId"],
+    result: Discord.RESTPutAPIChannelThreadMembersResult,
+  }>,
+  /**
+   * ## [Leave Thread](https://docs.discord.com/developers/resources/channel#leave-thread)
+   * 
+   * Removes the current user from a thread. Also requires the thread is not archived. Returns a 204 empty response on success. Fires a [Thread Members Update](https://docs.discord.com/developers/events/gateway-events#thread-members-update) Gateway event.
+   */
+  leaveThread: Route<{
+    params: ["channelId"],
+    result: Discord.RESTDeleteAPIChannelThreadMembersResult,
+  }>,
+  /**
+   * ## [Remove Thread Member](https://docs.discord.com/developers/resources/channel#remove-thread-member)
+   * 
+   * Removes another member from a thread. Requires the `MANAGE_THREADS` permission, or the creator of the thread if it is a `PRIVATE_THREAD`. Also requires the thread is not archived. Returns a 204 empty response on success. Fires a [Thread Members Update](https://docs.discord.com/developers/events/gateway-events#thread-members-update) Gateway event.
+   */
+  removeThreadMember: Route<{
+    params: ["channelId", "userId"],
+    result: Discord.RESTDeleteAPIChannelThreadMembersResult,
+  }>,
+  /**
+   * ## [Get Thread Member](https://docs.discord.com/developers/resources/channel#get-thread-member)
+   * 
+   * Returns a [thread member](https://docs.discord.com/developers/resources/channel#thread-member-object) object for the specified user if they are a member of the thread, returns a 404 response otherwise.
+   * 
+   * When `with_member` is set to `true`, the thread member object will include a `member` field containing a [guild member](https://docs.discord.com/developers/resources/guild#guild-member-object) object.
+   */
+  getThreadMember: Route<{
+    params: ["channelId", "userId"],
+    query: Discord.RESTGetAPIChannelThreadMembersQuery,
+    result: Discord.RESTGetAPIChannelThreadMembersResult,
+  }>,
+  /**
+   * ## [List Thread Members](https://docs.discord.com/developers/resources/channel#list-thread-members)
+   * 
+   * Starting in API v11, this endpoint will always return paginated results. Paginated results can be enabled before API v11 by setting `with_member` to `true`. Read [the changelog](https://docs.discord.com/developers/change-log#thread-member-details-and-pagination) for details.
+   * 
+   * Returns array of [thread members](https://docs.discord.com/developers/resources/channel#thread-member-object) objects that are members of the thread.
+   * 
+   * When `with_member` is set to `true`, the results will be paginated and each thread member object will include a `member` field containing a [guild member](https://docs.discord.com/developers/resources/guild#guild-member-object) object.
+   * 
+   * This endpoint is restricted according to whether the `GUILD_MEMBERS` [Privileged Intent](https://docs.discord.com/developers/events/gateway#privileged-intents) is enabled for your application.
+   */
+  listThreadMembers: Route<{
+    params: ["channelId"],
+    query: Discord.RESTGetAPIChannelThreadMembersQuery,
+    result: Discord.RESTGetAPIChannelThreadMembersResult,
+  }>,
+  /**
+   * ## [List Public Archived Threads](https://docs.discord.com/developers/resources/channel#list-public-archived-threads)
+   * 
+   * Returns archived threads in the channel that are public. When called on a `GUILD_TEXT` channel, returns threads of [type](https://docs.discord.com/developers/resources/channel#channel-object-channel-types) `PUBLIC_THREAD`. When called on a `GUILD_ANNOUNCEMENT` channel returns threads of [type](https://docs.discord.com/developers/resources/channel#channel-object-channel-types) `ANNOUNCEMENT_THREAD`. Threads are ordered by `archive_timestamp`, in descending order. Requires the `READ_MESSAGE_HISTORY` permission.
+   */
+  listPublicArchivedThreads: Route<{
+    params: ["channelId"],
+    query: { before?: string; limit?: number },
+    result: Discord.RESTGetAPIChannelThreadsArchivedPublicResult,
+  }>,
+  /**
+   * ## [List Private Archived Threads](https://docs.discord.com/developers/resources/channel#list-private-archived-threads)
+   * 
+   * Returns archived threads in the channel that are of [type](https://docs.discord.com/developers/resources/channel#channel-object-channel-types) `PRIVATE_THREAD`. Threads are ordered by `archive_timestamp`, in descending order. Requires both the `READ_MESSAGE_HISTORY` and `MANAGE_THREADS` permissions.
+   */
+  listPrivateArchivedThreads: Route<{
+    params: ["channelId"],
+    query: { before?: string; limit?: number },
+    result: Discord.RESTGetAPIChannelThreadsArchivedPrivateResult,
+  }>,
+  /**
+   * ## [List Joined Private Archived Threads](https://docs.discord.com/developers/resources/channel#list-joined-private-archived-threads)
+   * 
+   * Returns archived threads in the channel that are of [type](https://docs.discord.com/developers/resources/channel#channel-object-channel-types) `PRIVATE_THREAD`, and the user has joined. Threads are ordered by their `id`, in descending order. Requires the `READ_MESSAGE_HISTORY` permission.
+   */
+  listJoinedPrivateArchivedThreads: Route<{
+    params: ["channelId"],
+    query: { limit?: number; before?: string; },
+    result: Discord.RESTGetAPIChannelUsersThreadsArchivedResult,
+  }>,
+  /**
+   * ## [Get Channel Messages](https://docs.discord.com/developers/resources/message#get-channel-messages)
+   * 
+   * Retrieves the messages in a channel. Returns an array of [message](https://docs.discord.com/developers/resources/message#message-object) objects from newest to oldest on success.
+   * 
+   * If operating on a guild channel, this endpoint requires the current user to have the `VIEW_CHANNEL` permission. If the channel is a voice channel, they must _also_ have the `CONNECT` permission.
+   * 
+   * If the current user is missing the `READ_MESSAGE_HISTORY` permission in the channel, then no messages will be returned.
    * 
    * The `before`, `after`, and `around` parameters are mutually exclusive, only one may be passed at a time.
    */
@@ -319,24 +658,43 @@ export type Channel = RouteGroup<{
     result: Discord.RESTGetAPIChannelMessagesResult,
   }>,
   /**
-   * ## [Get Channel Message](https://discordapp.com/developers/docs/resources/channel#get-channel-message)
+   * ## [Search Guild Messages](https://docs.discord.com/developers/resources/message#search-guild-messages)
    * 
-   * Returns a specific message in the channel. If operating on a guild channel, this endpoint requires the `READ_MESSAGE_HISTORY` permission to be present on the current user. Returns a [message](https://discordapp.com/developers/docs/resources/channel#message-object) object on success.
+   * Returns a list of messages without the `reactions` key that match a search query in the guild. Requires the `READ_MESSAGE_HISTORY` permission.
+   * 
+   * This endpoint is restricted according to whether the `MESSAGE_CONTENT` [Privileged Intent](https://docs.discord.com/developers/events/gateway#privileged-intents) is enabled for your application.
+   * 
+   * If the entity you are searching is not yet indexed, the endpoint will return a 202 accepted response. The response body will not contain any search results, and will look similar to an error response:  ```json {   "message": "Index not yet available. Try again later",   "code": 110000,   "documents_indexed": 0,   "retry_after": 2 } ```  You should retry the request after the timeframe specified in the `retry_after` field. If the `retry_after` field is `0`, you should retry the request after a short delay.
+   * 
+   * Due to speed optimizations, search may return slightly fewer results than the limit specified when messages have not been accessed for a long time. Clients should not rely on the length of the `messages` array to paginate results.  Additionally, when messages are actively being created or deleted, the `total_results` field may not be accurate.
+   */
+  searchGuildMessages: Route<{
+    params: ["guildId"],
+    query: Discord.RESTGetAPIGuildMessagesSearchQuery,
+    result: Discord.RESTGetAPIGuildMessagesSearchResult,
+  }>,
+  /**
+   * ## [Get Channel Message](https://docs.discord.com/developers/resources/message#get-channel-message)
+   * 
+   * Retrieves a specific message in the channel. Returns a [message](https://docs.discord.com/developers/resources/message#message-object) object on success.
+   * 
+   * If operating on a guild channel, this endpoint requires the current user to have the `VIEW_CHANNEL` and `READ_MESSAGE_HISTORY` permissions. If the channel is a voice channel, they must _also_ have the `CONNECT` permission.
    */
   getChannelMessage: Route<{
     params: ["channelId", "messageId"],
     result: Discord.RESTGetAPIChannelMessageResult,
   }>,
   /**
-   * ## [Create Message](https://discordapp.com/developers/docs/resources/channel#create-message)
+   * ## [Create Message](https://docs.discord.com/developers/resources/message#create-message)
    * 
-   * Discord may strip certain characters from message content, like invalid unicode characters or characters which cause unexpected message formatting. If you are passing user-generated strings into message content, consider sanitizing the data to prevent unexpected behavior and utilizing `allowed_mentions` to prevent unexpected mentions.
+   * Discord may strip certain characters from message content, like invalid unicode characters or characters which cause unexpected message formatting. If you are passing user-generated strings into message content, consider sanitizing the data to prevent unexpected behavior and using `allowed_mentions` to prevent unexpected mentions.
    * 
-   * Post a message to a guild text or DM channel. Returns a [message](https://discordapp.com/developers/docs/resources/channel#message-object) object. Fires a [Message Create](#DOCS_TOPICS_GATEWAY_EVENTS/message-create) Gateway event. See [message formatting](#DOCS_REFERENCE/message-formatting) for more information on how to properly format messages.
+   * Post a message to a guild text or DM channel. Returns a [message](https://docs.discord.com/developers/resources/message#message-object) object. Fires a [Message Create](https://docs.discord.com/developers/events/gateway-events#message-create) Gateway event. See [message formatting](https://docs.discord.com/developers/reference#message-formatting) for more information on how to properly format messages.
    * 
-   * To create a message as a reply to another message, apps can include a [`message_reference`](#DOCS_RESOURCES_CHANNEL/message-reference-object-message-reference-structure) with a `message_id`. The `channel_id` and `guild_id` in the `message_reference` are optional, but will be validated if provided.
+   * To create a message as a reply or forward of another message, apps can include a [`message_reference`](https://docs.discord.com/developers/resources/message#message-reference-structure).
+   * Refer to the documentation for required fields.
    * 
-   * Files must be attached using a `multipart/form-data` body as described in [Uploading Files](#DOCS_REFERENCE/uploading-files).
+   * Files must be attached using a `multipart/form-data` body as described in [Uploading Files](https://docs.discord.com/developers/reference#uploading-files).
    */
   createMessage: Route<{
     params: ["channelId"],
@@ -345,86 +703,86 @@ export type Channel = RouteGroup<{
     file: true,
   }>,
   /**
-   * ## [Crosspost Message](https://discordapp.com/developers/docs/resources/channel#crosspost-message)
+   * ## [Crosspost Message](https://docs.discord.com/developers/resources/message#crosspost-message)
    * 
    * Crosspost a message in an Announcement Channel to following channels. This endpoint requires the `SEND_MESSAGES` permission, if the current user sent the message, or additionally the `MANAGE_MESSAGES` permission, for all other messages, to be present for the current user.
    * 
-   * Returns a [message](https://discordapp.com/developers/docs/resources/channel#message-object) object.
+   * Returns a [message](https://docs.discord.com/developers/resources/message#message-object) object. Fires a [Message Update](https://docs.discord.com/developers/events/gateway-events#message-update) Gateway event.
    */
   crosspostMessage: Route<{
     params: ["channelId", "messageId"],
     result: Discord.RESTPostAPIChannelMessageCrosspostResult,
   }>,
   /**
-   * ## [Create Reaction](https://discordapp.com/developers/docs/resources/channel#create-reaction)
+   * ## [Create Reaction](https://docs.discord.com/developers/resources/message#create-reaction)
    * 
-   * Create a reaction for the message. This endpoint requires the `READ_MESSAGE_HISTORY` permission to be present on the current user. Additionally, if nobody else has reacted to the message using this emoji, this endpoint requires the `ADD_REACTIONS` permission to be present on the current user. Returns a 204 empty response on success. Fires a [Message Reaction Add](https://discordapp.com/developers/docs/topics/gateway-events#message-reaction-add) Gateway event.
+   * Create a reaction for the message. This endpoint requires the `READ_MESSAGE_HISTORY` permission to be present on the current user. Additionally, if nobody else has reacted to the message using this emoji, this endpoint requires the `ADD_REACTIONS` permission to be present on the current user. Returns a 204 empty response on success. Fires a [Message Reaction Add](https://docs.discord.com/developers/events/gateway-events#message-reaction-add) Gateway event.
    * The `emoji` must be [URL Encoded](https://en.wikipedia.org/wiki/Percent-encoding) or the request will fail with `10014: Unknown Emoji`. To use custom emoji, you must encode it in the format `name:id` with the emoji name and emoji id.
    */
   createReaction: Route<{
-    params: ["channelId", "messageId", "emoji"],
+    params: ["channelId", "messageId", "emojiId"],
     result: Discord.RESTPutAPIChannelMessageReactionResult,
   }>,
   /**
-   * ## [Delete Own Reaction](https://discordapp.com/developers/docs/resources/channel#delete-own-reaction)
+   * ## [Delete Own Reaction](https://docs.discord.com/developers/resources/message#delete-own-reaction)
    * 
-   * Delete a reaction the current user has made for the message. Returns a 204 empty response on success. Fires a [Message Reaction Remove](https://discordapp.com/developers/docs/topics/gateway-events#message-reaction-remove) Gateway event.
+   * Delete a reaction the current user has made for the message. Returns a 204 empty response on success. Fires a [Message Reaction Remove](https://docs.discord.com/developers/events/gateway-events#message-reaction-remove) Gateway event.
    * The `emoji` must be [URL Encoded](https://en.wikipedia.org/wiki/Percent-encoding) or the request will fail with `10014: Unknown Emoji`. To use custom emoji, you must encode it in the format `name:id` with the emoji name and emoji id.
    */
   deleteOwnReaction: Route<{
-    params: ["channelId", "messageId", "emoji"],
+    params: ["channelId", "messageId", "emojiId"],
     result: Discord.RESTDeleteAPIChannelMessageReactionResult,
   }>,
   /**
-   * ## [Delete User Reaction](https://discordapp.com/developers/docs/resources/channel#delete-user-reaction)
+   * ## [Delete User Reaction](https://docs.discord.com/developers/resources/message#delete-user-reaction)
    * 
-   * Deletes another user's reaction. This endpoint requires the `MANAGE_MESSAGES` permission to be present on the current user. Returns a 204 empty response on success. Fires a [Message Reaction Remove](https://discordapp.com/developers/docs/topics/gateway-events#message-reaction-remove) Gateway event.
+   * Deletes another user's reaction. This endpoint requires the `MANAGE_MESSAGES` permission to be present on the current user. Returns a 204 empty response on success. Fires a [Message Reaction Remove](https://docs.discord.com/developers/events/gateway-events#message-reaction-remove) Gateway event.
    * The `emoji` must be [URL Encoded](https://en.wikipedia.org/wiki/Percent-encoding) or the request will fail with `10014: Unknown Emoji`. To use custom emoji, you must encode it in the format `name:id` with the emoji name and emoji id.
    */
   deleteUserReaction: Route<{
-    params: ["channelId", "messageId", "emoji", "userId"],
+    params: ["channelId", "messageId", "emojiId", "userId"],
     result: Discord.RESTDeleteAPIChannelMessageReactionResult,
   }>,
   /**
-   * ## [Get Reactions](https://discordapp.com/developers/docs/resources/channel#get-reactions)
+   * ## [Get Reactions](https://docs.discord.com/developers/resources/message#get-reactions)
    * 
-   * Get a list of users that reacted with this emoji. Returns an array of [user](https://discordapp.com/developers/docs/resources/user#user-object) objects on success.
+   * Get a list of users that reacted with this emoji. Returns an array of [user](https://docs.discord.com/developers/resources/user#user-object) objects on success.
    * The `emoji` must be [URL Encoded](https://en.wikipedia.org/wiki/Percent-encoding) or the request will fail with `10014: Unknown Emoji`. To use custom emoji, you must encode it in the format `name:id` with the emoji name and emoji id.
    */
   getReactions: Route<{
-    params: ["channelId", "messageId", "emoji"],
+    params: ["channelId", "messageId", "emojiId"],
     query: Discord.RESTGetAPIChannelMessageReactionUsersQuery,
     result: Discord.RESTGetAPIChannelMessageReactionUsersResult,
   }>,
   /**
-   * ## [Delete All Reactions](https://discordapp.com/developers/docs/resources/channel#delete-all-reactions)
+   * ## [Delete All Reactions](https://docs.discord.com/developers/resources/message#delete-all-reactions)
    * 
-   * Deletes all reactions on a message. This endpoint requires the `MANAGE_MESSAGES` permission to be present on the current user. Fires a [Message Reaction Remove All](https://discordapp.com/developers/docs/topics/gateway-events#message-reaction-remove-all) Gateway event.
+   * Deletes all reactions on a message. This endpoint requires the `MANAGE_MESSAGES` permission to be present on the current user. Fires a [Message Reaction Remove All](https://docs.discord.com/developers/events/gateway-events#message-reaction-remove-all) Gateway event.
    */
   deleteAllReactions: Route<{
     params: ["channelId", "messageId"],
     result: Discord.RESTDeleteAPIChannelAllMessageReactionsResult,
   }>,
   /**
-   * ## [Delete All Reactions for Emoji](https://discordapp.com/developers/docs/resources/channel#delete-all-reactions-for-emoji)
+   * ## [Delete All Reactions for Emoji](https://docs.discord.com/developers/resources/message#delete-all-reactions-for-emoji)
    * 
-   * Deletes all the reactions for a given emoji on a message. This endpoint requires the `MANAGE_MESSAGES` permission to be present on the current user. Fires a [Message Reaction Remove Emoji](https://discordapp.com/developers/docs/topics/gateway-events#message-reaction-remove-emoji) Gateway event.
+   * Deletes all the reactions for a given emoji on a message. This endpoint requires the `MANAGE_MESSAGES` permission to be present on the current user. Fires a [Message Reaction Remove Emoji](https://docs.discord.com/developers/events/gateway-events#message-reaction-remove-emoji) Gateway event.
    * The `emoji` must be [URL Encoded](https://en.wikipedia.org/wiki/Percent-encoding) or the request will fail with `10014: Unknown Emoji`. To use custom emoji, you must encode it in the format `name:id` with the emoji name and emoji id.
    */
   deleteAllReactionsForEmoji: Route<{
-    params: ["channelId", "messageId", "emoji"],
+    params: ["channelId", "messageId", "emojiId"],
     result: Discord.RESTDeleteAPIChannelMessageReactionResult,
   }>,
   /**
-   * ## [Edit Message](https://discordapp.com/developers/docs/resources/channel#edit-message)
+   * ## [Edit Message](https://docs.discord.com/developers/resources/message#edit-message)
    * 
-   * Edit a previously sent message. The fields `content`, `embeds`, and `flags` can be edited by the original message author. Other users can only edit `flags` and only if they have the `MANAGE_MESSAGES` permission in the corresponding channel. When specifying flags, ensure to include all previously set flags/bits in addition to ones that you are modifying. Only `flags` documented in the table below may be modified by users (unsupported flag changes are currently ignored without error).
+   * Edit a previously sent message. The fields `content`, `embeds`, `flags` and `components` can be edited by the original message author. Other users can only edit `flags` and only if they have the `MANAGE_MESSAGES` permission in the corresponding channel. When specifying flags, ensure to include all previously set flags/bits in addition to ones that you are modifying. Only `flags` documented in the table below may be modified by users (unsupported flag changes are currently ignored without error).
    * 
-   * When the `content` field is edited, the `mentions` array in the message object will be reconstructed from scratch based on the new content. The `allowed_mentions` field of the edit request controls how this happens. If there is no explicit `allowed_mentions` in the edit request, the content will be parsed with _default_ allowances, that is, without regard to whether or not an `allowed_mentions` was present in the request that originally created the message.
+   * When the `content` field is edited, the arrays `mentions` and `mention_roles` and the boolean `mention_everyone` in the message object will be reconstructed from scratch based on the new content. When the message flag `IS_COMPONENTS_V2` is set, the reconstructed arrays and boolean are based on the edited content in the `components` array. The `allowed_mentions` field of the edit request controls how this happens. If there is no explicit `allowed_mentions` in the edit request, the content will be parsed with _default_ allowances, that is, without regard to whether or not an `allowed_mentions` was present in the request that originally created the message.
    * 
-   * Returns a [message](https://discordapp.com/developers/docs/resources/channel#message-object) object. Fires a [Message Update](#DOCS_TOPICS_GATEWAY_EVENTS/message-update) Gateway event.
+   * Returns a [message](https://docs.discord.com/developers/resources/message#message-object) object. Fires a [Message Update](https://docs.discord.com/developers/events/gateway-events#message-update) Gateway event.
    * 
-   * Refer to [Uploading Files](#DOCS_REFERENCE/uploading-files) for details on attachments and `multipart/form-data` requests.
+   * Refer to [Uploading Files](https://docs.discord.com/developers/reference#uploading-files) for details on attachments and `multipart/form-data` requests.
    * Any provided files will be **appended** to the message. To remove or replace files you will have to supply the `attachments` field which specifies the files to retain on the message after edit.
    * 
    * Starting with API v10, the `attachments` array must contain all attachments that should be present after edit, including **retained and new** attachments provided in the request body.
@@ -438,19 +796,18 @@ export type Channel = RouteGroup<{
     file: true,
   }>,
   /**
-   * ## [Delete Message](https://discordapp.com/developers/docs/resources/channel#delete-message)
+   * ## [Delete Message](https://docs.discord.com/developers/resources/message#delete-message)
    * 
-   * Delete a message. If operating on a guild channel and trying to delete a message that was not sent by the current user, this endpoint requires the `MANAGE_MESSAGES` permission. Returns a 204 empty response on success. Fires a [Message Delete](https://discordapp.com/developers/docs/topics/gateway-events#message-delete) Gateway event.
+   * Delete a message. If operating on a guild channel and trying to delete a message that was not sent by the current user, this endpoint requires the `MANAGE_MESSAGES` permission. Returns a 204 empty response on success. Fires a [Message Delete](https://docs.discord.com/developers/events/gateway-events#message-delete) Gateway event.
    */
   deleteMessage: Route<{
     params: ["channelId", "messageId"],
     result: Discord.RESTDeleteAPIChannelMessageResult,
-    reason: true,
   }>,
   /**
-   * ## [Bulk Delete Messages](https://discordapp.com/developers/docs/resources/channel#bulk-delete-messages)
+   * ## [Bulk Delete Messages](https://docs.discord.com/developers/resources/message#bulk-delete-messages)
    * 
-   * Delete multiple messages in a single request. This endpoint can only be used on guild channels and requires the `MANAGE_MESSAGES` permission. Returns a 204 empty response on success. Fires a [Message Delete Bulk](https://discordapp.com/developers/docs/topics/gateway-events#message-delete-bulk) Gateway event.
+   * Delete multiple messages in a single request. This endpoint can only be used on guild channels and requires the `MANAGE_MESSAGES` permission. Returns a 204 empty response on success. Fires a [Message Delete Bulk](https://docs.discord.com/developers/events/gateway-events#message-delete-bulk) Gateway event.
    * 
    * Any message IDs given that do not exist or are invalid will count towards the minimum and maximum message count (currently 2 and 100 respectively).
    * 
@@ -463,257 +820,46 @@ export type Channel = RouteGroup<{
     reason: true,
   }>,
   /**
-   * ## [Edit Channel Permissions](https://discordapp.com/developers/docs/resources/channel#edit-channel-permissions)
+   * ## [Get Channel Pins](https://docs.discord.com/developers/resources/message#get-channel-pins)
    * 
-   * Edit the channel permission overwrites for a user or role in a channel. Only usable for guild channels. Requires the `MANAGE_ROLES` permission. Only permissions your bot has in the guild or parent channel (if applicable) can be allowed/denied (unless your bot has a `MANAGE_ROLES` overwrite in the channel). Returns a 204 empty response on success. Fires a [Channel Update](https://discordapp.com/developers/docs/topics/gateway-events#channel-update) Gateway event. For more information about permissions, see [permissions](#DOCS_TOPICS_PERMISSIONS/permissions).
+   * Retrieves the list of pins in a channel. Requires the `VIEW_CHANNEL` permission. If the user is missing the `READ_MESSAGE_HISTORY` permission in the channel, then no pins will be returned.
    */
-  editChannelPermissions: Route<{
-    params: ["channelId", "overwriteId"],
-    body: Discord.RESTPutAPIChannelPermissionJSONBody,
-    result: Discord.RESTPutAPIChannelPermissionResult,
+  getChannelPins: Route<{
+    params: ["channelId"],
+    query: Discord.RESTGetAPIChannelMessagesPinsQuery,
+    result: Discord.RESTGetAPIChannelMessagesPinsResult,
+  }>,
+  /**
+   * ## [Pin Message](https://docs.discord.com/developers/resources/message#pin-message)
+   * 
+   * Pin a message in a channel. Requires the `PIN_MESSAGES` permission. Fires a [Channel Pins Update](https://docs.discord.com/developers/events/gateway-events#channel-pins-update) Gateway event.
+   */
+  pinMessage: Route<{
+    params: ["channelId", "messageId"],
+    result: Discord.RESTPutAPIChannelMessagesPinResult,
     reason: true,
   }>,
   /**
-   * ## [Get Channel Invites](https://discordapp.com/developers/docs/resources/channel#get-channel-invites)
+   * ## [Unpin Message](https://docs.discord.com/developers/resources/message#unpin-message)
    * 
-   * Returns a list of [invite](https://discordapp.com/developers/docs/resources/invite#invite-object) objects (with [invite metadata](#DOCS_RESOURCES_INVITE/invite-metadata-object)) for the channel. Only usable for guild channels. Requires the `MANAGE_CHANNELS` permission.
+   * Unpin a message in a channel. Requires the `PIN_MESSAGES` permission. Returns a 204 empty response on success. Fires a [Channel Pins Update](https://docs.discord.com/developers/events/gateway-events#channel-pins-update) Gateway event.
    */
-  getChannelInvites: Route<{
-    params: ["channelId"],
-    result: Discord.RESTGetAPIChannelInvitesResult,
-  }>,
-  /**
-   * ## [Create Channel Invite](https://discordapp.com/developers/docs/resources/channel#create-channel-invite)
-   * 
-   * Create a new [invite](https://discordapp.com/developers/docs/resources/invite#invite-object) object for the channel. Only usable for guild channels. Requires the `CREATE_INSTANT_INVITE` permission. All JSON parameters for this route are optional, however the request body is not. If you are not sending any fields, you still have to send an empty JSON object (`{}`). Returns an [invite](#DOCS_RESOURCES_INVITE/invite-object) object. Fires an [Invite Create](#DOCS_TOPICS_GATEWAY_EVENTS/invite-create) Gateway event.
-   */
-  createChannelInvite: Route<{
-    params: ["channelId"],
-    body: Discord.RESTPostAPIChannelInviteJSONBody,
-    result: Discord.RESTPostAPIChannelInviteResult,
+  unpinMessage: Route<{
+    params: ["channelId", "messageId"],
+    result: Discord.RESTDeleteAPIChannelMessagesPinResult,
     reason: true,
   }>,
   /**
-   * ## [Delete Channel Permission](https://discordapp.com/developers/docs/resources/channel#delete-channel-permission)
+   * @deprecated **Use `getChannelPins` instead**
    * 
-   * Delete a channel permission overwrite for a user or role in a channel. Only usable for guild channels. Requires the `MANAGE_ROLES` permission. Returns a 204 empty response on success. Fires a [Channel Update](https://discordapp.com/developers/docs/topics/gateway-events#channel-update) Gateway event. For more information about permissions, see [permissions](#DOCS_TOPICS_PERMISSIONS/permissions)
-   */
-  deleteChannelPermission: Route<{
-    params: ["channelId", "overwriteId"],
-    result: Discord.RESTDeleteAPIChannelPermissionResult,
-    reason: true,
-  }>,
-  /**
-   * ## [Follow Announcement Channel](https://discordapp.com/developers/docs/resources/channel#follow-announcement-channel)
+   * ## [Get Pinned Messages (deprecated)](https://docs.discord.com/developers/resources/message#get-pinned-messages-deprecated)
    * 
-   * Follow an Announcement Channel to send messages to a target channel. Requires the `MANAGE_WEBHOOKS` permission in the target channel. Returns a [followed channel](https://discordapp.com/developers/docs/resources/channel#followed-channel-object) object. Fires a [Webhooks Update](#DOCS_TOPICS_GATEWAY_EVENTS/webhooks-update) Gateway event for the target channel.
-   */
-  followAnnouncementChannel: Route<{
-    params: ["channelId"],
-    body: Discord.RESTPostAPIChannelFollowersJSONBody,
-    result: Discord.RESTPostAPIChannelFollowersResult,
-  }>,
-  /**
-   * @deprecated use `followAnnouncementChannel` instead
-   */
-  followNewsChannel: Route<{
-    params: ["channelId"],
-    body: Discord.RESTPostAPIChannelFollowersJSONBody,
-    result: Discord.RESTPostAPIChannelFollowersResult,
-  }>,
-  /**
-   * ## [Trigger Typing Indicator](https://discordapp.com/developers/docs/resources/channel#trigger-typing-indicator)
-   * 
-   * Post a typing indicator for the specified channel. Generally bots should **not** implement this route. However, if a bot is responding to a command and expects the computation to take a few seconds, this endpoint may be called to let the user know that the bot is processing their message. Returns a 204 empty response on success. Fires a [Typing Start](https://discordapp.com/developers/docs/topics/gateway-events#typing-start) Gateway event.
-   */
-  triggerTypingIndicator: Route<{
-    params: ["channelId"],
-    result: Discord.RESTPostAPIChannelTypingResult,
-  }>,
-  /**
-   * ## [Get Pinned Messages](https://discordapp.com/developers/docs/resources/channel#get-pinned-messages)
-   * 
-   * Returns all pinned messages in the channel as an array of [message](https://discordapp.com/developers/docs/resources/channel#message-object) objects.
+   * Gets the first 50 pinned messages in a channel, returning an array of [message](https://docs.discord.com/developers/resources/message#message-object) objects on success.
+   * This endpoint is deprecated. Use [Get Channel Pins](https://docs.discord.com/developers/resources/message#get-channel-pins) instead.
    */
   getPinnedMessages: Route<{
     params: ["channelId"],
     result: Discord.RESTGetAPIChannelPinsResult,
-  }>,
-  /**
-   * ## [Pin Message](https://discordapp.com/developers/docs/resources/channel#pin-message)
-   * 
-   * Pin a message in a channel. Requires the `MANAGE_MESSAGES` permission. Returns a 204 empty response on success. Fires a [Channel Pins Update](https://discordapp.com/developers/docs/topics/gateway-events#channel-pins-update) Gateway event.
-   * 
-   * The max pinned messages is 50.
-   */
-  pinMessage: Route<{
-    params: ["channelId", "messageId"],
-    result: Discord.RESTPutAPIChannelPinResult,
-    reason: true,
-  }>,
-  /**
-   * ## [Unpin Message](https://discordapp.com/developers/docs/resources/channel#unpin-message)
-   * 
-   * Unpin a message in a channel. Requires the `MANAGE_MESSAGES` permission. Returns a 204 empty response on success. Fires a [Channel Pins Update](https://discordapp.com/developers/docs/topics/gateway-events#channel-pins-update) Gateway event.
-   */
-  unpinMessage: Route<{
-    params: ["channelId", "messageId"],
-    result: Discord.RESTDeleteAPIChannelPinResult,
-    reason: true,
-  }>,
-  /**
-   * ## [Group DM Add Recipient](https://discordapp.com/developers/docs/resources/channel#group-dm-add-recipient)
-   * 
-   * Adds a recipient to a Group DM using their access token.
-   */
-  groupDMAddRecipient: Route<{
-    params: ["channelId", "userId"],
-    body: Discord.RESTPutAPIChannelRecipientJSONBody,
-    result: Discord.RESTPutAPIChannelRecipientResult,
-  }>,
-  /**
-   * ## [Group DM Remove Recipient](https://discordapp.com/developers/docs/resources/channel#group-dm-remove-recipient)
-   * 
-   * Removes a recipient from a Group DM.
-   */
-  groupDMRemoveRecipient: Route<{
-    params: ["channelId", "userId"],
-    result: Discord.RESTDeleteAPIChannelRecipientResult,
-  }>,
-  /**
-   * ## [Start Thread from Message](https://discordapp.com/developers/docs/resources/channel#start-thread-from-message)
-   * 
-   * Creates a new thread from an existing message. Returns a [channel](https://discordapp.com/developers/docs/resources/channel#channel-object) on success, and a 400 BAD REQUEST on invalid parameters. Fires a [Thread Create](#DOCS_TOPICS_GATEWAY_EVENTS/thread-create) Gateway event.
-   * 
-   * When called on a `GUILD_TEXT` channel, creates a `PUBLIC_THREAD`. When called on a `GUILD_ANNOUNCEMENT` channel, creates a `ANNOUNCEMENT_THREAD`. Does not work on a [`GUILD_FORUM`](#DOCS_RESOURCES_CHANNEL/start-thread-in-forum-channel) channel. The id of the created thread will be the same as the id of the source message, and as such a message can only have a single thread created from it.
-   */
-  startThreadFromMessage: Route<{
-    params: ["channelId", "messageId"],
-    body: Discord.RESTPostAPIChannelMessagesThreadsJSONBody,
-    result: Discord.RESTPostAPIChannelMessagesThreadsResult,
-    reason: true,
-  }>,
-  /**
-   * ## [Start Thread without Message](https://discordapp.com/developers/docs/resources/channel#start-thread-without-message)
-   * 
-   * Creates a new thread that is not connected to an existing message. Returns a [channel](https://discordapp.com/developers/docs/resources/channel#channel-object) on success, and a 400 BAD REQUEST on invalid parameters. Fires a [Thread Create](#DOCS_TOPICS_GATEWAY_EVENTS/thread-create) Gateway event.
-   * 
-   * Creating a private thread requires the server to be boosted. The [guild features](#DOCS_RESOURCES_GUILD/guild-object-guild-features) will indicate if that is possible for the guild.
-   */
-  startThreadWithoutMessage: Route<{
-    params: ["channelId"],
-    body: Discord.RESTPostAPIChannelThreadsJSONBody,
-    result: Discord.RESTPostAPIChannelThreadsResult,
-    reason: true,
-  }>,
-  /**
-   * ## [Start Thread in Forum Channel](https://discordapp.com/developers/docs/resources/channel#start-thread-in-forum-channel)
-   * 
-   * Creates a new thread in a forum channel, and sends a message within the created thread. Returns a [channel](https://discordapp.com/developers/docs/resources/channel#channel-object), with a nested [message](#DOCS_RESOURCES_CHANNEL/message-object) object, on success, and a 400 BAD REQUEST on invalid parameters. Fires a [Thread Create](#DOCS_TOPICS_GATEWAY_EVENTS/thread-create) and [Message Create](#DOCS_TOPICS_GATEWAY_EVENTS/message-create) Gateway event.
-   * 
-   * - The type of the created thread is `PUBLIC_THREAD`.
-   * - See [message formatting](#DOCS_REFERENCE/message-formatting) for more information on how to properly format messages.
-   * - The current user must have the `SEND_MESSAGES` permission (`CREATE_PUBLIC_THREADS` is ignored).
-   * - The maximum request size when sending a message is **8MiB**.
-   * - For the embed object, you can set every field except `type` (it will be `rich` regardless of if you try to set it), `provider`, `video`, and any `height`, `width`, or `proxy_url` values for images.
-   * - Examples for file uploads are available in [Uploading Files](#DOCS_REFERENCE/uploading-files).
-   * - Files must be attached using a `multipart/form-data` body as described in [Uploading Files](#DOCS_REFERENCE/uploading-files).
-   * - Note that when sending a message, you must provide a value for at **least one of** `content`, `embeds`, `sticker_ids`, `components`, or `files[n]`.
-   * 
-   * Discord may strip certain characters from message content, like invalid unicode characters or characters which cause unexpected message formatting. If you are passing user-generated strings into message content, consider sanitizing the data to prevent unexpected behavior and utilizing `allowed_mentions` to prevent unexpected mentions.
-   */
-  startThreadInForumChannel: Route<{
-    params: ["channelId"],
-    body: Discord.RESTPostAPIChannelThreadsJSONBody,
-    result: Discord.RESTPostAPIChannelThreadsResult,
-    file: true,
-    reason: true,
-  }>,
-  /**
-   * ## [Join Thread](https://discordapp.com/developers/docs/resources/channel#join-thread)
-   * 
-   * Adds the current user to a thread. Also requires the thread is not archived. Returns a 204 empty response on success. Fires a [Thread Members Update](https://discordapp.com/developers/docs/topics/gateway-events#thread-members-update) Gateway event.
-   */
-  joinThread: Route<{
-    params: ["channelId"],
-    result: Discord.RESTPutAPIChannelThreadMembersResult,
-  }>,
-  /**
-   * ## [Add Thread Member](https://discordapp.com/developers/docs/resources/channel#add-thread-member)
-   * 
-   * Adds another member to a thread. Requires the ability to send messages in the thread. Also requires the thread is not archived. Returns a 204 empty response if the member is successfully added or was already a member of the thread. Fires a [Thread Members Update](https://discordapp.com/developers/docs/topics/gateway-events#thread-members-update) Gateway event.
-   */
-  addThreadMember: Route<{
-    params: ["channelId", "userId"],
-    result: Discord.RESTPutAPIChannelThreadMembersResult,
-  }>,
-  /**
-   * ## [Leave Thread](https://discordapp.com/developers/docs/resources/channel#leave-thread)
-   * 
-   * Removes the current user from a thread. Also requires the thread is not archived. Returns a 204 empty response on success. Fires a [Thread Members Update](https://discordapp.com/developers/docs/topics/gateway-events#thread-members-update) Gateway event.
-   */
-  leaveThread: Route<{
-    params: ["channelId"],
-    result: Discord.RESTDeleteAPIChannelThreadMembersResult,
-  }>,
-  /**
-   * ## [Remove Thread Member](https://discordapp.com/developers/docs/resources/channel#remove-thread-member)
-   * 
-   * Removes another member from a thread. Requires the `MANAGE_THREADS` permission, or the creator of the thread if it is a `GUILD_PRIVATE_THREAD`. Also requires the thread is not archived. Returns a 204 empty response on success. Fires a [Thread Members Update](https://discordapp.com/developers/docs/topics/gateway-events#thread-members-update) Gateway event.
-   */
-  removeThreadMember: Route<{
-    params: ["channelId", "userId"],
-    result: Discord.RESTDeleteAPIChannelThreadMembersResult,
-  }>,
-  /**
-   * ## [Get Thread Member](https://discordapp.com/developers/docs/resources/channel#get-thread-member)
-   * 
-   * Returns a [thread member](https://discordapp.com/developers/docs/resources/channel#thread-member-object) object for the specified user if they are a member of the thread, returns a 404 response otherwise.
-   */
-  getThreadMember: Route<{
-    params: ["channelId", "userId"],
-    result: Discord.RESTGetAPIChannelThreadMembersResult,
-  }>,
-  /**
-   * ## [List Thread Members](https://discordapp.com/developers/docs/resources/channel#list-thread-members)
-   * 
-   * Returns array of [thread members](https://discordapp.com/developers/docs/resources/channel#thread-member-object) objects that are members of the thread.
-   * 
-   * This endpoint is restricted according to whether the `GUILD_MEMBERS` [Privileged Intent](#DOCS_TOPICS_GATEWAY/privileged-intents) is enabled for your application.
-   */
-  listThreadMembers: Route<{
-    params: ["channelId"],
-    result: Discord.RESTGetAPIChannelThreadMembersResult,
-  }>,
-  /**
-   * ## [List Public Archived Threads](https://discordapp.com/developers/docs/resources/channel#list-public-archived-threads)
-   * 
-   * Returns archived threads in the channel that are public. When called on a `GUILD_TEXT` channel, returns threads of [type](https://discordapp.com/developers/docs/resources/channel#channel-object-channel-types) `PUBLIC_THREAD`. When called on a `GUILD_ANNOUNCEMENT` channel returns threads of [type](#DOCS_RESOURCES_CHANNEL/channel-object-channel-types) `ANNOUNCEMENT_THREAD`. Threads are ordered by `archive_timestamp`, in descending order. Requires the `READ_MESSAGE_HISTORY` permission.
-   */
-  listPublicArchivedThreads: Route<{
-    params: ["channelId"],
-    query: Discord.RESTGetAPIChannelThreadsArchivedQuery,
-    result: Discord.RESTGetAPIChannelThreadsArchivedPublicResult,
-  }>,
-  /**
-   * ## [List Private Archived Threads](https://discordapp.com/developers/docs/resources/channel#list-private-archived-threads)
-   * 
-   * Returns archived threads in the channel that are of [type](https://discordapp.com/developers/docs/resources/channel#channel-object-channel-types) `GUILD_PRIVATE_THREAD`. Threads are ordered by `archive_timestamp`, in descending order. Requires both the `READ_MESSAGE_HISTORY` and `MANAGE_THREADS` permissions.
-   */
-  listPrivateArchivedThreads: Route<{
-    params: ["channelId"],
-    query: Discord.RESTGetAPIChannelThreadsArchivedQuery,
-    result: Discord.RESTGetAPIChannelThreadsArchivedPrivateResult,
-  }>,
-  /**
-   * ## [List Joined Private Archived Threads](https://discordapp.com/developers/docs/resources/channel#list-joined-private-archived-threads)
-   * 
-   * Returns archived threads in the channel that are of [type](https://discordapp.com/developers/docs/resources/channel#channel-object-channel-types) `GUILD_PRIVATE_THREAD`, and the user has joined. Threads are ordered by their `id`, in descending order. Requires the `READ_MESSAGE_HISTORY` permission.
-   */
-  listJoinedPrivateArchivedThreads: Route<{
-    params: ["channelId"],
-    query: { limit?: number; before?: string; },
-    result: Discord.RESTGetAPIChannelUsersThreadsArchivedResult,
   }>,
 }>;
 export declare const Channel: RouteGroupClass<Channel>;
@@ -721,29 +867,31 @@ export declare const Channel: RouteGroupClass<Channel>;
 
 export type Emoji = RouteGroup<{
   /**
-   * ## [List Guild Emojis](https://discordapp.com/developers/docs/resources/emoji#list-guild-emojis)
+   * ## [List Guild Emojis](https://docs.discord.com/developers/resources/emoji#list-guild-emojis)
    * 
-   * Returns a list of [emoji](https://discordapp.com/developers/docs/resources/emoji#emoji-object) objects for the given guild.
+   * Returns a list of [emoji](https://docs.discord.com/developers/resources/emoji#emoji-object) objects for the given guild. Includes `user` fields if the bot has the `CREATE_GUILD_EXPRESSIONS` or `MANAGE_GUILD_EXPRESSIONS` permission.
    */
   listGuildEmojis: Route<{
     params: ["guildId"],
     result: Discord.RESTGetAPIGuildEmojisResult,
   }>,
   /**
-   * ## [Get Guild Emoji](https://discordapp.com/developers/docs/resources/emoji#get-guild-emoji)
+   * ## [Get Guild Emoji](https://docs.discord.com/developers/resources/emoji#get-guild-emoji)
    * 
-   * Returns an [emoji](https://discordapp.com/developers/docs/resources/emoji#emoji-object) object for the given guild and emoji IDs.
+   * Returns an [emoji](https://docs.discord.com/developers/resources/emoji#emoji-object) object for the given guild and emoji IDs. Includes the `user` field if the bot has the `MANAGE_GUILD_EXPRESSIONS` permission, or if the bot created the emoji and has the `CREATE_GUILD_EXPRESSIONS` permission.
    */
   getGuildEmoji: Route<{
     params: ["guildId", "emojiId"],
     result: Discord.RESTGetAPIGuildEmojiResult,
   }>,
   /**
-   * ## [Create Guild Emoji](https://discordapp.com/developers/docs/resources/emoji#create-guild-emoji)
+   * ## [Create Guild Emoji](https://docs.discord.com/developers/resources/emoji#create-guild-emoji)
    * 
-   * Create a new emoji for the guild. Requires the `MANAGE_EMOJIS_AND_STICKERS` permission. Returns the new [emoji](https://discordapp.com/developers/docs/resources/emoji#emoji-object) object on success. Fires a [Guild Emojis Update](#DOCS_TOPICS_GATEWAY_EVENTS/guild-emojis-update) Gateway event.
+   * Create a new emoji for the guild. Requires the `CREATE_GUILD_EXPRESSIONS` permission. Returns the new [emoji](https://docs.discord.com/developers/resources/emoji#emoji-object) object on success. Fires a [Guild Emojis Update](https://docs.discord.com/developers/events/gateway-events#guild-emojis-update) Gateway event.
    * 
-   * Emojis and animated emojis have a maximum file size of 256kb. Attempting to upload an emoji larger than this limit will fail and return 400 Bad Request and an error message, but not a [JSON status code](#DOCS_TOPICS_OPCODES_AND_STATUS_CODES/json).
+   * Emojis and animated emojis have a maximum file size of 256 KiB. Attempting to upload an emoji larger than this limit will fail and return 400 Bad Request and an error message, but not a [JSON status code](https://docs.discord.com/developers/topics/opcodes-and-status-codes#json).
+   * 
+   * We highly recommend that developers use the `.webp` extension when fetching emoji so they're rendered as WebP for maximum performance and compatibility. See the [Emoji Formats](https://docs.discord.com/developers/resources/emoji#emoji-object-emoji-formats) section above for more details.
    */
   createGuildEmoji: Route<{
     params: ["guildId"],
@@ -752,9 +900,9 @@ export type Emoji = RouteGroup<{
     reason: true,
   }>,
   /**
-   * ## [Modify Guild Emoji](https://discordapp.com/developers/docs/resources/emoji#modify-guild-emoji)
+   * ## [Modify Guild Emoji](https://docs.discord.com/developers/resources/emoji#modify-guild-emoji)
    * 
-   * Modify the given emoji. Requires the `MANAGE_EMOJIS_AND_STICKERS` permission. Returns the updated [emoji](https://discordapp.com/developers/docs/resources/emoji#emoji-object) object on success. Fires a [Guild Emojis Update](#DOCS_TOPICS_GATEWAY_EVENTS/guild-emojis-update) Gateway event.
+   * Modify the given emoji. For emojis created by the current user, requires either the `CREATE_GUILD_EXPRESSIONS` or `MANAGE_GUILD_EXPRESSIONS` permission. For other emojis, requires the `MANAGE_GUILD_EXPRESSIONS` permission. Returns the updated [emoji](https://docs.discord.com/developers/resources/emoji#emoji-object) object on success. Fires a [Guild Emojis Update](https://docs.discord.com/developers/events/gateway-events#guild-emojis-update) Gateway event.
    * 
    * All parameters to this endpoint are optional.
    */
@@ -765,36 +913,187 @@ export type Emoji = RouteGroup<{
     reason: true,
   }>,
   /**
-   * ## [Delete Guild Emoji](https://discordapp.com/developers/docs/resources/emoji#delete-guild-emoji)
+   * ## [Delete Guild Emoji](https://docs.discord.com/developers/resources/emoji#delete-guild-emoji)
    * 
-   * Delete the given emoji. Requires the `MANAGE_EMOJIS_AND_STICKERS` permission. Returns `204 No Content` on success. Fires a [Guild Emojis Update](https://discordapp.com/developers/docs/topics/gateway-events#guild-emojis-update) Gateway event.
+   * Delete the given emoji. For emojis created by the current user, requires either the `CREATE_GUILD_EXPRESSIONS` or `MANAGE_GUILD_EXPRESSIONS` permission. For other emojis, requires the `MANAGE_GUILD_EXPRESSIONS` permission. Returns `204 No Content` on success. Fires a [Guild Emojis Update](https://docs.discord.com/developers/events/gateway-events#guild-emojis-update) Gateway event.
    */
   deleteGuildEmoji: Route<{
     params: ["guildId", "emojiId"],
     result: never,
     reason: true,
   }>,
+  /**
+   * ## [List Application Emojis](https://docs.discord.com/developers/resources/emoji#list-application-emojis)
+   * 
+   * Returns an object containing a list of [emoji](https://docs.discord.com/developers/resources/emoji#emoji-object) objects for the given application under the `items` key. Includes a `user` object for the team member that uploaded the emoji from the app's settings, or for the bot user if uploaded using the API.
+   * 
+   * ```json
+   * {
+   *   "items": [
+   *     {
+   *       "id": "41771983429993937",
+   *       "name": "LUL",
+   *       "roles": [],
+   *       "user": {
+   *         "username": "Luigi",
+   *         "discriminator": "0002",
+   *         "id": "96008815106887111",
+   *         "avatar": "5500909a3274e1812beb4e8de6631111",
+   *         "public_flags": 131328
+   *       },
+   *       "require_colons": true,
+   *       "managed": false,
+   *       "animated": false
+   *     }
+   *   ]
+   * }
+   * ```
+   */
+  listApplicationEmojis: Route<{
+    params: ["applicationId"],
+    result: Discord.RESTGetAPIApplicationEmojisResult,
+  }>,
+  /**
+   * ## [Get Application Emoji](https://docs.discord.com/developers/resources/emoji#get-application-emoji)
+   * 
+   * Returns an [emoji](https://docs.discord.com/developers/resources/emoji#emoji-object) object for the given application and emoji IDs. Includes the `user` field.
+   */
+  getApplicationEmoji: Route<{
+    params: ["applicationId", "emojiId"],
+    result: Discord.RESTGetAPIApplicationEmojiResult,
+  }>,
+  /**
+   * ## [Create Application Emoji](https://docs.discord.com/developers/resources/emoji#create-application-emoji)
+   * 
+   * Create a new emoji for the application. Returns the new [emoji](https://docs.discord.com/developers/resources/emoji#emoji-object) object on success.
+   * 
+   * Emojis and animated emojis have a maximum file size of 256 KiB. Attempting to upload an emoji larger than this limit will fail and return 400 Bad Request and an error message, but not a [JSON status code](https://docs.discord.com/developers/topics/opcodes-and-status-codes#json).
+   * 
+   * We highly recommend that developers use the `.webp` extension when fetching emoji so they're rendered as WebP for maximum performance and compatibility. See the [Emoji Formats](https://docs.discord.com/developers/resources/emoji#emoji-object-emoji-formats) section above for more details.
+   */
+  createApplicationEmoji: Route<{
+    params: ["applicationId"],
+    body: Discord.RESTPostAPIApplicationEmojiJSONBody,
+    result: Discord.RESTPostAPIApplicationEmojiResult,
+  }>,
+  /**
+   * ## [Modify Application Emoji](https://docs.discord.com/developers/resources/emoji#modify-application-emoji)
+   * 
+   * Modify the given emoji. Returns the updated [emoji](https://docs.discord.com/developers/resources/emoji#emoji-object) object on success.
+   */
+  modifyApplicationEmoji: Route<{
+    params: ["applicationId", "emojiId"],
+    body: Discord.RESTPatchAPIApplicationEmojiJSONBody,
+    result: Discord.RESTPatchAPIApplicationEmojiResult,
+  }>,
+  /**
+   * ## [Delete Application Emoji](https://docs.discord.com/developers/resources/emoji#delete-application-emoji)
+   * 
+   * Delete the given emoji. Returns `204 No Content` on success.
+   */
+  deleteApplicationEmoji: Route<{
+    params: ["applicationId", "emojiId"],
+    result: never,
+  }>,
 }>;
 export declare const Emoji: RouteGroupClass<Emoji>;
 
 
+export type Entitlement = RouteGroup<{
+  /**
+   * ## [List Entitlements](https://docs.discord.com/developers/resources/entitlement#list-entitlements)
+   * 
+   * Returns all entitlements for a given app, active and expired.
+   */
+  listEntitlements: Route<{
+    params: ["applicationId"],
+    query: Discord.RESTGetAPIEntitlementsQuery,
+    result: Discord.RESTGetAPIEntitlementsResult,
+  }>,
+  /**
+   * ## [Get Entitlement](https://docs.discord.com/developers/resources/entitlement#get-entitlement)
+   * 
+   * Returns an entitlement.
+   * 
+   * ```json
+   * {
+   *   "id": "1019653849998299136",
+   *   "sku_id": "1019475255913222144",
+   *   "application_id": "1019370614521200640",
+   *   "user_id": "771129655544643584",
+   *   "promotion_id": null,
+   *   "type": 8,
+   *   "deleted": false,
+   *   "gift_code_flags": 0,
+   *   "consumed": false,
+   *   "starts_at": "2022-09-14T17:00:18.704163+00:00",
+   *   "ends_at": "2022-10-14T17:00:18.704163+00:00",
+   *   "guild_id": "1015034326372454400",
+   *   "subscription_id": "1019653835926409216"
+   * }
+   * ```
+   */
+  getEntitlement: Route<{
+    params: ["applicationId", "entitlementId"],
+    result: Discord.RESTGetAPIEntitlementResult,
+  }>,
+  /**
+   * ## [Consume an Entitlement](https://docs.discord.com/developers/resources/entitlement#consume-an-entitlement)
+   * 
+   * For One-Time Purchase consumable SKUs, marks a given entitlement for the user as consumed. The entitlement will have `consumed: true` when using [List Entitlements](https://docs.discord.com/developers/resources/entitlement#list-entitlements).
+   * 
+   * Returns a `204 No Content` on success.
+   */
+  consumeAnEntitlement: Route<{
+    params: ["applicationId", "entitlementId"],
+    result: never,
+  }>,
+  /**
+   * ## [Create Test Entitlement](https://docs.discord.com/developers/resources/entitlement#create-test-entitlement)
+   * 
+   * Creates a test entitlement to a given SKU for a given guild or user. Discord will act as though that user or guild has entitlement to your premium offering.
+   * 
+   * This endpoint returns a partial entitlement object. It will **not** contain `subscription_id`, `starts_at`, or `ends_at`, as it's valid in perpetuity.
+   * 
+   * After creating a test entitlement, you'll need to reload your Discord client. After doing so, you'll see that your server or user now has premium access.
+   */
+  createTestEntitlement: Route<{
+    params: ["applicationId"],
+    body: Discord.RESTPostAPIEntitlementJSONBody,
+    result: Discord.RESTPostAPIEntitlementResult,
+  }>,
+  /**
+   * ## [Delete Test Entitlement](https://docs.discord.com/developers/resources/entitlement#delete-test-entitlement)
+   * 
+   * Deletes a currently-active test entitlement. Discord will act as though that user or guild _no longer has_ entitlement to your premium offering.
+   * 
+   * Returns `204 No Content` on success.
+   */
+  deleteTestEntitlement: Route<{
+    params: ["applicationId", "entitlementId"],
+    result: never,
+  }>,
+}>;
+export declare const Entitlement: RouteGroupClass<Entitlement>;
+
+
 export type Gateway = RouteGroup<{
   /**
-   * ## [Get Gateway](https://discordapp.com/developers/docs/topics/gateway#get-gateway)
+   * ## [Get Gateway](https://docs.discord.com/developers/events/gateway#get-gateway)
    * 
    * This endpoint does not require authentication.
    * 
-   * Returns an object with a valid WSS URL which the app can use when [Connecting](https://discordapp.com/developers/docs/topics/gateway#connecting) to the Gateway. Apps should cache this value and only call this endpoint to retrieve a new URL when they are unable to properly establish a connection using the cached one.
+   * Returns an object with a valid WSS URL which the app can use when [Connecting](https://docs.discord.com/developers/events/gateway#connecting) to the Gateway. Apps should cache this value and only call this endpoint to retrieve a new URL when they are unable to properly establish a connection using the cached one.
    */
   getGateway: Route<{
     result: Discord.RESTGetAPIGatewayResult,
   }>,
   /**
-   * ## [Get Gateway Bot](https://discordapp.com/developers/docs/topics/gateway#get-gateway-bot)
+   * ## [Get Gateway Bot](https://docs.discord.com/developers/events/gateway#get-gateway-bot)
    * 
    * This endpoint requires authentication using a valid bot token.
    * 
-   * Returns an object based on the information in [Get Gateway](https://discordapp.com/developers/docs/topics/gateway#get-gateway), plus additional metadata that can help during the operation of large or [sharded](#DOCS_TOPICS_GATEWAY/sharding) bots. Unlike the [Get Gateway](#DOCS_TOPICS_GATEWAY/get-gateway), this route should not be cached for extended periods of time as the value is not guaranteed to be the same per-call, and changes as the bot joins/leaves guilds.
+   * Returns an object based on the information in [Get Gateway](https://docs.discord.com/developers/events/gateway#get-gateway), plus additional metadata that can help during the operation of large or [sharded](https://docs.discord.com/developers/events/gateway#sharding) bots. Unlike the [Get Gateway](https://docs.discord.com/developers/events/gateway#get-gateway), this route should not be cached for extended periods of time as the value is not guaranteed to be the same per-call, and changes as the bot joins/leaves guilds.
    */
   getGatewayBot: Route<{
     result: Discord.RESTGetAPIGatewayBotResult,
@@ -805,20 +1104,9 @@ export declare const Gateway: RouteGroupClass<Gateway>;
 
 export type Guild = RouteGroup<{
   /**
-   * ## [Create Guild](https://discordapp.com/developers/docs/resources/guild#create-guild)
+   * ## [Get Guild](https://docs.discord.com/developers/resources/guild#get-guild)
    * 
-   * Create a new guild. Returns a [guild](https://discordapp.com/developers/docs/resources/guild#guild-object) object on success. Fires a [Guild Create](#DOCS_TOPICS_GATEWAY_EVENTS/guild-create) Gateway event.
-   * 
-   * This endpoint can be used only by bots in less than 10 guilds.
-   */
-  createGuild: Route<{
-    body: Discord.RESTPostAPIGuildsJSONBody,
-    result: Discord.RESTPostAPIGuildsResult,
-  }>,
-  /**
-   * ## [Get Guild](https://discordapp.com/developers/docs/resources/guild#get-guild)
-   * 
-   * Returns the [guild](https://discordapp.com/developers/docs/resources/guild#guild-object) object for the given id. If `with_counts` is set to `true`, this endpoint will also return `approximate_member_count` and `approximate_presence_count` for the guild.
+   * Returns the [guild](https://docs.discord.com/developers/resources/guild#guild-object) object for the given id. If `with_counts` is set to `true`, this endpoint will also return `approximate_member_count` and `approximate_presence_count` for the guild.
    */
   getGuild: Route<{
     params: ["guildId"],
@@ -826,22 +1114,23 @@ export type Guild = RouteGroup<{
     result: Discord.RESTGetAPIGuildResult,
   }>,
   /**
-   * ## [Get Guild Preview](https://discordapp.com/developers/docs/resources/guild#get-guild-preview)
+   * ## [Get Guild Preview](https://docs.discord.com/developers/resources/guild#get-guild-preview)
    * 
-   * Returns the [guild preview](https://discordapp.com/developers/docs/resources/guild#guild-preview-object) object for the given id. If the user is not in the guild, then the guild must be lurkable.
+   * Returns the [guild preview](https://docs.discord.com/developers/resources/guild#guild-preview-object) object for the given id.
+   * If the user is not in the guild, then the guild must be [discoverable](https://docs.discord.com/developers/resources/guild#guild-object-guild-features).
    */
   getGuildPreview: Route<{
     params: ["guildId"],
     result: Discord.RESTGetAPIGuildPreviewResult,
   }>,
   /**
-   * ## [Modify Guild](https://discordapp.com/developers/docs/resources/guild#modify-guild)
+   * ## [Modify Guild](https://docs.discord.com/developers/resources/guild#modify-guild)
    * 
-   * Modify a guild's settings. Requires the `MANAGE_GUILD` permission. Returns the updated [guild](https://discordapp.com/developers/docs/resources/guild#guild-object) object on success. Fires a [Guild Update](#DOCS_TOPICS_GATEWAY_EVENTS/guild-update) Gateway event.
+   * Modify a guild's settings. Requires the `MANAGE_GUILD` permission. Returns the updated [guild](https://docs.discord.com/developers/resources/guild#guild-object) object on success. Fires a [Guild Update](https://docs.discord.com/developers/events/gateway-events#guild-update) Gateway event.
    * 
-   * All parameters to this endpoint are optional
+   * All parameters to this endpoint are optional.
    * 
-   * Attempting to add or remove the `COMMUNITY` [guild feature](#DOCS_RESOURCES_GUILD/guild-object-guild-features) requires the `ADMINISTRATOR` permission.
+   * Attempting to add or remove the `COMMUNITY` [guild feature](https://docs.discord.com/developers/resources/guild#guild-object-guild-features) requires the `ADMINISTRATOR` permission.
    */
   modifyGuild: Route<{
     params: ["guildId"],
@@ -850,29 +1139,22 @@ export type Guild = RouteGroup<{
     reason: true,
   }>,
   /**
-   * ## [Delete Guild](https://discordapp.com/developers/docs/resources/guild#delete-guild)
+   * ## [Get Guild Channels](https://docs.discord.com/developers/resources/guild#get-guild-channels)
    * 
-   * Delete a guild permanently. User must be owner. Returns `204 No Content` on success. Fires a [Guild Delete](https://discordapp.com/developers/docs/topics/gateway-events#guild-delete) Gateway event.
-   */
-  deleteGuild: Route<{
-    params: ["guildId"],
-    result: never,
-  }>,
-  /**
-   * ## [Get Guild Channels](https://discordapp.com/developers/docs/resources/guild#get-guild-channels)
+   * Returns a list of guild [channel](https://docs.discord.com/developers/resources/channel#channel-object) objects. Does not include threads.
    * 
-   * Returns a list of guild [channel](https://discordapp.com/developers/docs/resources/channel#channel-object) objects. Does not include threads.
+   * This endpoint omits any channel your bot doesn't have permission to view. Permission to view a channel is defined by having `VIEW_CHANNEL` permission on a channel or by being connected to a voice channel. Channel categories are viewable if any of their child channels are viewable. See [Obfuscated Channels](https://docs.discord.com/developers/resources/channel#channel-object-obfuscated-channels) for more information.
    */
   getGuildChannels: Route<{
     params: ["guildId"],
     result: Discord.RESTGetAPIGuildChannelsResult,
   }>,
   /**
-   * ## [Create Guild Channel](https://discordapp.com/developers/docs/resources/guild#create-guild-channel)
+   * ## [Create Guild Channel](https://docs.discord.com/developers/resources/guild#create-guild-channel)
    * 
-   * Create a new [channel](https://discordapp.com/developers/docs/resources/channel#channel-object) object for the guild. Requires the `MANAGE_CHANNELS` permission. If setting permission overwrites, only permissions your bot has in the guild can be allowed/denied. Setting `MANAGE_ROLES` permission in channels is only possible for guild administrators. Returns the new [channel](#DOCS_RESOURCES_CHANNEL/channel-object) object on success. Fires a [Channel Create](#DOCS_TOPICS_GATEWAY_EVENTS/channel-create) Gateway event.
+   * Create a new [channel](https://docs.discord.com/developers/resources/channel#channel-object) object for the guild. Requires the `MANAGE_CHANNELS` permission. If setting permission overwrites, only permissions your bot has in the guild can be allowed/denied. Setting `MANAGE_ROLES` permission in channels is only possible for guild administrators. Returns the new [channel](https://docs.discord.com/developers/resources/channel#channel-object) object on success. Fires a [Channel Create](https://docs.discord.com/developers/events/gateway-events#channel-create) Gateway event.
    * 
-   * All parameters to this endpoint are optional and nullable excluding `name`
+   * All parameters to this endpoint are optional and nullable excluding `name`.
    */
   createGuildChannel: Route<{
     params: ["guildId"],
@@ -881,9 +1163,9 @@ export type Guild = RouteGroup<{
     reason: true,
   }>,
   /**
-   * ## [Modify Guild Channel Positions](https://discordapp.com/developers/docs/resources/guild#modify-guild-channel-positions)
+   * ## [Modify Guild Channel Positions](https://docs.discord.com/developers/resources/guild#modify-guild-channel-positions)
    * 
-   * Modify the positions of a set of [channel](https://discordapp.com/developers/docs/resources/channel#channel-object) objects for the guild. Requires `MANAGE_CHANNELS` permission. Returns a 204 empty response on success. Fires multiple [Channel Update](#DOCS_TOPICS_GATEWAY_EVENTS/channel-update) Gateway events.
+   * Modify the positions of a set of [channel](https://docs.discord.com/developers/resources/channel#channel-object) objects for the guild. Requires `MANAGE_CHANNELS` permission. Returns a 204 empty response on success. Fires multiple [Channel Update](https://docs.discord.com/developers/events/gateway-events#channel-update) Gateway events.
    * 
    * Only channels to be modified are required.
    */
@@ -891,9 +1173,10 @@ export type Guild = RouteGroup<{
     params: ["guildId"],
     body: Discord.RESTPatchAPIGuildChannelPositionsJSONBody,
     result: Discord.RESTPatchAPIGuildChannelPositionsResult,
+    reason: true,
   }>,
   /**
-   * ## [List Active Guild Threads](https://discordapp.com/developers/docs/resources/guild#list-active-guild-threads)
+   * ## [List Active Guild Threads](https://docs.discord.com/developers/resources/guild#list-active-guild-threads)
    * 
    * Returns all active threads in the guild, including public and private threads. Threads are ordered by their `id`, in descending order.
    */
@@ -902,22 +1185,22 @@ export type Guild = RouteGroup<{
     result: Discord.RESTGetAPIGuildThreadsResult,
   }>,
   /**
-   * ## [Get Guild Member](https://discordapp.com/developers/docs/resources/guild#get-guild-member)
+   * ## [Get Guild Member](https://docs.discord.com/developers/resources/guild#get-guild-member)
    * 
-   * Returns a [guild member](https://discordapp.com/developers/docs/resources/guild#guild-member-object) object for the specified user.
+   * Returns a [guild member](https://docs.discord.com/developers/resources/guild#guild-member-object) object for the specified user.
    */
   getGuildMember: Route<{
     params: ["guildId", "userId"],
     result: Discord.RESTGetAPIGuildMemberResult,
   }>,
   /**
-   * ## [List Guild Members](https://discordapp.com/developers/docs/resources/guild#list-guild-members)
+   * ## [List Guild Members](https://docs.discord.com/developers/resources/guild#list-guild-members)
    * 
-   * Returns a list of [guild member](https://discordapp.com/developers/docs/resources/guild#guild-member-object) objects that are members of the guild.
+   * Returns a list of [guild member](https://docs.discord.com/developers/resources/guild#guild-member-object) objects that are members of the guild.
    * 
-   * This endpoint is restricted according to whether the `GUILD_MEMBERS` [Privileged Intent](#DOCS_TOPICS_GATEWAY/privileged-intents) is enabled for your application.
+   * This endpoint requires the `GUILD_MEMBERS` [Privileged Intent](https://docs.discord.com/developers/events/gateway#privileged-intents).
    * 
-   * All parameters to this endpoint are optional
+   * All parameters to this endpoint are optional.
    */
   listGuildMembers: Route<{
     params: ["guildId"],
@@ -925,9 +1208,9 @@ export type Guild = RouteGroup<{
     result: Discord.RESTGetAPIGuildMembersResult,
   }>,
   /**
-   * ## [Search Guild Members](https://discordapp.com/developers/docs/resources/guild#search-guild-members)
+   * ## [Search Guild Members](https://docs.discord.com/developers/resources/guild#search-guild-members)
    * 
-   * Returns a list of [guild member](https://discordapp.com/developers/docs/resources/guild#guild-member-object) objects whose username or nickname starts with a provided string.
+   * Returns a list of [guild member](https://docs.discord.com/developers/resources/guild#guild-member-object) objects whose username or nickname starts with a provided string.
    * 
    * All parameters to this endpoint except for `query` are optional
    */
@@ -937,11 +1220,11 @@ export type Guild = RouteGroup<{
     result: Discord.RESTGetAPIGuildMembersSearchResult,
   }>,
   /**
-   * ## [Add Guild Member](https://discordapp.com/developers/docs/resources/guild#add-guild-member)
+   * ## [Add Guild Member](https://docs.discord.com/developers/resources/guild#add-guild-member)
    * 
-   * Adds a user to the guild, provided you have a valid oauth2 access token for the user with the `guilds.join` scope. Returns a 201 Created with the [guild member](https://discordapp.com/developers/docs/resources/guild#guild-member-object) as the body, or 204 No Content if the user is already a member of the guild. Fires a [Guild Member Add](#DOCS_TOPICS_GATEWAY_EVENTS/guild-member-add) Gateway event.
+   * Adds a user to the guild, provided you have a valid oauth2 access token for the user with the `guilds.join` scope. Returns a 201 Created with the [guild member](https://docs.discord.com/developers/resources/guild#guild-member-object) as the body, or 204 No Content if the user is already a member of the guild. Fires a [Guild Member Add](https://docs.discord.com/developers/events/gateway-events#guild-member-add) Gateway event.
    * 
-   * For guilds with [Membership Screening](#DOCS_RESOURCES_GUILD/membership-screening-object) enabled, this endpoint will default to adding new members as `pending` in the [guild member object](#DOCS_RESOURCES_GUILD/guild-member-object). Members that are `pending` will have to complete membership screening before they become full members that can talk.
+   * For guilds with [Membership Screening](https://docs.discord.com/developers/resources/guild#membership-screening-object) enabled, this endpoint will default to adding new members as `pending` in the [guild member object](https://docs.discord.com/developers/resources/guild#guild-member-object). Members that are `pending` will have to complete membership screening before they become full members that can talk.
    * 
    * All parameters to this endpoint except for `access_token` are optional.
    * 
@@ -953,9 +1236,9 @@ export type Guild = RouteGroup<{
     result: never,
   }>,
   /**
-   * ## [Modify Guild Member](https://discordapp.com/developers/docs/resources/guild#modify-guild-member)
+   * ## [Modify Guild Member](https://docs.discord.com/developers/resources/guild#modify-guild-member)
    * 
-   * Modify attributes of a [guild member](https://discordapp.com/developers/docs/resources/guild#guild-member-object). Returns a 200 OK with the [guild member](#DOCS_RESOURCES_GUILD/guild-member-object) as the body. Fires a [Guild Member Update](#DOCS_TOPICS_GATEWAY_EVENTS/guild-member-update) Gateway event. If the `channel_id` is set to null, this will force the target user to be disconnected from voice.
+   * Modify attributes of a [guild member](https://docs.discord.com/developers/resources/guild#guild-member-object). Returns a 200 OK with the [guild member](https://docs.discord.com/developers/resources/guild#guild-member-object) as the body. Fires a [Guild Member Update](https://docs.discord.com/developers/events/gateway-events#guild-member-update) Gateway event. If the `channel_id` is set to null, this will force the target user to be disconnected from voice.
    * 
    * All parameters to this endpoint are optional and nullable. When moving members to channels, the API user _must_ have permissions to both connect to the channel and have the `MOVE_MEMBERS` permission.
    */
@@ -966,9 +1249,9 @@ export type Guild = RouteGroup<{
     reason: true,
   }>,
   /**
-   * ## [Modify Current Member](https://discordapp.com/developers/docs/resources/guild#modify-current-member)
+   * ## [Modify Current Member](https://docs.discord.com/developers/resources/guild#modify-current-member)
    * 
-   * Modifies the current member in a guild. Returns a 200 with the updated member object on success. Fires a [Guild Member Update](https://discordapp.com/developers/docs/topics/gateway-events#guild-member-update) Gateway event.
+   * Modifies the current member in a guild. Returns a 200 with the updated member object on success. Fires a [Guild Member Update](https://docs.discord.com/developers/events/gateway-events#guild-member-update) Gateway event.
    */
   modifyCurrentMember: Route<{
     params: ["guildId"],
@@ -977,11 +1260,11 @@ export type Guild = RouteGroup<{
     reason: true,
   }>,
   /**
-   * @deprecated **Deprecated in favor of [Modify Current Member](https://discordapp.com/developers/docs/resources/guild#modify-current-member).**
+   * @deprecated **Deprecated in favor of [Modify Current Member](https://docs.discord.com/developers/resources/guild#modify-current-member).**
    * 
-   * ## [Modify Current User Nick](https://discordapp.com/developers/docs/resources/guild#modify-current-user-nick)
+   * ## [Modify Current User Nick](https://docs.discord.com/developers/resources/guild#modify-current-user-nick)
    * 
-   * Modifies the nickname of the current user in a guild. Returns a 200 with the nickname on success. Fires a [Guild Member Update](#DOCS_TOPICS_GATEWAY_EVENTS/guild-member-update) Gateway event.
+   * Modifies the nickname of the current user in a guild. Returns a 200 with the nickname on success. Fires a [Guild Member Update](https://docs.discord.com/developers/events/gateway-events#guild-member-update) Gateway event.
    */
   modifyCurrentUserNick: Route<{
     params: ["guildId"],
@@ -990,9 +1273,9 @@ export type Guild = RouteGroup<{
     reason: true,
   }>,
   /**
-   * ## [Add Guild Member Role](https://discordapp.com/developers/docs/resources/guild#add-guild-member-role)
+   * ## [Add Guild Member Role](https://docs.discord.com/developers/resources/guild#add-guild-member-role)
    * 
-   * Adds a role to a [guild member](https://discordapp.com/developers/docs/resources/guild#guild-member-object). Requires the `MANAGE_ROLES` permission. Returns a 204 empty response on success. Fires a [Guild Member Update](#DOCS_TOPICS_GATEWAY_EVENTS/guild-member-update) Gateway event.
+   * Adds a role to a [guild member](https://docs.discord.com/developers/resources/guild#guild-member-object). Requires the `MANAGE_ROLES` permission. Returns a 204 empty response on success. Fires a [Guild Member Update](https://docs.discord.com/developers/events/gateway-events#guild-member-update) Gateway event.
    */
   addGuildMemberRole: Route<{
     params: ["guildId", "userId", "roleId"],
@@ -1000,9 +1283,9 @@ export type Guild = RouteGroup<{
     reason: true,
   }>,
   /**
-   * ## [Remove Guild Member Role](https://discordapp.com/developers/docs/resources/guild#remove-guild-member-role)
+   * ## [Remove Guild Member Role](https://docs.discord.com/developers/resources/guild#remove-guild-member-role)
    * 
-   * Removes a role from a [guild member](https://discordapp.com/developers/docs/resources/guild#guild-member-object). Requires the `MANAGE_ROLES` permission. Returns a 204 empty response on success. Fires a [Guild Member Update](#DOCS_TOPICS_GATEWAY_EVENTS/guild-member-update) Gateway event.
+   * Removes a role from a [guild member](https://docs.discord.com/developers/resources/guild#guild-member-object). Requires the `MANAGE_ROLES` permission. Returns a 204 empty response on success. Fires a [Guild Member Update](https://docs.discord.com/developers/events/gateway-events#guild-member-update) Gateway event.
    */
   removeGuildMemberRole: Route<{
     params: ["guildId", "userId", "roleId"],
@@ -1010,9 +1293,9 @@ export type Guild = RouteGroup<{
     reason: true,
   }>,
   /**
-   * ## [Remove Guild Member](https://discordapp.com/developers/docs/resources/guild#remove-guild-member)
+   * ## [Remove Guild Member](https://docs.discord.com/developers/resources/guild#remove-guild-member)
    * 
-   * Remove a member from a guild. Requires `KICK_MEMBERS` permission. Returns a 204 empty response on success. Fires a [Guild Member Remove](https://discordapp.com/developers/docs/topics/gateway-events#guild-member-remove) Gateway event.
+   * Remove a member from a guild. Requires `KICK_MEMBERS` permission. Returns a 204 empty response on success. Fires a [Guild Member Remove](https://docs.discord.com/developers/events/gateway-events#guild-member-remove) Gateway event.
    */
   removeGuildMember: Route<{
     params: ["guildId", "userId"],
@@ -1020,9 +1303,9 @@ export type Guild = RouteGroup<{
     reason: true,
   }>,
   /**
-   * ## [Get Guild Bans](https://discordapp.com/developers/docs/resources/guild#get-guild-bans)
+   * ## [Get Guild Bans](https://docs.discord.com/developers/resources/guild#get-guild-bans)
    * 
-   * Returns a list of [ban](https://discordapp.com/developers/docs/resources/guild#ban-object) objects for the users banned from this guild. Requires the `BAN_MEMBERS` permission.
+   * Returns a list of [ban](https://docs.discord.com/developers/resources/guild#ban-object) objects for the users banned from this guild. Requires the `BAN_MEMBERS` or `VIEW_AUDIT_LOG` permission.
    */
   getGuildBans: Route<{
     params: ["guildId"],
@@ -1030,18 +1313,18 @@ export type Guild = RouteGroup<{
     result: Discord.RESTGetAPIGuildBansResult,
   }>,
   /**
-   * ## [Get Guild Ban](https://discordapp.com/developers/docs/resources/guild#get-guild-ban)
+   * ## [Get Guild Ban](https://docs.discord.com/developers/resources/guild#get-guild-ban)
    * 
-   * Returns a [ban](https://discordapp.com/developers/docs/resources/guild#ban-object) object for the given user or a 404 not found if the ban cannot be found. Requires the `BAN_MEMBERS` permission.
+   * Returns a [ban](https://docs.discord.com/developers/resources/guild#ban-object) object for the given user or a 404 not found if the ban cannot be found. Requires the `BAN_MEMBERS` or `VIEW_AUDIT_LOG` permission.
    */
   getGuildBan: Route<{
     params: ["guildId", "userId"],
     result: Discord.RESTGetAPIGuildBanResult,
   }>,
   /**
-   * ## [Create Guild Ban](https://discordapp.com/developers/docs/resources/guild#create-guild-ban)
+   * ## [Create Guild Ban](https://docs.discord.com/developers/resources/guild#create-guild-ban)
    * 
-   * Create a guild ban, and optionally delete previous messages sent by the banned user. Requires the `BAN_MEMBERS` permission. Returns a 204 empty response on success. Fires a [Guild Ban Add](https://discordapp.com/developers/docs/topics/gateway-events#guild-ban-add) Gateway event.
+   * Create a guild ban, and optionally delete previous messages sent by the banned user. Requires the `BAN_MEMBERS` permission. Returns a 204 empty response on success. Fires a [Guild Ban Add](https://docs.discord.com/developers/events/gateway-events#guild-ban-add) Gateway event.
    */
   createGuildBan: Route<{
     params: ["guildId", "userId"],
@@ -1050,9 +1333,9 @@ export type Guild = RouteGroup<{
     reason: true,
   }>,
   /**
-   * ## [Remove Guild Ban](https://discordapp.com/developers/docs/resources/guild#remove-guild-ban)
+   * ## [Remove Guild Ban](https://docs.discord.com/developers/resources/guild#remove-guild-ban)
    * 
-   * Remove the ban for a user. Requires the `BAN_MEMBERS` permissions. Returns a 204 empty response on success. Fires a [Guild Ban Remove](https://discordapp.com/developers/docs/topics/gateway-events#guild-ban-remove) Gateway event.
+   * Remove the ban for a user. Requires the `BAN_MEMBERS` permissions. Returns a 204 empty response on success. Fires a [Guild Ban Remove](https://docs.discord.com/developers/events/gateway-events#guild-ban-remove) Gateway event.
    */
   removeGuildBan: Route<{
     params: ["guildId", "userId"],
@@ -1060,18 +1343,47 @@ export type Guild = RouteGroup<{
     reason: true,
   }>,
   /**
-   * ## [Get Guild Roles](https://discordapp.com/developers/docs/resources/guild#get-guild-roles)
+   * ## [Bulk Guild Ban](https://docs.discord.com/developers/resources/guild#bulk-guild-ban)
    * 
-   * Returns a list of [role](https://discordapp.com/developers/docs/topics/permissions#role-object) objects for the guild.
+   * Ban up to 200 users from a guild, and optionally delete previous messages sent by the banned users. Requires both the `BAN_MEMBERS` and `MANAGE_GUILD` permissions. Returns a 200 response on success, including the fields `banned_users` with the IDs of the banned users and `failed_users` with IDs that could not be banned or were already banned.
+   */
+  bulkGuildBan: Route<{
+    params: ["guildId"],
+    body: Discord.RESTPostAPIGuildBulkBanJSONBody,
+    result: Discord.RESTPostAPIGuildBulkBanResult,
+    reason: true,
+  }>,
+  /**
+   * ## [Get Guild Roles](https://docs.discord.com/developers/resources/guild#get-guild-roles)
+   * 
+   * Returns a list of [role](https://docs.discord.com/developers/topics/permissions#role-object) objects for the guild.
    */
   getGuildRoles: Route<{
     params: ["guildId"],
     result: Discord.RESTGetAPIGuildRolesResult,
   }>,
   /**
-   * ## [Create Guild Role](https://discordapp.com/developers/docs/resources/guild#create-guild-role)
+   * ## [Get Guild Role](https://docs.discord.com/developers/resources/guild#get-guild-role)
    * 
-   * Create a new [role](https://discordapp.com/developers/docs/topics/permissions#role-object) for the guild. Requires the `MANAGE_ROLES` permission. Returns the new [role](#DOCS_TOPICS_PERMISSIONS/role-object) object on success. Fires a [Guild Role Create](#DOCS_TOPICS_GATEWAY_EVENTS/guild-role-create) Gateway event. All JSON params are optional.
+   * Returns a [role](https://docs.discord.com/developers/topics/permissions#role-object) object for the specified role.
+   */
+  getGuildRole: Route<{
+    params: ["guildId", "roleId"],
+    result: Discord.RESTGetAPIGuildRoleResult,
+  }>,
+  /**
+   * ## [Get Guild Role Member Counts](https://docs.discord.com/developers/resources/guild#get-guild-role-member-counts)
+   * 
+   * Returns a map of role IDs to the number of members with the role. Does not include the @everyone role.
+   */
+  getGuildRoleMemberCounts: Route<{
+    params: ["guildId"],
+    result: Discord.RESTGetAPIGuildRoleMemberCountsResult,
+  }>,
+  /**
+   * ## [Create Guild Role](https://docs.discord.com/developers/resources/guild#create-guild-role)
+   * 
+   * Create a new [role](https://docs.discord.com/developers/topics/permissions#role-object) for the guild. Requires the `MANAGE_ROLES` permission. Returns the new [role](https://docs.discord.com/developers/topics/permissions#role-object) object on success. Fires a [Guild Role Create](https://docs.discord.com/developers/events/gateway-events#guild-role-create) Gateway event. All JSON params are optional.
    */
   createGuildRole: Route<{
     params: ["guildId"],
@@ -1080,9 +1392,9 @@ export type Guild = RouteGroup<{
     reason: true,
   }>,
   /**
-   * ## [Modify Guild Role Positions](https://discordapp.com/developers/docs/resources/guild#modify-guild-role-positions)
+   * ## [Modify Guild Role Positions](https://docs.discord.com/developers/resources/guild#modify-guild-role-positions)
    * 
-   * Modify the positions of a set of [role](https://discordapp.com/developers/docs/topics/permissions#role-object) objects for the guild. Requires the `MANAGE_ROLES` permission. Returns a list of all of the guild's [role](#DOCS_TOPICS_PERMISSIONS/role-object) objects on success. Fires multiple [Guild Role Update](#DOCS_TOPICS_GATEWAY_EVENTS/guild-role-update) Gateway events.
+   * Modify the positions of a set of [role](https://docs.discord.com/developers/topics/permissions#role-object) objects for the guild. Requires the `MANAGE_ROLES` permission. Returns a list of all of the guild's [role](https://docs.discord.com/developers/topics/permissions#role-object) objects on success. Fires multiple [Guild Role Update](https://docs.discord.com/developers/events/gateway-events#guild-role-update) Gateway events.
    */
   modifyGuildRolePositions: Route<{
     params: ["guildId"],
@@ -1091,9 +1403,9 @@ export type Guild = RouteGroup<{
     reason: true,
   }>,
   /**
-   * ## [Modify Guild Role](https://discordapp.com/developers/docs/resources/guild#modify-guild-role)
+   * ## [Modify Guild Role](https://docs.discord.com/developers/resources/guild#modify-guild-role)
    * 
-   * Modify a guild role. Requires the `MANAGE_ROLES` permission. Returns the updated [role](https://discordapp.com/developers/docs/topics/permissions#role-object) on success. Fires a [Guild Role Update](#DOCS_TOPICS_GATEWAY_EVENTS/guild-role-update) Gateway event.
+   * Modify a guild role. Requires the `MANAGE_ROLES` permission. Returns the updated [role](https://docs.discord.com/developers/topics/permissions#role-object) on success. Fires a [Guild Role Update](https://docs.discord.com/developers/events/gateway-events#guild-role-update) Gateway event.
    * 
    * All parameters to this endpoint are optional and nullable.
    */
@@ -1104,20 +1416,9 @@ export type Guild = RouteGroup<{
     reason: true,
   }>,
   /**
-   * ## [Modify Guild MFA Level](https://discordapp.com/developers/docs/resources/guild#modify-guild-mfa-level)
+   * ## [Delete Guild Role](https://docs.discord.com/developers/resources/guild#delete-guild-role)
    * 
-   * Modify a guild's MFA level. Requires guild ownership. Returns the updated [level](https://discordapp.com/developers/docs/resources/guild#guild-object-mfa-level) on success. Fires a [Guild Update](#DOCS_TOPICS_GATEWAY_EVENTS/guild-update) Gateway event.
-   */
-  modifyGuildMFALevel: Route<{
-    params: ["guildId"],
-    body: Discord.RESTPostAPIGuildsMFAJSONBody,
-    result: Discord.RESTPostAPIGuildsMFAResult,
-    reason: true,
-  }>,
-  /**
-   * ## [Delete Guild Role](https://discordapp.com/developers/docs/resources/guild#delete-guild-role)
-   * 
-   * Delete a guild role. Requires the `MANAGE_ROLES` permission. Returns a 204 empty response on success. Fires a [Guild Role Delete](https://discordapp.com/developers/docs/topics/gateway-events#guild-role-delete) Gateway event.
+   * Delete a guild role. Requires the `MANAGE_ROLES` permission. Returns a 204 empty response on success. Fires a [Guild Role Delete](https://docs.discord.com/developers/events/gateway-events#guild-role-delete) Gateway event.
    */
   deleteGuildRole: Route<{
     params: ["guildId", "roleId"],
@@ -1125,9 +1426,9 @@ export type Guild = RouteGroup<{
     reason: true,
   }>,
   /**
-   * ## [Get Guild Prune Count](https://discordapp.com/developers/docs/resources/guild#get-guild-prune-count)
+   * ## [Get Guild Prune Count](https://docs.discord.com/developers/resources/guild#get-guild-prune-count)
    * 
-   * Returns an object with one `pruned` key indicating the number of members that would be removed in a prune operation. Requires the `KICK_MEMBERS` permission.
+   * Returns an object with one `pruned` key indicating the number of members that would be removed in a prune operation. Requires the `MANAGE_GUILD` and `KICK_MEMBERS` permissions, unless the guild has the `PRUNE_REQUIRES_ADMIN` guild feature, in which case it requires the `ADMINISTRATOR` permission.
    * 
    * By default, prune will not remove users with roles. You can optionally include specific roles in your prune by providing the `include_roles` parameter. Any inactive user that has a subset of the provided role(s) will be counted in the prune and users with additional roles will not.
    */
@@ -1137,9 +1438,9 @@ export type Guild = RouteGroup<{
     result: Discord.RESTGetAPIGuildPruneCountResult,
   }>,
   /**
-   * ## [Begin Guild Prune](https://discordapp.com/developers/docs/resources/guild#begin-guild-prune)
+   * ## [Begin Guild Prune](https://docs.discord.com/developers/resources/guild#begin-guild-prune)
    * 
-   * Begin a prune operation. Requires the `KICK_MEMBERS` permission. Returns an object with one `pruned` key indicating the number of members that were removed in the prune operation. For large guilds it's recommended to set the `compute_prune_count` option to `false`, forcing `pruned` to `null`. Fires multiple [Guild Member Remove](https://discordapp.com/developers/docs/topics/gateway-events#guild-member-remove) Gateway events.
+   * Begin a prune operation. Requires the `MANAGE_GUILD` and `KICK_MEMBERS` permissions, unless the guild has the `PRUNE_REQUIRES_ADMIN` guild feature, in which case it requires the `ADMINISTRATOR` permission. Returns an object with one `pruned` key indicating the number of members that were removed in the prune operation. For large guilds it's recommended to set the `compute_prune_count` option to `false`, forcing `pruned` to `null`. Fires multiple [Guild Member Remove](https://docs.discord.com/developers/events/gateway-events#guild-member-remove) Gateway events.
    * 
    * By default, prune will not remove users with roles. You can optionally include specific roles in your prune by providing the `include_roles` parameter. Any inactive user that has a subset of the provided role(s) will be included in the prune and users with additional roles will not.
    */
@@ -1150,36 +1451,38 @@ export type Guild = RouteGroup<{
     reason: true,
   }>,
   /**
-   * ## [Get Guild Voice Regions](https://discordapp.com/developers/docs/resources/guild#get-guild-voice-regions)
+   * ## [Get Guild Voice Regions](https://docs.discord.com/developers/resources/guild#get-guild-voice-regions)
    * 
-   * Returns a list of [voice region](https://discordapp.com/developers/docs/resources/voice#voice-region-object) objects for the guild. Unlike the similar `/voice` route, this returns VIP servers when the guild is VIP-enabled.
+   * Returns a list of [voice region](https://docs.discord.com/developers/resources/voice#voice-region-object) objects for the guild. Unlike the similar `/voice` route, this returns VIP servers when the guild is VIP-enabled.
    */
   getGuildVoiceRegions: Route<{
     params: ["guildId"],
     result: Discord.RESTGetAPIGuildVoiceRegionsResult,
   }>,
   /**
-   * ## [Get Guild Invites](https://discordapp.com/developers/docs/resources/guild#get-guild-invites)
+   * ## [Get Guild Invites](https://docs.discord.com/developers/resources/guild#get-guild-invites)
    * 
-   * Returns a list of [invite](https://discordapp.com/developers/docs/resources/invite#invite-object) objects (with [invite metadata](#DOCS_RESOURCES_INVITE/invite-metadata-object)) for the guild. Requires the `MANAGE_GUILD` permission.
+   * Returns a list of [invite](https://docs.discord.com/developers/resources/invite#invite-object) objects. Requires the `MANAGE_GUILD` or `VIEW_AUDIT_LOG` permission. [Invite Metadata](https://docs.discord.com/developers/resources/invite#invite-metadata-object) is included with the `MANAGE_GUILD` permission.
    */
   getGuildInvites: Route<{
     params: ["guildId"],
     result: Discord.RESTGetAPIGuildInvitesResult,
   }>,
   /**
-   * ## [Get Guild Integrations](https://discordapp.com/developers/docs/resources/guild#get-guild-integrations)
+   * ## [Get Guild Integrations](https://docs.discord.com/developers/resources/guild#get-guild-integrations)
    * 
-   * Returns a list of [integration](https://discordapp.com/developers/docs/resources/guild#integration-object) objects for the guild. Requires the `MANAGE_GUILD` permission.
+   * Returns a list of [integration](https://docs.discord.com/developers/resources/guild#integration-object) objects for the guild. Requires the `MANAGE_GUILD` permission.
+   * 
+   * This endpoint returns a maximum of 50 integrations. If a guild has more integrations, they cannot be accessed.
    */
   getGuildIntegrations: Route<{
     params: ["guildId"],
     result: Discord.RESTGetAPIGuildIntegrationsResult,
   }>,
   /**
-   * ## [Delete Guild Integration](https://discordapp.com/developers/docs/resources/guild#delete-guild-integration)
+   * ## [Delete Guild Integration](https://docs.discord.com/developers/resources/guild#delete-guild-integration)
    * 
-   * Delete the attached [integration](https://discordapp.com/developers/docs/resources/guild#integration-object) object for the guild. Deletes any associated webhooks and kicks the associated bot if there is one. Requires the `MANAGE_GUILD` permission. Returns a 204 empty response on success. Fires [Guild Integrations Update](#DOCS_TOPICS_GATEWAY_EVENTS/guild-integrations-update) and [Integration Delete](#DOCS_TOPICS_GATEWAY_EVENTS/integration-delete) Gateway events.
+   * Delete the attached [integration](https://docs.discord.com/developers/resources/guild#integration-object) object for the guild. Deletes any associated webhooks and kicks the associated bot if there is one. Requires the `MANAGE_GUILD` permission. Returns a 204 empty response on success. Fires [Guild Integrations Update](https://docs.discord.com/developers/events/gateway-events#guild-integrations-update) and [Integration Delete](https://docs.discord.com/developers/events/gateway-events#integration-delete) Gateway events.
    */
   deleteGuildIntegration: Route<{
     params: ["guildId", "integrationId"],
@@ -1187,18 +1490,18 @@ export type Guild = RouteGroup<{
     reason: true,
   }>,
   /**
-   * ## [Get Guild Widget Settings](https://discordapp.com/developers/docs/resources/guild#get-guild-widget-settings)
+   * ## [Get Guild Widget Settings](https://docs.discord.com/developers/resources/guild#get-guild-widget-settings)
    * 
-   * Returns a [guild widget settings](https://discordapp.com/developers/docs/resources/guild#guild-widget-settings-object) object. Requires the `MANAGE_GUILD` permission.
+   * Returns a [guild widget settings](https://docs.discord.com/developers/resources/guild#guild-widget-settings-object) object. Requires the `MANAGE_GUILD` permission.
    */
   getGuildWidgetSettings: Route<{
     params: ["guildId"],
     result: Discord.RESTGetAPIGuildWidgetSettingsResult,
   }>,
   /**
-   * ## [Modify Guild Widget](https://discordapp.com/developers/docs/resources/guild#modify-guild-widget)
+   * ## [Modify Guild Widget](https://docs.discord.com/developers/resources/guild#modify-guild-widget)
    * 
-   * Modify a [guild widget settings](https://discordapp.com/developers/docs/resources/guild#guild-widget-settings-object) object for the guild. All attributes may be passed in with JSON and modified. Requires the `MANAGE_GUILD` permission. Returns the updated [guild widget](#DOCS_RESOURCES_GUILD/guild-widget-settings-object) object.
+   * Modify a [guild widget settings](https://docs.discord.com/developers/resources/guild#guild-widget-settings-object) object for the guild. All attributes may be passed in with JSON and modified. Requires the `MANAGE_GUILD` permission. Returns the updated [guild widget settings](https://docs.discord.com/developers/resources/guild#guild-widget-settings-object) object. Fires a [Guild Update](https://docs.discord.com/developers/events/gateway-events#guild-update) Gateway event.
    */
   modifyGuildWidget: Route<{
     params: ["guildId"],
@@ -1207,25 +1510,27 @@ export type Guild = RouteGroup<{
     reason: true,
   }>,
   /**
-   * ## [Get Guild Widget](https://discordapp.com/developers/docs/resources/guild#get-guild-widget)
+   * ## [Get Guild Widget](https://docs.discord.com/developers/resources/guild#get-guild-widget)
    * 
-   * Returns the [widget](https://discordapp.com/developers/docs/resources/guild#guild-widget-object) for the guild.
+   * Returns the [widget](https://docs.discord.com/developers/resources/guild#guild-widget-object) for the guild. Fires an [Invite Create](https://docs.discord.com/developers/events/gateway-events#invite-create) Gateway event when an invite channel is defined and a new [Invite](https://docs.discord.com/developers/resources/invite#invite-object) is generated.
    */
   getGuildWidget: Route<{
     params: ["guildId"],
     result: Discord.RESTGetAPIGuildWidgetJSONResult,
   }>,
   /**
-   * ## [Get Guild Vanity URL](https://discordapp.com/developers/docs/resources/guild#get-guild-vanity-url)
+   * ## [Get Guild Vanity URL](https://docs.discord.com/developers/resources/guild#get-guild-vanity-url)
    * 
-   * Returns a partial [invite](https://discordapp.com/developers/docs/resources/invite#invite-object) object for guilds with that feature enabled. Requires the `MANAGE_GUILD` permission. `code` will be null if a vanity url for the guild is not set.
+   * Returns a partial [invite](https://docs.discord.com/developers/resources/invite#invite-object) object for guilds with that feature enabled. Requires the `MANAGE_GUILD` permission. `code` will be null if a vanity url for the guild is not set.
+   * 
+   * This endpoint is required to get the usage count of the vanity invite, but the invite code can be accessed as `vanity_url_code` in the [guild object](https://docs.discord.com/developers/resources/guild#guild-object) without having the `MANAGE_GUILD` permission.
    */
   getGuildVanityURL: Route<{
     params: ["guildId"],
     result: Discord.RESTGetAPIGuildVanityUrlResult,
   }>,
   /**
-   * ## [Get Guild Widget Image](https://discordapp.com/developers/docs/resources/guild#get-guild-widget-image)
+   * ## [Get Guild Widget Image](https://docs.discord.com/developers/resources/guild#get-guild-widget-image)
    * 
    * Returns a PNG image widget for the guild. Requires no permissions or authentication.
    * 
@@ -1237,20 +1542,20 @@ export type Guild = RouteGroup<{
     result: Discord.RESTGetAPIGuildWidgetImageResult,
   }>,
   /**
-   * ## [Get Guild Welcome Screen](https://discordapp.com/developers/docs/resources/guild#get-guild-welcome-screen)
+   * ## [Get Guild Welcome Screen](https://docs.discord.com/developers/resources/guild#get-guild-welcome-screen)
    * 
-   * Returns the [Welcome Screen](https://discordapp.com/developers/docs/resources/guild#welcome-screen-object) object for the guild. If the welcome screen is not enabled, the `MANAGE_GUILD` permission is required.
+   * Returns the [Welcome Screen](https://docs.discord.com/developers/resources/guild#welcome-screen-object) object for the guild. If the welcome screen is not enabled, the `MANAGE_GUILD` permission is required.
    */
   getGuildWelcomeScreen: Route<{
     params: ["guildId"],
     result: Discord.RESTGetAPIGuildWelcomeScreenResult,
   }>,
   /**
-   * ## [Modify Guild Welcome Screen](https://discordapp.com/developers/docs/resources/guild#modify-guild-welcome-screen)
+   * ## [Modify Guild Welcome Screen](https://docs.discord.com/developers/resources/guild#modify-guild-welcome-screen)
    * 
-   * Modify the guild's [Welcome Screen](https://discordapp.com/developers/docs/resources/guild#welcome-screen-object). Requires the `MANAGE_GUILD` permission. Returns the updated [Welcome Screen](#DOCS_RESOURCES_GUILD/welcome-screen-object) object.
+   * Modify the guild's [Welcome Screen](https://docs.discord.com/developers/resources/guild#welcome-screen-object). Requires the `MANAGE_GUILD` permission. Returns the updated [Welcome Screen](https://docs.discord.com/developers/resources/guild#welcome-screen-object) object. May fire a [Guild Update](https://docs.discord.com/developers/events/gateway-events#guild-update) Gateway event.
    * 
-   * All parameters to this endpoint are optional and nullable
+   * All parameters to this endpoint are optional and nullable.
    */
   modifyGuildWelcomeScreen: Route<{
     params: ["guildId"],
@@ -1259,24 +1564,38 @@ export type Guild = RouteGroup<{
     reason: true,
   }>,
   /**
-   * ## [Modify Current User Voice State](https://discordapp.com/developers/docs/resources/guild#modify-current-user-voice-state)
+   * ## [Get Guild Onboarding](https://docs.discord.com/developers/resources/guild#get-guild-onboarding)
    * 
-   * Updates the current user's voice state. Returns `204 No Content` on success. Fires a [Voice State Update](https://discordapp.com/developers/docs/topics/gateway-events#voice-state-update) Gateway event.
+   * Returns the [Onboarding](https://docs.discord.com/developers/resources/guild#guild-onboarding-object) object for the guild.
    */
-  modifyCurrentUserVoiceState: Route<{
+  getGuildOnboarding: Route<{
     params: ["guildId"],
-    body: Discord.RESTPatchAPIGuildVoiceStateCurrentMemberJSONBody,
-    result: never,
+    result: Discord.RESTGetAPIGuildOnboardingResult,
   }>,
   /**
-   * ## [Modify User Voice State](https://discordapp.com/developers/docs/resources/guild#modify-user-voice-state)
+   * ## [Modify Guild Onboarding](https://docs.discord.com/developers/resources/guild#modify-guild-onboarding)
    * 
-   * Updates another user's voice state. Fires a [Voice State Update](https://discordapp.com/developers/docs/topics/gateway-events#voice-state-update) Gateway event.
+   * Modifies the onboarding configuration of the guild. Returns a 200 with the [Onboarding](https://docs.discord.com/developers/resources/guild#guild-onboarding-object) object for the guild. Requires the `MANAGE_GUILD` and `MANAGE_ROLES` permissions.
+   * 
+   * Onboarding enforces constraints when enabled. These constraints are that there must be at least 7 Default Channels and at least 5 of them must allow sending messages to the @everyone role. The `mode` field modifies what is considered when enforcing these constraints.
+   * 
+   * All parameters to this endpoint are optional.
    */
-  modifyUserVoiceState: Route<{
-    params: ["guildId", "userId"],
-    body: Discord.RESTPatchAPIGuildVoiceStateUserJSONBody,
-    result: never,
+  modifyGuildOnboarding: Route<{
+    params: ["guildId"],
+    body: Discord.RESTPutAPIGuildOnboardingJSONBody,
+    result: Discord.RESTPutAPIGuildOnboardingResult,
+    reason: true,
+  }>,
+  /**
+   * ## [Modify Guild Incident Actions](https://docs.discord.com/developers/resources/guild#modify-guild-incident-actions)
+   * 
+   * Modifies the incident actions of the guild. Returns a 200 with the [Incidents Data](https://docs.discord.com/developers/resources/guild#incidents-data-object) object for the guild. Requires the `MANAGE_GUILD` permission.
+   */
+  modifyGuildIncidentActions: Route<{
+    params: ["guildId"],
+    body: Discord.RESTPutAPIGuildIncidentActionsJSONBody,
+    result: Discord.RESTPutAPIGuildIncidentActionsResult,
   }>,
 }>;
 export declare const Guild: RouteGroupClass<Guild>;
@@ -1284,9 +1603,9 @@ export declare const Guild: RouteGroupClass<Guild>;
 
 export type GuildScheduledEvent = RouteGroup<{
   /**
-   * ## [List Scheduled Events for Guild](https://discordapp.com/developers/docs/resources/guild-scheduled-event#list-scheduled-events-for-guild)
+   * ## [List Scheduled Events for Guild](https://docs.discord.com/developers/resources/guild-scheduled-event#list-scheduled-events-for-guild)
    * 
-   * Returns a list of [guild scheduled event](https://discordapp.com/developers/docs/resources/guild-scheduled-event#guild-scheduled-event-object) objects for the given guild.
+   * Returns a list of [guild scheduled event](https://docs.discord.com/developers/resources/guild-scheduled-event#guild-scheduled-event-object) objects for the given guild.
    */
   listScheduledEventsForGuild: Route<{
     params: ["guildId"],
@@ -1294,9 +1613,9 @@ export type GuildScheduledEvent = RouteGroup<{
     result: Discord.RESTGetAPIGuildScheduledEventsResult,
   }>,
   /**
-   * ## [Create Guild Scheduled Event](https://discordapp.com/developers/docs/resources/guild-scheduled-event#create-guild-scheduled-event)
+   * ## [Create Guild Scheduled Event](https://docs.discord.com/developers/resources/guild-scheduled-event#create-guild-scheduled-event)
    * 
-   * Create a guild scheduled event in the guild. Returns a [guild scheduled event](https://discordapp.com/developers/docs/resources/guild-scheduled-event#guild-scheduled-event-object) object on success. Fires a [Guild Scheduled Event Create](#DOCS_TOPICS_GATEWAY_EVENTS/guild-scheduled-event-create) Gateway event.
+   * Create a guild scheduled event in the guild. Returns a [guild scheduled event](https://docs.discord.com/developers/resources/guild-scheduled-event#guild-scheduled-event-object) object on success. Fires a [Guild Scheduled Event Create](https://docs.discord.com/developers/events/gateway-events#guild-scheduled-event-create) Gateway event.
    * 
    * A guild can have a maximum of 100 events with `SCHEDULED` or `ACTIVE` status at any time.
    */
@@ -1307,9 +1626,9 @@ export type GuildScheduledEvent = RouteGroup<{
     reason: true,
   }>,
   /**
-   * ## [Get Guild Scheduled Event](https://discordapp.com/developers/docs/resources/guild-scheduled-event#get-guild-scheduled-event)
+   * ## [Get Guild Scheduled Event](https://docs.discord.com/developers/resources/guild-scheduled-event#get-guild-scheduled-event)
    * 
-   * Get a guild scheduled event. Returns a [guild scheduled event](https://discordapp.com/developers/docs/resources/guild-scheduled-event#guild-scheduled-event-object) object on success.
+   * Get a guild scheduled event. Returns a [guild scheduled event](https://docs.discord.com/developers/resources/guild-scheduled-event#guild-scheduled-event-object) object on success.
    */
   getGuildScheduledEvent: Route<{
     params: ["guildId", "guildScheduledEventId"],
@@ -1317,13 +1636,15 @@ export type GuildScheduledEvent = RouteGroup<{
     result: Discord.RESTGetAPIGuildScheduledEventResult,
   }>,
   /**
-   * ## [Modify Guild Scheduled Event](https://discordapp.com/developers/docs/resources/guild-scheduled-event#modify-guild-scheduled-event)
+   * ## [Modify Guild Scheduled Event](https://docs.discord.com/developers/resources/guild-scheduled-event#modify-guild-scheduled-event)
    * 
-   * Modify a guild scheduled event. Returns the modified [guild scheduled event](https://discordapp.com/developers/docs/resources/guild-scheduled-event#guild-scheduled-event-object) object on success. Fires a [Guild Scheduled Event Update](#DOCS_TOPICS_GATEWAY_EVENTS/guild-scheduled-event-update) Gateway event.
+   * Modify a guild scheduled event. Returns the modified [guild scheduled event](https://docs.discord.com/developers/resources/guild-scheduled-event#guild-scheduled-event-object) object on success. Fires a [Guild Scheduled Event Update](https://docs.discord.com/developers/events/gateway-events#guild-scheduled-event-update) Gateway event.
    * 
-   * To start or end an event, use this endpoint to modify the event's [status](#DOCS_RESOURCES_GUILD_SCHEDULED_EVENT/guild-scheduled-event-object-guild-scheduled-event-status) field.
+   * To start or end an event, use this endpoint to modify the event's [status](https://docs.discord.com/developers/resources/guild-scheduled-event#guild-scheduled-event-object-guild-scheduled-event-status) field.
    * 
    * This endpoint silently discards `entity_metadata` for non-`EXTERNAL` events.
+   * 
+   * All parameters to this endpoint are optional.
    */
   modifyGuildScheduledEvent: Route<{
     params: ["guildId", "guildScheduledEventId"],
@@ -1332,18 +1653,18 @@ export type GuildScheduledEvent = RouteGroup<{
     reason: true,
   }>,
   /**
-   * ## [Delete Guild Scheduled Event](https://discordapp.com/developers/docs/resources/guild-scheduled-event#delete-guild-scheduled-event)
+   * ## [Delete Guild Scheduled Event](https://docs.discord.com/developers/resources/guild-scheduled-event#delete-guild-scheduled-event)
    * 
-   * Delete a guild scheduled event. Returns a `204` on success. Fires a [Guild Scheduled Event Delete](https://discordapp.com/developers/docs/topics/gateway-events#guild-scheduled-event-delete) Gateway event.
+   * Delete a guild scheduled event. Returns a `204` on success. Fires a [Guild Scheduled Event Delete](https://docs.discord.com/developers/events/gateway-events#guild-scheduled-event-delete) Gateway event.
    */
   deleteGuildScheduledEvent: Route<{
     params: ["guildId", "guildScheduledEventId"],
     result: Discord.RESTDeleteAPIGuildScheduledEventResult,
   }>,
   /**
-   * ## [Get Guild Scheduled Event Users](https://discordapp.com/developers/docs/resources/guild-scheduled-event#get-guild-scheduled-event-users)
+   * ## [Get Guild Scheduled Event Users](https://docs.discord.com/developers/resources/guild-scheduled-event#get-guild-scheduled-event-users)
    * 
-   * Get a list of guild scheduled event users subscribed to a guild scheduled event. Returns a list of [guild scheduled event user](https://discordapp.com/developers/docs/resources/guild-scheduled-event#guild-scheduled-event-user-object) objects on success. Guild member data, if it exists, is included if the `with_member` query parameter is set.
+   * Get a list of guild scheduled event users subscribed to a guild scheduled event. Returns a list of [guild scheduled event user](https://docs.discord.com/developers/resources/guild-scheduled-event#guild-scheduled-event-user-object) objects on success. Guild member data, if it exists, is included if the `with_member` query parameter is set.
    */
   getGuildScheduledEventUsers: Route<{
     params: ["guildId", "guildScheduledEventId"],
@@ -1356,39 +1677,27 @@ export declare const GuildScheduledEvent: RouteGroupClass<GuildScheduledEvent>;
 
 export type GuildTemplate = RouteGroup<{
   /**
-   * ## [Get Guild Template](https://discordapp.com/developers/docs/resources/guild-template#get-guild-template)
+   * ## [Get Guild Template](https://docs.discord.com/developers/resources/guild-template#get-guild-template)
    * 
-   * Returns a [guild template](https://discordapp.com/developers/docs/resources/guild-template#guild-template-object) object for the given code.
+   * Returns a [guild template](https://docs.discord.com/developers/resources/guild-template#guild-template-object) object for the given code.
    */
   getGuildTemplate: Route<{
     params: ["templateCode"],
     result: Discord.RESTGetAPITemplateResult,
   }>,
   /**
-   * ## [Create Guild from Guild Template](https://discordapp.com/developers/docs/resources/guild-template#create-guild-from-guild-template)
+   * ## [Get Guild Templates](https://docs.discord.com/developers/resources/guild-template#get-guild-templates)
    * 
-   * Create a new guild based on a template. Returns a [guild](https://discordapp.com/developers/docs/resources/guild#guild-object) object on success. Fires a [Guild Create](#DOCS_TOPICS_GATEWAY_EVENTS/guild-create) Gateway event.
-   * 
-   * This endpoint can be used only by bots in less than 10 guilds.
-   */
-  createGuildFromGuildTemplate: Route<{
-    params: ["templateCode"],
-    body: Discord.RESTPostAPITemplateCreateGuildJSONBody,
-    result: Discord.RESTPostAPITemplateCreateGuildResult,
-  }>,
-  /**
-   * ## [Get Guild Templates](https://discordapp.com/developers/docs/resources/guild-template#get-guild-templates)
-   * 
-   * Returns an array of [guild template](https://discordapp.com/developers/docs/resources/guild-template#guild-template-object) objects. Requires the `MANAGE_GUILD` permission.
+   * Returns an array of [guild template](https://docs.discord.com/developers/resources/guild-template#guild-template-object) objects. Requires the `MANAGE_GUILD` permission.
    */
   getGuildTemplates: Route<{
     params: ["guildId"],
     result: Discord.RESTGetAPIGuildTemplatesResult,
   }>,
   /**
-   * ## [Create Guild Template](https://discordapp.com/developers/docs/resources/guild-template#create-guild-template)
+   * ## [Create Guild Template](https://docs.discord.com/developers/resources/guild-template#create-guild-template)
    * 
-   * Creates a template for the guild. Requires the `MANAGE_GUILD` permission. Returns the created [guild template](https://discordapp.com/developers/docs/resources/guild-template#guild-template-object) object on success.
+   * Creates a template for the guild. Requires the `MANAGE_GUILD` permission. Returns the created [guild template](https://docs.discord.com/developers/resources/guild-template#guild-template-object) object on success.
    */
   createGuildTemplate: Route<{
     params: ["guildId"],
@@ -1396,18 +1705,18 @@ export type GuildTemplate = RouteGroup<{
     result: Discord.RESTPostAPIGuildTemplatesResult,
   }>,
   /**
-   * ## [Sync Guild Template](https://discordapp.com/developers/docs/resources/guild-template#sync-guild-template)
+   * ## [Sync Guild Template](https://docs.discord.com/developers/resources/guild-template#sync-guild-template)
    * 
-   * Syncs the template to the guild's current state. Requires the `MANAGE_GUILD` permission. Returns the [guild template](https://discordapp.com/developers/docs/resources/guild-template#guild-template-object) object on success.
+   * Syncs the template to the guild's current state. Requires the `MANAGE_GUILD` permission. Returns the [guild template](https://docs.discord.com/developers/resources/guild-template#guild-template-object) object on success.
    */
   syncGuildTemplate: Route<{
     params: ["guildId", "templateCode"],
     result: Discord.RESTPutAPIGuildTemplateSyncResult,
   }>,
   /**
-   * ## [Modify Guild Template](https://discordapp.com/developers/docs/resources/guild-template#modify-guild-template)
+   * ## [Modify Guild Template](https://docs.discord.com/developers/resources/guild-template#modify-guild-template)
    * 
-   * Modifies the template's metadata. Requires the `MANAGE_GUILD` permission. Returns the [guild template](https://discordapp.com/developers/docs/resources/guild-template#guild-template-object) object on success.
+   * Modifies the template's metadata. Requires the `MANAGE_GUILD` permission. Returns the [guild template](https://docs.discord.com/developers/resources/guild-template#guild-template-object) object on success.
    */
   modifyGuildTemplate: Route<{
     params: ["guildId", "templateCode"],
@@ -1415,9 +1724,9 @@ export type GuildTemplate = RouteGroup<{
     result: Discord.RESTPatchAPIGuildTemplateResult,
   }>,
   /**
-   * ## [Delete Guild Template](https://discordapp.com/developers/docs/resources/guild-template#delete-guild-template)
+   * ## [Delete Guild Template](https://docs.discord.com/developers/resources/guild-template#delete-guild-template)
    * 
-   * Deletes the template. Requires the `MANAGE_GUILD` permission. Returns the deleted [guild template](https://discordapp.com/developers/docs/resources/guild-template#guild-template-object) object on success.
+   * Deletes the template. Requires the `MANAGE_GUILD` permission. Returns the deleted [guild template](https://docs.discord.com/developers/resources/guild-template#guild-template-object) object on success.
    */
   deleteGuildTemplate: Route<{
     params: ["guildId", "templateCode"],
@@ -1429,31 +1738,32 @@ export declare const GuildTemplate: RouteGroupClass<GuildTemplate>;
 
 export type InteractionResponse = RouteGroup<{
   /**
-   * ## [Create Interaction Response](https://discordapp.com/developers/docs/interactions/receiving-and-responding#create-interaction-response)
+   * ## [Create Interaction Response](https://docs.discord.com/developers/interactions/receiving-and-responding#create-interaction-response)
    * 
-   * Create a response to an Interaction from the gateway. Body is an [interaction response](https://discordapp.com/developers/docs/interactions/receiving-and-responding#interaction-response-object). Returns `204 No Content`.
+   * Create a response to an Interaction. Body is an [interaction response](https://docs.discord.com/developers/interactions/receiving-and-responding#interaction-response-object). Returns `204` unless `with_response` is set to `true` which returns `200` with the body as [interaction callback response](https://docs.discord.com/developers/interactions/receiving-and-responding#interaction-callback-interaction-callback-response-object).
    * 
-   * This endpoint also supports file attachments similar to the webhook endpoints. Refer to [Uploading Files](#DOCS_REFERENCE/uploading-files) for details on uploading files and `multipart/form-data` requests.
+   * This endpoint also supports file attachments similar to the webhook endpoints. Refer to [Uploading Files](https://docs.discord.com/developers/reference#uploading-files) for details on uploading files and `multipart/form-data` requests.
    */
   createInteractionResponse: Route<{
     params: ["interactionId", "interactionToken"],
+    query: Discord.RESTPostAPIInteractionCallbackQuery,
     body: Discord.RESTPostAPIInteractionCallbackJSONBody,
-    result: never,
+    result: Discord.RESTPostAPIInteractionCallbackResult,
     file: true,
   }>,
   /**
-   * ## [Get Original Interaction Response](https://discordapp.com/developers/docs/interactions/receiving-and-responding#get-original-interaction-response)
+   * ## [Get Original Interaction Response](https://docs.discord.com/developers/interactions/receiving-and-responding#get-original-interaction-response)
    * 
-   * Returns the initial Interaction response. Functions the same as [Get Webhook Message](https://discordapp.com/developers/docs/resources/webhook#get-webhook-message).
+   * Returns the initial Interaction response. Functions the same as [Get Webhook Message](https://docs.discord.com/developers/resources/webhook#get-webhook-message).
    */
   getOriginalInteractionResponse: Route<{
     params: ["applicationId", "interactionToken"],
     result: Discord.RESTGetAPIInteractionFollowupResult,
   }>,
   /**
-   * ## [Edit Original Interaction Response](https://discordapp.com/developers/docs/interactions/receiving-and-responding#edit-original-interaction-response)
+   * ## [Edit Original Interaction Response](https://docs.discord.com/developers/interactions/receiving-and-responding#edit-original-interaction-response)
    * 
-   * Edits the initial Interaction response. Functions the same as [Edit Webhook Message](https://discordapp.com/developers/docs/resources/webhook#edit-webhook-message).
+   * Edits the initial Interaction response. Functions the same as [Edit Webhook Message](https://docs.discord.com/developers/resources/webhook#edit-webhook-message).
    */
   editOriginalInteractionResponse: Route<{
     params: ["applicationId", "interactionToken"],
@@ -1462,20 +1772,22 @@ export type InteractionResponse = RouteGroup<{
     file: true,
   }>,
   /**
-   * ## [Delete Original Interaction Response](https://discordapp.com/developers/docs/interactions/receiving-and-responding#delete-original-interaction-response)
+   * ## [Delete Original Interaction Response](https://docs.discord.com/developers/interactions/receiving-and-responding#delete-original-interaction-response)
    * 
-   * Deletes the initial Interaction response. Returns `204 No Content` on success. Does not support ephemeral followups.
+   * Deletes the initial Interaction response. Returns `204 No Content` on success.
    */
   deleteOriginalInteractionResponse: Route<{
     params: ["applicationId", "interactionToken"],
     result: never,
   }>,
   /**
-   * ## [Create Followup Message](https://discordapp.com/developers/docs/interactions/receiving-and-responding#create-followup-message)
+   * ## [Create Followup Message](https://docs.discord.com/developers/interactions/receiving-and-responding#create-followup-message)
    * 
-   * Create a followup message for an Interaction. Functions the same as [Execute Webhook](https://discordapp.com/developers/docs/resources/webhook#execute-webhook), but `wait` is always true. The `thread_id`, `avatar_url`, and `username` parameters are not supported when using this endpoint for interaction followups.
+   * Apps are limited to 5 followup messages per interaction if it was initiated from a user-installed app and isn't installed in the server (meaning the [authorizing integration owners object](https://docs.discord.com/developers/interactions/receiving-and-responding#interaction-object-authorizing-integration-owners-object) only contains `USER_INSTALL`)
    * 
-   * `flags` can be set to `64` to mark the message as ephemeral, except when it is the first followup message to a deferred Interactions Response. In that case, the `flags` field will be ignored, and the ephemerality of the message will be determined by the `flags` value in your original ACK.
+   * Create a followup message for an Interaction. Functions the same as [Execute Webhook](https://docs.discord.com/developers/resources/webhook#execute-webhook), but `wait` is always true. The `thread_id`, `avatar_url`, and `username` parameters are not supported when using this endpoint for interaction followups. You can use the `EPHEMERAL` [message flag](https://docs.discord.com/developers/resources/message#message-object-message-flags) `1 << 6` (64) to send a message that only the user can see. You can also use the `IS_COMPONENTS_V2` [message flag](https://docs.discord.com/developers/resources/message#message-object-message-flags) `1 << 15` (32768) to send a [component](https://docs.discord.com/developers/components/reference)-based message.
+   * 
+   * When using this endpoint directly after responding to an interaction with `DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE`, this endpoint will function as [Edit Original Interaction Response](https://docs.discord.com/developers/interactions/receiving-and-responding#edit-original-interaction-response) for backwards compatibility. In this case, no new message will be created, and the loading message will be edited instead. The ephemeral flag will be ignored, and the value you provided in the initial defer response will be preserved, as an existing message's ephemeral state cannot be changed. This behavior is deprecated, and you should use the [Edit Original Interaction Response](https://docs.discord.com/developers/interactions/receiving-and-responding#edit-original-interaction-response) endpoint in this case instead.
    */
   createFollowupMessage: Route<{
     params: ["applicationId", "interactionToken"],
@@ -1483,18 +1795,18 @@ export type InteractionResponse = RouteGroup<{
     result: Discord.RESTPostAPIInteractionFollowupResult,
   }>,
   /**
-   * ## [Get Followup Message](https://discordapp.com/developers/docs/interactions/receiving-and-responding#get-followup-message)
+   * ## [Get Followup Message](https://docs.discord.com/developers/interactions/receiving-and-responding#get-followup-message)
    * 
-   * Returns a followup message for an Interaction. Functions the same as [Get Webhook Message](https://discordapp.com/developers/docs/resources/webhook#get-webhook-message).
+   * Returns a followup message for an Interaction. Functions the same as [Get Webhook Message](https://docs.discord.com/developers/resources/webhook#get-webhook-message).
    */
   getFollowupMessage: Route<{
     params: ["applicationId", "interactionToken", "messageId"],
     result: Discord.RESTGetAPIInteractionFollowupResult,
   }>,
   /**
-   * ## [Edit Followup Message](https://discordapp.com/developers/docs/interactions/receiving-and-responding#edit-followup-message)
+   * ## [Edit Followup Message](https://docs.discord.com/developers/interactions/receiving-and-responding#edit-followup-message)
    * 
-   * Edits a followup message for an Interaction. Functions the same as [Edit Webhook Message](https://discordapp.com/developers/docs/resources/webhook#edit-webhook-message).
+   * Edits a followup message for an Interaction. Functions the same as [Edit Webhook Message](https://docs.discord.com/developers/resources/webhook#edit-webhook-message).
    */
   editFollowupMessage: Route<{
     params: ["applicationId", "interactionToken", "messageId"],
@@ -1503,9 +1815,9 @@ export type InteractionResponse = RouteGroup<{
     file: true,
   }>,
   /**
-   * ## [Delete Followup Message](https://discordapp.com/developers/docs/interactions/receiving-and-responding#delete-followup-message)
+   * ## [Delete Followup Message](https://docs.discord.com/developers/interactions/receiving-and-responding#delete-followup-message)
    * 
-   * Deletes a followup message for an Interaction. Returns `204 No Content` on success. Does not support ephemeral followups.
+   * Deletes a followup message for an Interaction. Returns `204 No Content` on success.
    */
   deleteFollowupMessage: Route<{
     params: ["applicationId", "interactionToken", "messageId"],
@@ -1517,9 +1829,9 @@ export declare const InteractionResponse: RouteGroupClass<InteractionResponse>;
 
 export type Invite = RouteGroup<{
   /**
-   * ## [Get Invite](https://discordapp.com/developers/docs/resources/invite#get-invite)
+   * ## [Get Invite](https://docs.discord.com/developers/resources/invite#get-invite)
    * 
-   * Returns an [invite](https://discordapp.com/developers/docs/resources/invite#invite-object) object for the given code.
+   * Returns an [invite](https://docs.discord.com/developers/resources/invite#invite-object) object for the given code.
    */
   getInvite: Route<{
     params: ["inviteCode"],
@@ -1527,14 +1839,80 @@ export type Invite = RouteGroup<{
     result: Discord.RESTGetAPIInviteResult,
   }>,
   /**
-   * ## [Delete Invite](https://discordapp.com/developers/docs/resources/invite#delete-invite)
+   * ## [Delete Invite](https://docs.discord.com/developers/resources/invite#delete-invite)
    * 
-   * Delete an invite. Requires the `MANAGE_CHANNELS` permission on the channel this invite belongs to, or `MANAGE_GUILD` to remove any invite across the guild. Returns an [invite](https://discordapp.com/developers/docs/resources/invite#invite-object) object on success. Fires an [Invite Delete](#DOCS_TOPICS_GATEWAY_EVENTS/invite-delete) Gateway event.
+   * Delete an invite. Requires the `MANAGE_CHANNELS` permission on the channel this invite belongs to, or `MANAGE_GUILD` to remove any invite across the guild. Returns an [invite](https://docs.discord.com/developers/resources/invite#invite-object) object on success. Fires an [Invite Delete](https://docs.discord.com/developers/events/gateway-events#invite-delete) Gateway event.
    */
   deleteInvite: Route<{
     params: ["inviteCode"],
     result: Discord.RESTDeleteAPIInviteResult,
     reason: true,
+  }>,
+  /**
+   * ## [Get Target Users](https://docs.discord.com/developers/resources/invite#get-target-users)
+   * 
+   * Gets the users allowed to see and accept this invite. Response is a CSV file with the header `user_id` and each user ID on its own line. Requires the caller to be the inviter, or have `MANAGE_GUILD` permission, or have `VIEW_AUDIT_LOG` permission.
+   */
+  getTargetUsers: Route<{
+    params: ["inviteCode"],
+    result: Discord.RESTGetAPIInviteTargetUsersResult,
+  }>,
+  /**
+   * ## [Add Target User](https://docs.discord.com/developers/resources/invite#add-target-user)
+   * 
+   * Adds a target user to an existing invite. Requires the caller to be the inviter or have the `MANAGE_GUILD` permission. Returns a 204 empty response on success.
+   */
+  addTargetUser: Route<{
+    params: ["inviteCode", "userId"],
+    result: Discord.RESTPutAPIInviteTargetUserResult,
+  }>,
+  /**
+   * ## [Remove Target User](https://docs.discord.com/developers/resources/invite#remove-target-user)
+   * 
+   * Removes a target user from an existing invite. Requires the caller to be the inviter or have the `MANAGE_GUILD` permission. Returns a 204 empty response on success.
+   */
+  removeTargetUser: Route<{
+    params: ["inviteCode", "userId"],
+    result: Discord.RESTDeleteAPIInviteTargetUserResult,
+  }>,
+  /**
+   * ## [Update Target Users](https://docs.discord.com/developers/resources/invite#update-target-users)
+   * 
+   * Updates the users allowed to see and accept this invite. Uploading a file with invalid user IDs will result in a 400 with the invalid IDs described. Requires the caller to be the inviter or have the `MANAGE_GUILD` permission.
+   */
+  updateTargetUsers: Route<{
+    params: ["inviteCode"],
+    body: Discord.RESTPutAPIInviteTargetUsersFormDataBody,
+    result: Discord.RESTPutAPIInviteTargetUsersResult,
+  }>,
+  /**
+   * ## [Bulk-Add Target Users](https://docs.discord.com/developers/resources/invite#bulkadd-target-users)
+   * 
+   * Adds multiple target users to an existing invite. Requires the caller to be the inviter or have the `MANAGE_GUILD` permission. Returns a 204 empty response on success.
+   */
+  bulkAddTargetUsers: Route<{
+    params: ["inviteCode"],
+    body: Discord.RESTPostAPIInviteTargetUsersBulkAddJSONBody,
+    result: Discord.RESTPostAPIInviteTargetUsersBulkAddResult,
+  }>,
+  /**
+   * ## [Bulk-Delete Target Users](https://docs.discord.com/developers/resources/invite#bulkdelete-target-users)
+   * 
+   * Removes multiple target users from an existing invite. Requires the caller to be the inviter or have the `MANAGE_GUILD` permission. Returns a 204 empty response on success.
+   */
+  bulkDeleteTargetUsers: Route<{
+    params: ["inviteCode"],
+    body: Discord.RESTPostAPIInviteTargetUsersBulkDeleteJSONBody,
+    result: Discord.RESTPostAPIInviteTargetUsersBulkDeleteResult,
+  }>,
+  /**
+   * ## [Get Target Users Job Status](https://docs.discord.com/developers/resources/invite#get-target-users-job-status)
+   * 
+   * Processing target users from a CSV when creating or updating an invite is done asynchronously. This endpoint allows you to check the status of that job. Requires the caller to be the inviter, or have `MANAGE_GUILD` permission, or have `VIEW_AUDIT_LOG` permission.
+   */
+  getTargetUsersJobStatus: Route<{
+    params: ["inviteCode"],
+    result: Discord.RESTGetAPIInviteTargetUsersJobStatusResult,
   }>,
 }>;
 export declare const Invite: RouteGroupClass<Invite>;
@@ -1542,15 +1920,15 @@ export declare const Invite: RouteGroupClass<Invite>;
 
 export type Oauth2 = RouteGroup<{
   /**
-   * ## [Get Current Bot Application Information](https://discordapp.com/developers/docs/topics/oauth2#get-current-bot-application-information)
+   * ## [Get Current Bot Application Information](https://docs.discord.com/developers/topics/oauth2#get-current-bot-application-information)
    * 
-   * Returns the bot's [application](https://discordapp.com/developers/docs/resources/application#application-object) object.
+   * Returns the bot's [application](https://docs.discord.com/developers/resources/application#application-object) object.
    */
   getCurrentBotApplicationInformation: Route<{
     result: Discord.RESTGetAPIOAuth2CurrentApplicationResult,
   }>,
   /**
-   * ## [Get Current Authorization Information](https://discordapp.com/developers/docs/topics/oauth2#get-current-authorization-information)
+   * ## [Get Current Authorization Information](https://docs.discord.com/developers/topics/oauth2#get-current-authorization-information)
    * 
    * Returns info about the current authorization. Requires authentication with a bearer token.
    */
@@ -1561,11 +1939,167 @@ export type Oauth2 = RouteGroup<{
 export declare const Oauth2: RouteGroupClass<Oauth2>;
 
 
+export type Poll = RouteGroup<{
+  /**
+   * ## [Get Answer Voters](https://docs.discord.com/developers/resources/poll#get-answer-voters)
+   * 
+   * Get a list of users that voted for this specific answer.
+   */
+  getAnswerVoters: Route<{
+    params: ["channelId", "messageId", "answerId"],
+    query: Discord.RESTGetAPIPollAnswerVotersQuery,
+    result: Discord.RESTGetAPIPollAnswerVotersResult,
+  }>,
+  /**
+   * ## [End Poll](https://docs.discord.com/developers/resources/poll#end-poll)
+   * 
+   * Immediately ends the poll. You cannot end polls from other users.
+   * 
+   * Returns a [message](https://docs.discord.com/developers/resources/message#message-object) object. Fires a [Message Update](https://docs.discord.com/developers/events/gateway-events#message-update) Gateway event.
+   */
+  endPoll: Route<{
+    params: ["channelId", "messageId"],
+    result: Discord.RESTPostAPIPollExpireResult,
+  }>,
+}>;
+export declare const Poll: RouteGroupClass<Poll>;
+
+
+export type Sku = RouteGroup<{
+  /**
+   * ## [List SKUs](https://docs.discord.com/developers/resources/sku#list-skus)
+   * 
+   * Returns all SKUs for a given application. 
+   * 
+   * Because of how our SKU and subscription systems work, you will see two SKUs for your subscription offering. For integration and testing entitlements for Subscriptions, you should use the SKU with `type: 5`.
+   * 
+   * ```json
+   * [
+   *   {
+   *     "id": "1088510053843210999",
+   *     "type": 6,
+   *     "dependent_sku_id": null,
+   *     "application_id": "788708323867885999",
+   *     "manifest_labels": null,
+   *     "access_type": 1,
+   *     "name": "Test Premium",
+   *     "features": [],
+   *     "release_date": null,
+   *     "premium": false,
+   *     "slug": "test-premium",
+   *     "flags": 128,
+   *     "show_age_gate": false
+   *   },
+   *   {
+   *     "id": "1088510058284990888",
+   *     "type": 5,
+   *     "dependent_sku_id": null,
+   *     "application_id": "788708323867885999",
+   *     "manifest_labels": null,
+   *     "access_type": 1,
+   *     "name": "Test Premium",
+   *     "features": [],
+   *     "release_date": null,
+   *     "premium": false,
+   *     "slug": "test-premium",
+   *     "flags": 128,
+   *     "show_age_gate": false
+   *   }
+   * ]
+   * ```
+   */
+  listSKUs: Route<{
+    params: ["applicationId"],
+    result: Discord.RESTGetAPISKUsResult,
+  }>,
+}>;
+export declare const Sku: RouteGroupClass<Sku>;
+
+
+export type Soundboard = RouteGroup<{
+  /**
+   * ## [Send Soundboard Sound](https://docs.discord.com/developers/resources/soundboard#send-soundboard-sound)
+   * 
+   * Send a soundboard sound to a voice channel the user is connected to. Fires a [Voice Channel Effect Send](https://docs.discord.com/developers/events/gateway-events#voice-channel-effect-send) Gateway event.
+   * 
+   * Requires the `SPEAK` and `USE_SOUNDBOARD` permissions, and also the `USE_EXTERNAL_SOUNDS` permission if the sound is from a different server. Additionally, requires the user to be connected to the voice channel, having a [voice state](https://docs.discord.com/developers/resources/voice#voice-state-object) without `deaf`, `self_deaf`, `mute`, or `suppress` enabled.
+   */
+  sendSoundboardSound: Route<{
+    params: ["channelId"],
+    body: Discord.RESTPostAPISendSoundboardSoundJSONBody,
+    result: Discord.RESTPostAPISendSoundboardSoundResult,
+  }>,
+  /**
+   * ## [List Default Soundboard Sounds](https://docs.discord.com/developers/resources/soundboard#list-default-soundboard-sounds)
+   * 
+   * Returns an array of [soundboard sound](https://docs.discord.com/developers/resources/soundboard#soundboard-sound-object) objects that can be used by all users.
+   */
+  listDefaultSoundboardSounds: Route<{
+    result: Discord.RESTGetAPISoundboardDefaultSoundsResult,
+  }>,
+  /**
+   * ## [List Guild Soundboard Sounds](https://docs.discord.com/developers/resources/soundboard#list-guild-soundboard-sounds)
+   * 
+   * Returns a list of the guild's soundboard sounds. Includes `user` fields if the bot has the `CREATE_GUILD_EXPRESSIONS` or `MANAGE_GUILD_EXPRESSIONS` permission.
+   */
+  listGuildSoundboardSounds: Route<{
+    params: ["guildId"],
+    result: Discord.RESTGetAPIGuildSoundboardSoundsResult,
+  }>,
+  /**
+   * ## [Get Guild Soundboard Sound](https://docs.discord.com/developers/resources/soundboard#get-guild-soundboard-sound)
+   * 
+   * Returns a [soundboard sound](https://docs.discord.com/developers/resources/soundboard#soundboard-sound-object) object for the given sound id. Includes the `user` field if the bot has the `CREATE_GUILD_EXPRESSIONS` or `MANAGE_GUILD_EXPRESSIONS` permission.
+   */
+  getGuildSoundboardSound: Route<{
+    params: ["guildId", "soundId"],
+    result: Discord.RESTGetAPIGuildSoundboardSoundResult,
+  }>,
+  /**
+   * ## [Create Guild Soundboard Sound](https://docs.discord.com/developers/resources/soundboard#create-guild-soundboard-sound)
+   * 
+   * Create a new soundboard sound for the guild. Requires the `CREATE_GUILD_EXPRESSIONS` permission. Returns the new [soundboard sound](https://docs.discord.com/developers/resources/soundboard#soundboard-sound-object) object on success. Fires a [Guild Soundboard Sound Create](https://docs.discord.com/developers/events/gateway-events#guild-soundboard-sound-create) Gateway event.
+   * 
+   * Soundboard sounds have a max file size of 512kb and a max duration of 5.2 seconds.
+   */
+  createGuildSoundboardSound: Route<{
+    params: ["guildId"],
+    body: Discord.RESTPostAPIGuildSoundboardSoundJSONBody,
+    result: Discord.RESTPostAPIGuildSoundboardSoundResult,
+    reason: true,
+  }>,
+  /**
+   * ## [Modify Guild Soundboard Sound](https://docs.discord.com/developers/resources/soundboard#modify-guild-soundboard-sound)
+   * 
+   * Modify the given soundboard sound. For sounds created by the current user, requires either the `CREATE_GUILD_EXPRESSIONS` or `MANAGE_GUILD_EXPRESSIONS` permission. For other sounds, requires the `MANAGE_GUILD_EXPRESSIONS` permission. Returns the updated [soundboard sound](https://docs.discord.com/developers/resources/soundboard#soundboard-sound-object) object on success. Fires a [Guild Soundboard Sound Update](https://docs.discord.com/developers/events/gateway-events#guild-soundboard-sound-update) Gateway event.
+   * 
+   * All parameters to this endpoint are optional.
+   */
+  modifyGuildSoundboardSound: Route<{
+    params: ["guildId", "soundId"],
+    body: Discord.RESTPatchAPIGuildSoundboardSoundJSONBody,
+    result: Discord.RESTPatchAPIGuildSoundboardSoundResult,
+    reason: true,
+  }>,
+  /**
+   * ## [Delete Guild Soundboard Sound](https://docs.discord.com/developers/resources/soundboard#delete-guild-soundboard-sound)
+   * 
+   * Delete the given soundboard sound. For sounds created by the current user, requires either the `CREATE_GUILD_EXPRESSIONS` or `MANAGE_GUILD_EXPRESSIONS` permission. For other sounds, requires the `MANAGE_GUILD_EXPRESSIONS` permission. Returns `204 No Content` on success. Fires a [Guild Soundboard Sound Delete](https://docs.discord.com/developers/events/gateway-events#guild-soundboard-sound-delete) Gateway event.
+   */
+  deleteGuildSoundboardSound: Route<{
+    params: ["guildId", "soundId"],
+    result: never,
+    reason: true,
+  }>,
+}>;
+export declare const Soundboard: RouteGroupClass<Soundboard>;
+
+
 export type StageInstance = RouteGroup<{
   /**
-   * ## [Create Stage Instance](https://discordapp.com/developers/docs/resources/stage-instance#create-stage-instance)
+   * ## [Create Stage Instance](https://docs.discord.com/developers/resources/stage-instance#create-stage-instance)
    * 
-   * Creates a new Stage instance associated to a Stage channel. Returns that [Stage instance](https://discordapp.com/developers/docs/resources/stage-instance#stage-instance-object-stage-instance-structure). Fires a [Stage Instance Create](#DOCS_TOPICS_GATEWAY_EVENTS/stage-instance-create) Gateway event.
+   * Creates a new Stage instance associated to a Stage channel. Returns that [Stage instance](https://docs.discord.com/developers/resources/stage-instance#stage-instance-object-stage-instance-structure). Fires a [Stage Instance Create](https://docs.discord.com/developers/events/gateway-events#stage-instance-create) Gateway event.
    * 
    * Requires the user to be a moderator of the Stage channel.
    */
@@ -1575,7 +2109,7 @@ export type StageInstance = RouteGroup<{
     reason: true,
   }>,
   /**
-   * ## [Get Stage Instance](https://discordapp.com/developers/docs/resources/stage-instance#get-stage-instance)
+   * ## [Get Stage Instance](https://docs.discord.com/developers/resources/stage-instance#get-stage-instance)
    * 
    * Gets the stage instance associated with the Stage channel, if it exists.
    */
@@ -1584,9 +2118,9 @@ export type StageInstance = RouteGroup<{
     result: Discord.RESTGetAPIStageInstanceResult,
   }>,
   /**
-   * ## [Modify Stage Instance](https://discordapp.com/developers/docs/resources/stage-instance#modify-stage-instance)
+   * ## [Modify Stage Instance](https://docs.discord.com/developers/resources/stage-instance#modify-stage-instance)
    * 
-   * Updates fields of an existing Stage instance. Returns the updated [Stage instance](https://discordapp.com/developers/docs/resources/stage-instance#stage-instance-object-stage-instance-structure). Fires a [Stage Instance Update](#DOCS_TOPICS_GATEWAY_EVENTS/stage-instance-update) Gateway event.
+   * Updates fields of an existing Stage instance. Returns the updated [Stage instance](https://docs.discord.com/developers/resources/stage-instance#stage-instance-object-stage-instance-structure). Fires a [Stage Instance Update](https://docs.discord.com/developers/events/gateway-events#stage-instance-update) Gateway event.
    * 
    * Requires the user to be a moderator of the Stage channel.
    */
@@ -1597,9 +2131,9 @@ export type StageInstance = RouteGroup<{
     reason: true,
   }>,
   /**
-   * ## [Delete Stage Instance](https://discordapp.com/developers/docs/resources/stage-instance#delete-stage-instance)
+   * ## [Delete Stage Instance](https://docs.discord.com/developers/resources/stage-instance#delete-stage-instance)
    * 
-   * Deletes the Stage instance. Returns `204 No Content`. Fires a [Stage Instance Delete](https://discordapp.com/developers/docs/topics/gateway-events#stage-instance-delete) Gateway event.
+   * Deletes the Stage instance. Returns `204 No Content`. Fires a [Stage Instance Delete](https://docs.discord.com/developers/events/gateway-events#stage-instance-delete) Gateway event.
    * 
    * Requires the user to be a moderator of the Stage channel.
    */
@@ -1614,59 +2148,81 @@ export declare const StageInstance: RouteGroupClass<StageInstance>;
 
 export type Sticker = RouteGroup<{
   /**
-   * ## [Get Sticker](https://discordapp.com/developers/docs/resources/sticker#get-sticker)
+   * ## [Get Sticker](https://docs.discord.com/developers/resources/sticker#get-sticker)
    * 
-   * Returns a [sticker](https://discordapp.com/developers/docs/resources/sticker#sticker-object) object for the given sticker ID.
+   * Returns a [sticker](https://docs.discord.com/developers/resources/sticker#sticker-object) object for the given sticker ID.
    */
   getSticker: Route<{
     params: ["stickerId"],
     result: Discord.RESTGetAPIStickerResult,
   }>,
   /**
-   * ## [List Nitro Sticker Packs](https://discordapp.com/developers/docs/resources/sticker#list-nitro-sticker-packs)
+   * ## [List Sticker Packs](https://docs.discord.com/developers/resources/sticker#list-sticker-packs)
    * 
-   * Returns the list of sticker packs available to Nitro subscribers.
+   * Returns a list of available sticker packs.
    */
-  listNitroStickerPacks: Route<{
-    result: Discord.RESTGetNitroStickerPacksResult,
+  listStickerPacks: Route<{
+    result: Discord.RESTGetStickerPacksResult,
   }>,
   /**
-   * ## [List Guild Stickers](https://discordapp.com/developers/docs/resources/sticker#list-guild-stickers)
+   * @deprecated Renamed to `listStickerPacks`.
+   *
+   * ## [List Sticker Packs](https://docs.discord.com/developers/resources/sticker#list-sticker-packs)
    * 
-   * Returns an array of [sticker](https://discordapp.com/developers/docs/resources/sticker#sticker-object) objects for the given guild. Includes `user` fields if the bot has the `MANAGE_EMOJIS_AND_STICKERS` permission.
+   * Returns a list of available sticker packs.
+   */
+  listNitroStickerPacks: Route<{
+    result: Discord.RESTGetStickerPacksResult,
+  }>,
+  /**
+   * ## [Get Sticker Pack](https://docs.discord.com/developers/resources/sticker#get-sticker-pack)
+   * 
+   * Returns a [sticker pack](https://docs.discord.com/developers/resources/sticker#sticker-pack-object) object for the given sticker pack ID.
+   */
+  getStickerPack: Route<{
+    params: ["packId"],
+    result: Discord.RESTGetAPIStickerPackResult,
+  }>,
+  /**
+   * ## [List Guild Stickers](https://docs.discord.com/developers/resources/sticker#list-guild-stickers)
+   * 
+   * Returns an array of [sticker](https://docs.discord.com/developers/resources/sticker#sticker-object) objects for the given guild. Includes `user` fields if the bot has the `CREATE_GUILD_EXPRESSIONS` or `MANAGE_GUILD_EXPRESSIONS` permission.
    */
   listGuildStickers: Route<{
     params: ["guildId"],
     result: Discord.RESTGetAPIGuildStickersResult,
   }>,
   /**
-   * ## [Get Guild Sticker](https://discordapp.com/developers/docs/resources/sticker#get-guild-sticker)
+   * ## [Get Guild Sticker](https://docs.discord.com/developers/resources/sticker#get-guild-sticker)
    * 
-   * Returns a [sticker](https://discordapp.com/developers/docs/resources/sticker#sticker-object) object for the given guild and sticker IDs. Includes the `user` field if the bot has the `MANAGE_EMOJIS_AND_STICKERS` permission.
+   * Returns a [sticker](https://docs.discord.com/developers/resources/sticker#sticker-object) object for the given guild and sticker IDs. Includes the `user` field if the bot has the `CREATE_GUILD_EXPRESSIONS` or `MANAGE_GUILD_EXPRESSIONS` permission.
    */
   getGuildSticker: Route<{
     params: ["guildId", "stickerId"],
     result: Discord.RESTGetAPIGuildStickerResult,
   }>,
   /**
-   * ## [Create Guild Sticker](https://discordapp.com/developers/docs/resources/sticker#create-guild-sticker)
+   * ## [Create Guild Sticker](https://docs.discord.com/developers/resources/sticker#create-guild-sticker)
    * 
-   * Create a new sticker for the guild. Send a `multipart/form-data` body. Requires the `MANAGE_EMOJIS_AND_STICKERS` permission. Returns the new [sticker](https://discordapp.com/developers/docs/resources/sticker#sticker-object) object on success. Fires a [Guild Stickers Update](#DOCS_TOPICS_GATEWAY_EVENTS/guild-stickers-update) Gateway event.
+   * Create a new sticker for the guild. Send a `multipart/form-data` body as described in [Uploading Files](https://docs.discord.com/developers/reference#uploading-files). Requires the `CREATE_GUILD_EXPRESSIONS` permission. Returns the new [sticker](https://docs.discord.com/developers/resources/sticker#sticker-object) object on success. Fires a [Guild Stickers Update](https://docs.discord.com/developers/events/gateway-events#guild-stickers-update) Gateway event.
    * 
    * Every guilds has five free sticker slots by default, and each Boost level will grant access to more slots.
    * 
-   * Lottie stickers can only be uploaded on guilds that have either the `VERIFIED` and/or the `PARTNERED` [guild feature](#DOCS_RESOURCES_GUILD/guild-object-guild-features).
+   * Lottie stickers can only be uploaded on guilds that have either the `VERIFIED` and/or the `PARTNERED` [guild feature](https://docs.discord.com/developers/resources/guild#guild-object-guild-features).
+   * 
+   * Uploaded stickers are constrained to 5 seconds in length for animated stickers, and 320 x 320 pixels.
    */
   createGuildSticker: Route<{
     params: ["guildId"],
     result: Discord.RESTPostAPIGuildStickerResult,
+    file: true,
     reason: true,
     form: Omit<Discord.RESTPostAPIGuildStickerFormDataBody, 'file'> & { file: FileData },
   }>,
   /**
-   * ## [Modify Guild Sticker](https://discordapp.com/developers/docs/resources/sticker#modify-guild-sticker)
+   * ## [Modify Guild Sticker](https://docs.discord.com/developers/resources/sticker#modify-guild-sticker)
    * 
-   * Modify the given sticker. Requires the `MANAGE_EMOJIS_AND_STICKERS` permission. Returns the updated [sticker](https://discordapp.com/developers/docs/resources/sticker#sticker-object) object on success. Fires a [Guild Stickers Update](#DOCS_TOPICS_GATEWAY_EVENTS/guild-stickers-update) Gateway event.
+   * Modify the given sticker. For stickers created by the current user, requires either the `CREATE_GUILD_EXPRESSIONS` or `MANAGE_GUILD_EXPRESSIONS` permission. For other stickers, requires the `MANAGE_GUILD_EXPRESSIONS` permission. Returns the updated [sticker](https://docs.discord.com/developers/resources/sticker#sticker-object) object on success. Fires a [Guild Stickers Update](https://docs.discord.com/developers/events/gateway-events#guild-stickers-update) Gateway event.
    * 
    * All parameters to this endpoint are optional.
    */
@@ -1677,9 +2233,9 @@ export type Sticker = RouteGroup<{
     reason: true,
   }>,
   /**
-   * ## [Delete Guild Sticker](https://discordapp.com/developers/docs/resources/sticker#delete-guild-sticker)
+   * ## [Delete Guild Sticker](https://docs.discord.com/developers/resources/sticker#delete-guild-sticker)
    * 
-   * Delete the given sticker. Requires the `MANAGE_EMOJIS_AND_STICKERS` permission. Returns `204 No Content` on success. Fires a [Guild Stickers Update](https://discordapp.com/developers/docs/topics/gateway-events#guild-stickers-update) Gateway event.
+   * Delete the given sticker. For stickers created by the current user, requires either the `CREATE_GUILD_EXPRESSIONS` or `MANAGE_GUILD_EXPRESSIONS` permission. For other stickers, requires the `MANAGE_GUILD_EXPRESSIONS` permission. Returns `204 No Content` on success. Fires a [Guild Stickers Update](https://docs.discord.com/developers/events/gateway-events#guild-stickers-update) Gateway event.
    */
   deleteGuildSticker: Route<{
     params: ["guildId", "stickerId"],
@@ -1690,28 +2246,51 @@ export type Sticker = RouteGroup<{
 export declare const Sticker: RouteGroupClass<Sticker>;
 
 
+export type Subscription = RouteGroup<{
+  /**
+   * ## [List SKU Subscriptions](https://docs.discord.com/developers/resources/subscription#list-sku-subscriptions)
+   * 
+   * Returns all subscriptions containing the SKU, filtered by user. Returns a list of [subscription](https://docs.discord.com/developers/resources/subscription#subscription-object) objects.
+   */
+  listSKUSubscriptions: Route<{
+    params: ["skuId"],
+    result: Discord.RESTGetAPISKUSubscriptionsResult,
+  }>,
+  /**
+   * ## [Get SKU Subscription](https://docs.discord.com/developers/resources/subscription#get-sku-subscription)
+   * 
+   * Get a subscription by its ID. Returns a [subscription](https://docs.discord.com/developers/resources/subscription#subscription-object) object.
+   */
+  getSKUSubscription: Route<{
+    params: ["skuId", "subscriptionId"],
+    result: Discord.RESTGetAPISKUSubscriptionResult,
+  }>,
+}>;
+export declare const Subscription: RouteGroupClass<Subscription>;
+
+
 export type User = RouteGroup<{
   /**
-   * ## [Get Current User](https://discordapp.com/developers/docs/resources/user#get-current-user)
+   * ## [Get Current User](https://docs.discord.com/developers/resources/user#get-current-user)
    * 
-   * Returns the [user](https://discordapp.com/developers/docs/resources/user#user-object) object of the requester's account. For OAuth2, this requires the `identify` scope, which will return the object _without_ an email, and optionally the `email` scope, which returns the object _with_ an email.
+   * Returns the [user](https://docs.discord.com/developers/resources/user#user-object) object of the requester's account. For OAuth2, this requires the `identify` scope, which will return the object _without_ an email, and optionally the `email` scope, which returns the object _with_ an email if the user has one.
    */
   getCurrentUser: Route<{
     result: Discord.RESTGetAPICurrentUserResult,
   }>,
   /**
-   * ## [Get User](https://discordapp.com/developers/docs/resources/user#get-user)
+   * ## [Get User](https://docs.discord.com/developers/resources/user#get-user)
    * 
-   * Returns a [user](https://discordapp.com/developers/docs/resources/user#user-object) object for a given user ID.
+   * Returns a [user](https://docs.discord.com/developers/resources/user#user-object) object for a given user ID.
    */
   getUser: Route<{
     params: ["userId"],
     result: Discord.RESTGetAPIUserResult,
   }>,
   /**
-   * ## [Modify Current User](https://discordapp.com/developers/docs/resources/user#modify-current-user)
+   * ## [Modify Current User](https://docs.discord.com/developers/resources/user#modify-current-user)
    * 
-   * Modify the requester's user account settings. Returns a [user](https://discordapp.com/developers/docs/resources/user#user-object) object on success. Fires a [User Update](#DOCS_TOPICS_GATEWAY_EVENTS/user-update) Gateway event.
+   * Modify the requester's user account settings. Returns a [user](https://docs.discord.com/developers/resources/user#user-object) object on success. Fires a [User Update](https://docs.discord.com/developers/events/gateway-events#user-update) Gateway event.
    * 
    * All parameters to this endpoint are optional.
    */
@@ -1720,36 +2299,36 @@ export type User = RouteGroup<{
     result: Discord.RESTPatchAPICurrentUserResult,
   }>,
   /**
-   * ## [Get Current User Guilds](https://discordapp.com/developers/docs/resources/user#get-current-user-guilds)
+   * ## [Get Current User Guilds](https://docs.discord.com/developers/resources/user#get-current-user-guilds)
    * 
-   * Returns a list of partial [guild](https://discordapp.com/developers/docs/resources/guild#guild-object) objects the current user is a member of. Requires the `guilds` OAuth2 scope.
+   * Returns a list of partial [guild](https://docs.discord.com/developers/resources/guild#guild-object) objects the current user is a member of. For OAuth2, requires the `guilds` scope.
    */
   getCurrentUserGuilds: Route<{
     query: Discord.RESTGetAPICurrentUserGuildsQuery,
     result: Discord.RESTGetAPICurrentUserGuildsResult,
   }>,
   /**
-   * ## [Get Current User Guild Member](https://discordapp.com/developers/docs/resources/user#get-current-user-guild-member)
+   * ## [Get Current User Guild Member](https://docs.discord.com/developers/resources/user#get-current-user-guild-member)
    * 
-   * Returns a [guild member](https://discordapp.com/developers/docs/resources/guild#guild-member-object) object for the current user. Requires the `guilds.members.read` OAuth2 scope.
+   * Returns a [guild member](https://docs.discord.com/developers/resources/guild#guild-member-object) object for the current user. Requires the `guilds.members.read` OAuth2 scope.
    */
   getCurrentUserGuildMember: Route<{
     params: ["guildId"],
     result: Discord.RESTGetCurrentUserGuildMemberResult,
   }>,
   /**
-   * ## [Leave Guild](https://discordapp.com/developers/docs/resources/user#leave-guild)
+   * ## [Leave Guild](https://docs.discord.com/developers/resources/user#leave-guild)
    * 
-   * Leave a guild. Returns a 204 empty response on success.
+   * Leave a guild. Returns a 204 empty response on success. Fires a [Guild Delete](https://docs.discord.com/developers/events/gateway-events#guild-delete) Gateway event and a [Guild Member Remove](https://docs.discord.com/developers/events/gateway-events#guild-member-remove) Gateway event.
    */
   leaveGuild: Route<{
     params: ["guildId"],
     result: Discord.RESTDeleteAPICurrentUserGuildResult,
   }>,
   /**
-   * ## [Create DM](https://discordapp.com/developers/docs/resources/user#create-dm)
+   * ## [Create DM](https://docs.discord.com/developers/resources/user#create-dm)
    * 
-   * Create a new DM channel with a user. Returns a [DM channel](https://discordapp.com/developers/docs/resources/channel#channel-object) object.
+   * Create a new DM channel with a user. Returns a [DM channel](https://docs.discord.com/developers/resources/channel#channel-object) object (if one already exists, it will be returned instead).
    * 
    * You should not use this endpoint to DM everyone in a server about something. DMs should generally be initiated by a user action. If you open a significant amount of DMs too quickly, your bot may be rate limited or blocked from opening new ones.
    */
@@ -1760,9 +2339,9 @@ export type User = RouteGroup<{
   /**
    * @deprecated **DMs created with this endpoint will not be shown in the Discord client**
    * 
-   * ## [Create Group DM](https://discordapp.com/developers/docs/resources/user#create-group-dm)
+   * ## [Create Group DM](https://docs.discord.com/developers/resources/user#create-group-dm)
    * 
-   * Create a new group DM channel with multiple users. Returns a [DM channel](https://discordapp.com/developers/docs/resources/channel#channel-object) object. This endpoint was intended to be used with the now-deprecated GameBridge SDK. DMs created with this endpoint will not be shown in the Discord client
+   * Create a new group DM channel with multiple users. Returns a [DM channel](https://docs.discord.com/developers/resources/channel#channel-object) object. This endpoint was intended to be used with the now-deprecated GameBridge SDK. Fires a [Channel Create](https://docs.discord.com/developers/events/gateway-events#channel-create) Gateway event.
    * 
    * This endpoint is limited to 10 active group DMs.
    */
@@ -1771,12 +2350,50 @@ export type User = RouteGroup<{
     result: Discord.RESTPostAPICurrentUserCreateDMChannelResult,
   }>,
   /**
-   * ## [Get User Connections](https://discordapp.com/developers/docs/resources/user#get-user-connections)
+   * ## [Get Current User Connections](https://docs.discord.com/developers/resources/user#get-current-user-connections)
    * 
-   * Returns a list of [connection](https://discordapp.com/developers/docs/resources/user#connection-object) objects. Requires the `connections` OAuth2 scope.
+   * Returns a list of [connection](https://docs.discord.com/developers/resources/user#connection-object) objects. Requires the `connections` OAuth2 scope.
+   */
+  getCurrentUserConnections: Route<{
+    result: Discord.RESTGetAPICurrentUserConnectionsResult,
+  }>,
+  /**
+   * @deprecated Renamed to `getCurrentUserConnections`.
+   *
+   * ## [Get Current User Connections](https://docs.discord.com/developers/resources/user#get-current-user-connections)
+   * 
+   * Returns a list of [connection](https://docs.discord.com/developers/resources/user#connection-object) objects. Requires the `connections` OAuth2 scope.
    */
   getUserConnections: Route<{
     result: Discord.RESTGetAPICurrentUserConnectionsResult,
+  }>,
+  /**
+   * ## [Get Current User Application Role Connection](https://docs.discord.com/developers/resources/user#get-current-user-application-role-connection)
+   * 
+   * Returns the [application role connection](https://docs.discord.com/developers/resources/user#application-role-connection-object) for the user. Requires an OAuth2 access token with `role_connections.write` scope for the application specified in the path.
+   */
+  getCurrentUserApplicationRoleConnection: Route<{
+    params: ["applicationId"],
+    result: Discord.RESTGetAPICurrentUserApplicationRoleConnectionResult,
+  }>,
+  /**
+   * ## [Update Current User Application Role Connection](https://docs.discord.com/developers/resources/user#update-current-user-application-role-connection)
+   * 
+   * Updates and returns the [application role connection](https://docs.discord.com/developers/resources/user#application-role-connection-object) for the user. Requires an OAuth2 access token with `role_connections.write` scope for the application specified in the path.
+   */
+  updateCurrentUserApplicationRoleConnection: Route<{
+    params: ["applicationId"],
+    body: Discord.RESTPutAPICurrentUserApplicationRoleConnectionJSONBody,
+    result: Discord.RESTPutAPICurrentUserApplicationRoleConnectionResult,
+  }>,
+  /**
+   * ## [Delete Current User Application Role Connection](https://docs.discord.com/developers/resources/user#delete-current-user-application-role-connection)
+   * 
+   * Deletes the [application role connection](https://docs.discord.com/developers/resources/user#application-role-connection-object) for the user. Requires an OAuth2 access token with `role_connections.write` scope for the application specified in the path.
+   */
+  deleteCurrentUserApplicationRoleConnection: Route<{
+    params: ["applicationId"],
+    result: Discord.RESTDeleteAPICurrentUserApplicationRoleConnectionResult,
   }>,
 }>;
 export declare const User: RouteGroupClass<User>;
@@ -1784,12 +2401,52 @@ export declare const User: RouteGroupClass<User>;
 
 export type Voice = RouteGroup<{
   /**
-   * ## [List Voice Regions](https://discordapp.com/developers/docs/resources/voice#list-voice-regions)
+   * ## [List Voice Regions](https://docs.discord.com/developers/resources/voice#list-voice-regions)
    * 
-   * Returns an array of [voice region](https://discordapp.com/developers/docs/resources/voice#voice-region-object) objects that can be used when setting a voice or stage channel's [`rtc_region`](#DOCS_RESOURCES_CHANNEL/channel-object-channel-structure).
+   * Returns an array of [voice region](https://docs.discord.com/developers/resources/voice#voice-region-object) objects that can be used when setting a voice or stage channel's [`rtc_region`](https://docs.discord.com/developers/resources/channel#channel-object-channel-structure).
    */
   listVoiceRegions: Route<{
     result: Discord.RESTGetAPIGuildVoiceRegionsResult,
+  }>,
+  /**
+   * ## [Get Current User Voice State](https://docs.discord.com/developers/resources/voice#get-current-user-voice-state)
+   * 
+   * Returns the current user's [voice state](https://docs.discord.com/developers/resources/voice#voice-state-object) in the guild.
+   */
+  getCurrentUserVoiceState: Route<{
+    params: ["guildId"],
+    result: Discord.RESTGetAPIGuildVoiceStateCurrentMemberResult,
+  }>,
+  /**
+   * ## [Get User Voice State](https://docs.discord.com/developers/resources/voice#get-user-voice-state)
+   * 
+   * Returns the specified user's [voice state](https://docs.discord.com/developers/resources/voice#voice-state-object) in the guild.
+   * 
+   * If the specified user is connected to a voice channel, the current user must have permission to connect to the channel.
+   */
+  getUserVoiceState: Route<{
+    params: ["guildId", "userId"],
+    result: Discord.RESTGetAPIGuildVoiceStateUserResult,
+  }>,
+  /**
+   * ## [Modify Current User Voice State](https://docs.discord.com/developers/resources/voice#modify-current-user-voice-state)
+   * 
+   * Updates the current user's voice state. Returns `204 No Content` on success. Fires a [Voice State Update](https://docs.discord.com/developers/events/gateway-events#voice-state-update) Gateway event.
+   */
+  modifyCurrentUserVoiceState: Route<{
+    params: ["guildId"],
+    body: Discord.RESTPatchAPIGuildVoiceStateCurrentMemberJSONBody,
+    result: never,
+  }>,
+  /**
+   * ## [Modify User Voice State](https://docs.discord.com/developers/resources/voice#modify-user-voice-state)
+   * 
+   * Updates another user's voice state. Returns `204 No Content` on success. Fires a [Voice State Update](https://docs.discord.com/developers/events/gateway-events#voice-state-update) Gateway event.
+   */
+  modifyUserVoiceState: Route<{
+    params: ["guildId", "userId"],
+    body: Discord.RESTPatchAPIGuildVoiceStateUserJSONBody,
+    result: never,
   }>,
 }>;
 export declare const Voice: RouteGroupClass<Voice>;
@@ -1797,13 +2454,14 @@ export declare const Voice: RouteGroupClass<Voice>;
 
 export type Webhook = RouteGroup<{
   /**
-   * ## [Create Webhook](https://discordapp.com/developers/docs/resources/webhook#create-webhook)
+   * ## [Create Webhook](https://docs.discord.com/developers/resources/webhook#create-webhook)
    * 
-   * Creates a new webhook and returns a [webhook](https://discordapp.com/developers/docs/resources/webhook#webhook-object) object on success. Requires the `MANAGE_WEBHOOKS` permission. Fires a [Webhooks Update](#DOCS_TOPICS_GATEWAY_EVENTS/webhooks-update) Gateway event.
+   * Creates a new webhook and returns a [webhook](https://docs.discord.com/developers/resources/webhook#webhook-object) object on success. Requires the `MANAGE_WEBHOOKS` permission. Fires a [Webhooks Update](https://docs.discord.com/developers/events/gateway-events#webhooks-update) Gateway event.
    * 
    * An error will be returned if a webhook name (`name`) is not valid. A webhook name is valid if:
-   * - It does not contain the substring '**clyde**' (case-insensitive)
-   * - It follows the nickname guidelines in the [Usernames and Nicknames](#DOCS_RESOURCES_USER/usernames-and-nicknames) documentation, with an exception that webhook names can be up to 80 characters
+   * 
+   * - It does not contain the substrings `clyde` or `discord` (case-insensitive)
+   * - It follows the nickname guidelines in the [Usernames and Nicknames](https://docs.discord.com/developers/resources/user#usernames-and-nicknames) documentation, with an exception that webhook names can be up to 80 characters
    */
   createWebhook: Route<{
     params: ["channelId"],
@@ -1812,34 +2470,37 @@ export type Webhook = RouteGroup<{
     reason: true,
   }>,
   /**
-   * ## [Get Channel Webhooks](https://discordapp.com/developers/docs/resources/webhook#get-channel-webhooks)
+   * ## [Get Channel Webhooks](https://docs.discord.com/developers/resources/webhook#get-channel-webhooks)
    * 
-   * Returns a list of channel [webhook](https://discordapp.com/developers/docs/resources/webhook#webhook-object) objects. Requires the `MANAGE_WEBHOOKS` permission.
+   * Returns a list of channel [webhook](https://docs.discord.com/developers/resources/webhook#webhook-object) objects. Requires the `MANAGE_WEBHOOKS` permission.
    */
   getChannelWebhooks: Route<{
     params: ["channelId"],
     result: Discord.RESTGetAPIChannelWebhooksResult,
   }>,
   /**
-   * ## [Get Guild Webhooks](https://discordapp.com/developers/docs/resources/webhook#get-guild-webhooks)
+   * ## [Get Guild Webhooks](https://docs.discord.com/developers/resources/webhook#get-guild-webhooks)
    * 
-   * Returns a list of guild [webhook](https://discordapp.com/developers/docs/resources/webhook#webhook-object) objects. Requires the `MANAGE_WEBHOOKS` permission.
+   * Returns a list of guild [webhook](https://docs.discord.com/developers/resources/webhook#webhook-object) objects. Requires the `MANAGE_WEBHOOKS` permission.
    */
   getGuildWebhooks: Route<{
     params: ["guildId"],
     result: Discord.RESTGetAPIGuildWebhooksResult,
   }>,
   /**
-   * ## [Get Webhook](https://discordapp.com/developers/docs/resources/webhook#get-webhook)
+   * ## [Get Webhook](https://docs.discord.com/developers/resources/webhook#get-webhook)
    * 
-   * Returns the new [webhook](https://discordapp.com/developers/docs/resources/webhook#webhook-object) object for the given id.
+   * Returns the new [webhook](https://docs.discord.com/developers/resources/webhook#webhook-object) object for the given id.
+   * 
+   * This request requires the `MANAGE_WEBHOOKS` permission unless the application making the request owns the
+   * webhook. [(see: webhook.application_id)](https://docs.discord.com/developers/resources/webhook#webhook-object)
    */
   getWebhook: Route<{
     params: ["webhookId"],
     result: Discord.RESTGetAPIWebhookResult,
   }>,
   /**
-   * ## [Get Webhook with Token](https://discordapp.com/developers/docs/resources/webhook#get-webhook-with-token)
+   * ## [Get Webhook with Token](https://docs.discord.com/developers/resources/webhook#get-webhook-with-token)
    * 
    * Same as above, except this call does not require authentication and returns no user in the webhook object.
    */
@@ -1848,11 +2509,11 @@ export type Webhook = RouteGroup<{
     result: Discord.RESTGetAPIWebhookWithTokenResult,
   }>,
   /**
-   * ## [Modify Webhook](https://discordapp.com/developers/docs/resources/webhook#modify-webhook)
+   * ## [Modify Webhook](https://docs.discord.com/developers/resources/webhook#modify-webhook)
    * 
-   * Modify a webhook. Requires the `MANAGE_WEBHOOKS` permission. Returns the updated [webhook](https://discordapp.com/developers/docs/resources/webhook#webhook-object) object on success. Fires a [Webhooks Update](#DOCS_TOPICS_GATEWAY_EVENTS/webhooks-update) Gateway event.
+   * Modify a webhook. Requires the `MANAGE_WEBHOOKS` permission. Returns the updated [webhook](https://docs.discord.com/developers/resources/webhook#webhook-object) object on success. Fires a [Webhooks Update](https://docs.discord.com/developers/events/gateway-events#webhooks-update) Gateway event.
    * 
-   * All parameters to this endpoint are optional
+   * All parameters to this endpoint are optional.
    */
   modifyWebhook: Route<{
     params: ["webhookId"],
@@ -1861,7 +2522,7 @@ export type Webhook = RouteGroup<{
     reason: true,
   }>,
   /**
-   * ## [Modify Webhook with Token](https://discordapp.com/developers/docs/resources/webhook#modify-webhook-with-token)
+   * ## [Modify Webhook with Token](https://docs.discord.com/developers/resources/webhook#modify-webhook-with-token)
    * 
    * Same as above, except this call does not require authentication, does not accept a `channel_id` parameter in the body, and does not return a user in the webhook object.
    */
@@ -1871,9 +2532,9 @@ export type Webhook = RouteGroup<{
     result: Discord.RESTPatchAPIWebhookWithTokenResult,
   }>,
   /**
-   * ## [Delete Webhook](https://discordapp.com/developers/docs/resources/webhook#delete-webhook)
+   * ## [Delete Webhook](https://docs.discord.com/developers/resources/webhook#delete-webhook)
    * 
-   * Delete a webhook permanently. Requires the `MANAGE_WEBHOOKS` permission. Returns a `204 No Content` response on success. Fires a [Webhooks Update](https://discordapp.com/developers/docs/topics/gateway-events#webhooks-update) Gateway event.
+   * Delete a webhook permanently. Requires the `MANAGE_WEBHOOKS` permission. Returns a `204 No Content` response on success. Fires a [Webhooks Update](https://docs.discord.com/developers/events/gateway-events#webhooks-update) Gateway event.
    */
   deleteWebhook: Route<{
     params: ["webhookId"],
@@ -1881,7 +2542,7 @@ export type Webhook = RouteGroup<{
     reason: true,
   }>,
   /**
-   * ## [Delete Webhook with Token](https://discordapp.com/developers/docs/resources/webhook#delete-webhook-with-token)
+   * ## [Delete Webhook with Token](https://docs.discord.com/developers/resources/webhook#delete-webhook-with-token)
    * 
    * Same as above, except this call does not require authentication.
    */
@@ -1890,13 +2551,15 @@ export type Webhook = RouteGroup<{
     result: Discord.RESTDeleteAPIWebhookWithTokenResult,
   }>,
   /**
-   * ## [Execute Webhook](https://discordapp.com/developers/docs/resources/webhook#execute-webhook)
+   * ## [Execute Webhook](https://docs.discord.com/developers/resources/webhook#execute-webhook)
    * 
-   * Refer to [Uploading Files](https://discordapp.com/developers/docs/reference/uploading-files/) for details on attachments and `multipart/form-data` requests. Returns a message or `204 No Content` depending on the `wait` query parameter.
+   * Refer to [Uploading Files](https://docs.discord.com/developers/reference#uploading-files) for details on attachments and `multipart/form-data` requests. Returns a message or `204 No Content` depending on the `wait` query parameter.
    * 
-   * Note that when sending a message, you must provide a value for at **least one of** `content`, `embeds`, `components`, or `file`.
+   * Note that when sending a message, you must provide a value for at **least one of** `content`, `embeds`, `components`, `file`, or `poll`.
    * 
-   * If the webhook channel is a forum channel, you must provide either `thread_id` in the query string params, or `thread_name` in the JSON/form params. If `thread_id` is provided, the message will send in that thread. If `thread_name` is provided, a thread with that name will be created in the forum channel.
+   * If the webhook channel is a forum or media channel, you must provide either `thread_id` in the query string params, or `thread_name` in the JSON/form params. If `thread_id` is provided, the message will send in that thread. If `thread_name` is provided, a thread with that name will be created in the channel.
+   * 
+   * Discord may strip certain characters from message content, like invalid unicode characters or characters which cause unexpected message formatting. If you are passing user-generated strings into message content, consider sanitizing the data to prevent unexpected behavior and using `allowed_mentions` to prevent unexpected mentions.
    */
   executeWebhook: Route<{
     params: ["webhookId", "webhookToken"],
@@ -1906,7 +2569,7 @@ export type Webhook = RouteGroup<{
     file: true,
   }>,
   /**
-   * ## [Execute Slack-Compatible Webhook](https://discordapp.com/developers/docs/resources/webhook#execute-slackcompatible-webhook)
+   * ## [Execute Slack-Compatible Webhook](https://docs.discord.com/developers/resources/webhook#execute-slackcompatible-webhook)
    * 
    * Refer to [Slack's documentation](https://api.slack.com/incoming-webhooks) for more information. We do not support Slack's `channel`, `icon_emoji`, `mrkdwn`, or `mrkdwn_in` properties.
    */
@@ -1917,9 +2580,9 @@ export type Webhook = RouteGroup<{
     result: Discord.RESTPostAPIWebhookWithTokenSlackResult,
   }>,
   /**
-   * ## [Execute GitHub-Compatible Webhook](https://discordapp.com/developers/docs/resources/webhook#execute-githubcompatible-webhook)
+   * ## [Execute GitHub-Compatible Webhook](https://docs.discord.com/developers/resources/webhook#execute-githubcompatible-webhook)
    * 
-   * Add a new webhook to your GitHub repo (in the repo's settings), and use this endpoint as the "Payload URL." You can choose what events your Discord channel receives by choosing the "Let me select individual events" option and selecting individual events for the new webhook you're configuring.
+   * [Add a new webhook](https://support.discord.com/hc/en-us/articles/228383668-Intro-to-Webhooks) to your GitHub repo (in the repo's settings), and use this endpoint as the "Payload URL." You can choose what events your Discord channel receives by choosing the "Let me select individual events" option and selecting individual events for the new webhook you're configuring. The supported [events](https://docs.github.com/en/webhooks/webhook-events-and-payloads) are `commit_comment`, `create`, `delete`, `fork`, `issue_comment`, `issues`, `member`, `public`, `pull_request`, `pull_request_review`, `pull_request_review_comment`, `push`, `release`, `watch`, `check_run`, `check_suite`, `discussion`, and `discussion_comment`.
    */
   executeGitHubCompatibleWebhook: Route<{
     params: ["webhookId", "webhookToken"],
@@ -1928,9 +2591,9 @@ export type Webhook = RouteGroup<{
     result: Discord.RESTPostAPIWebhookWithTokenGitHubResult,
   }>,
   /**
-   * ## [Get Webhook Message](https://discordapp.com/developers/docs/resources/webhook#get-webhook-message)
+   * ## [Get Webhook Message](https://docs.discord.com/developers/resources/webhook#get-webhook-message)
    * 
-   * Returns a previously-sent webhook message from the same token. Returns a [message](https://discordapp.com/developers/docs/resources/channel#message-object) object on success.
+   * Returns a previously-sent webhook message from the same token. Returns a [message](https://docs.discord.com/developers/resources/message#message-object) object on success.
    */
   getWebhookMessage: Route<{
     params: ["webhookId", "webhookToken", "messageId"],
@@ -1938,13 +2601,13 @@ export type Webhook = RouteGroup<{
     result: Discord.RESTGetAPIWebhookWithTokenMessageResult,
   }>,
   /**
-   * ## [Edit Webhook Message](https://discordapp.com/developers/docs/resources/webhook#edit-webhook-message)
+   * ## [Edit Webhook Message](https://docs.discord.com/developers/resources/webhook#edit-webhook-message)
    * 
-   * Edits a previously-sent webhook message from the same token. Returns a [message](https://discordapp.com/developers/docs/resources/channel#message-object) object on success.
+   * Edits a previously-sent webhook message from the same token. Returns a [message](https://docs.discord.com/developers/resources/message#message-object) object on success.
    * 
-   * When the `content` field is edited, the `mentions` array in the message object will be reconstructed from scratch based on the new content. The `allowed_mentions` field of the edit request controls how this happens. If there is no explicit `allowed_mentions` in the edit request, the content will be parsed with _default_ allowances, that is, without regard to whether or not an `allowed_mentions` was present in the request that originally created the message.
+   * When the `content` field is edited, the arrays `mentions` and `mention_roles` and the boolean `mention_everyone` in the message object will be reconstructed from scratch based on the new content. When the message flag `IS_COMPONENTS_V2` is set, the reconstructed arrays and boolean are based on the edited content in the `components` array. The `allowed_mentions` field of the edit request controls how this happens. If there is no explicit `allowed_mentions` in the edit request, the content will be parsed with _default_ allowances, that is, without regard to whether or not an `allowed_mentions` was present in the request that originally created the message.
    * 
-   * Refer to [Uploading Files](#DOCS_REFERENCE/uploading-files) for details on attachments and `multipart/form-data` requests.
+   * Refer to [Uploading Files](https://docs.discord.com/developers/reference#uploading-files) for details on attachments and `multipart/form-data` requests.
    * Any provided files will be **appended** to the message. To remove or replace files you will have to supply the `attachments` field which specifies the files to retain on the message after edit.
    * 
    * Starting with API v10, the `attachments` array must contain all attachments that should be present after edit, including **retained and new** attachments provided in the request body.
@@ -1959,7 +2622,7 @@ export type Webhook = RouteGroup<{
     file: true,
   }>,
   /**
-   * ## [Delete Webhook Message](https://discordapp.com/developers/docs/resources/webhook#delete-webhook-message)
+   * ## [Delete Webhook Message](https://docs.discord.com/developers/resources/webhook#delete-webhook-message)
    * 
    * Deletes a message that was created by the webhook. Returns a `204 No Content` response on success.
    */
