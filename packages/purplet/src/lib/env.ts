@@ -1,4 +1,4 @@
-import type { Gateway } from '@purplet/gateway';
+import type { ShardManager } from '@purplet/gateway';
 import type { RestOptions } from '@purplet/rest';
 import { Rest } from '@purplet/rest';
 import type { RuntimeConfig } from '../config/types';
@@ -8,7 +8,7 @@ export interface GlobalEnv {
   application: { id: string; flags: ApplicationFlagsBitfield };
   botUser: User;
   env: any;
-  gateway: Gateway;
+  gateway: ShardManager;
   rest: Rest;
   config: RuntimeConfig;
 }

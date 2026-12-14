@@ -12,35 +12,55 @@ import {
   GatewayVersion,
 } from 'discord-api-types/gateway';
 import { RouteBases, Routes } from 'discord-api-types/v10';
+import { version } from '../package.json';
 import type { GatewayEventMap } from './GatewayEventMap';
 import { GatewayExitError } from './GatewayExitError';
 import { Heartbeater } from './Heartbeater';
 import { getWSCodeDisplayName } from './status-code';
 import type { GatewayOptions } from './util';
 import { debug, decoder, stripUndefined } from './util';
-import { version } from '../package.json';
+import { supportsZstd, ZstdStreamDecoder } from './zstd';
 
-type GatewayState = 'connecting' | 'connected';
+type GatewayState = 'connecting' | 'connected' | 'closed';
 
 /**
- * Implementation of a Discord gateway client, using the standard `WebSocket` API.
- *
- * Specs:
- *
- * - Pass an GatewayIdentifyData, immediately connects.
- * - Emits gateway events by name.
- * - Emits '*' event to catch all.
- * - `send()` to manually send packets.
- * - `updatePresence()` to update presence.
+ * Close code used when we close the socket ourselves to reconnect. Anything but 1000/1001 keeps
+ * the session alive on Discord's side, so it can be resumed.
  */
-// TODO: Request Guild Members
-// TODO: voice support
+const RECONNECT_CLOSE_CODE = 4900;
+
+/** Close codes after which reconnecting is pointless. */
+const FATAL_CLOSE_CODES = new Set<number>([
+  1015, // Failed TLS handshake
+  GatewayCloseCodes.AuthenticationFailed,
+  GatewayCloseCodes.InvalidShard,
+  GatewayCloseCodes.ShardingRequired,
+  GatewayCloseCodes.InvalidAPIVersion,
+  GatewayCloseCodes.InvalidIntents,
+  GatewayCloseCodes.DisallowedIntents,
+]);
+
+/** Close codes after which the session cannot be resumed. */
+const NEW_SESSION_CLOSE_CODES = new Set<number>([
+  GatewayCloseCodes.InvalidSeq,
+  GatewayCloseCodes.SessionTimedOut,
+]);
+
+/**
+ * Discord gateway client for a single shard, using the standard `WebSocket` API.
+ *
+ * - Connects as soon as it is constructed.
+ * - Emits gateway events by name, and `'*'` for every dispatch payload.
+ * - Resumes after disconnects, and reconnects when heartbeats stop being acknowledged.
+ * - Uses `zstd-stream` compression when the runtime supports it.
+ */
 export class Gateway extends Emitter<GatewayEventMap> {
-  private seq = 0;
+  private seq: number | null = null;
   private ws?: WebSocket;
   private hb?: Heartbeater;
+  private zstd?: ZstdStreamDecoder;
   private sessionId: string | undefined;
-  private gatewayURL?: string;
+  private resumeURL?: string;
   private state: GatewayState = 'connecting';
   options: GatewayOptions;
 
@@ -53,34 +73,58 @@ export class Gateway extends Emitter<GatewayEventMap> {
     if (this.options.intents === undefined) {
       throw new Error('Empty intents passed to new Gateway()');
     }
-    this.connect();
+    void this.connect();
   }
 
-  /** Connects to the Gateway. */
-  async connect() {
-    let urlString = this.options.gatewayURL ?? this.gatewayURL;
+  /** Shard id of this connection, 0 when not sharded. */
+  get shardId() {
+    return this.options.shard?.[0] ?? 0;
+  }
 
-    if (!urlString) {
-      // TODO: in the future, use /gateway/bot and automatic sharding.
-      const { url } = (await fetch(RouteBases.api + Routes.gateway()).then(x => x.json())) as any;
-      urlString = this.gatewayURL = url;
+  /** Connects to the Gateway, resuming the previous session if there is one. */
+  async connect() {
+    let base = (this.sessionId && this.resumeURL) || this.options.gatewayURL;
+    if (!base) {
+      const res = (await fetch(RouteBases.api + Routes.gateway()).then(x => x.json())) as {
+        url: string;
+      };
+      base = this.options.gatewayURL = res.url;
     }
 
-    const url = new URL(urlString!);
+    const compress = (this.options.compress ?? true) && supportsZstd;
+    const url = new URL(base);
     url.searchParams.set('v', GatewayVersion);
     url.searchParams.set('encoding', 'json');
+    if (compress) {
+      url.searchParams.set('compress', 'zstd-stream');
+      this.zstd = new ZstdStreamDecoder();
+    }
 
-    this.ws = new WebSocket(url.toString());
-    this.ws.binaryType = 'arraybuffer';
-    this.ws.onmessage = event =>
-      this.onRawPacket(typeof event.data === 'string' ? event.data : new Uint8Array(event.data));
-    this.ws.onclose = event => this.onClose(event);
-    this.ws.onerror = event => this.emit('error', new Error('WebSocket error: ' + event.target));
+    const ws = new WebSocket(url.toString());
+    this.ws = ws;
+    ws.binaryType = 'arraybuffer';
+    ws.onmessage = event => {
+      if (ws === this.ws) {
+        void this.onRawPacket(
+          typeof event.data === 'string' ? event.data : new Uint8Array(event.data)
+        );
+      }
+    };
+    ws.onclose = event => {
+      if (ws === this.ws) {
+        this.onClose(event.code);
+      }
+    };
+    ws.onerror = () => {
+      if (ws === this.ws) {
+        this.emit('error', new Error(`WebSocket error on shard ${this.shardId}`));
+      }
+    };
   }
 
   /** Send a packet to the Gateway. */
   send(packet: GatewaySendPayload) {
-    this.ws!.send(JSON.stringify(stripUndefined(packet)));
+    this.ws?.send(JSON.stringify(stripUndefined(packet)));
   }
 
   private sendIdentify() {
@@ -89,13 +133,13 @@ export class Gateway extends Emitter<GatewayEventMap> {
       this.send({
         op: GatewayOpcodes.Resume,
         d: {
-          seq: this.seq,
+          seq: this.seq ?? 0,
           session_id: this.sessionId,
           token: this.options.token,
         },
       });
     } else {
-      debug('sending identify, intents=%s', this.options.intents);
+      debug('sending identify, shard=%s intents=%s', this.options.shard, this.options.intents);
       this.send({
         op: GatewayOpcodes.Identify,
         d: {
@@ -113,10 +157,13 @@ export class Gateway extends Emitter<GatewayEventMap> {
     }
   }
 
-  /** @internal handles raw packets. TODO: zstd-stream transport compression. */
-  private onRawPacket(raw: string | Uint8Array) {
+  /** @internal decodes raw messages. */
+  private async onRawPacket(raw: string | Uint8Array) {
     let packet;
     try {
+      if (this.zstd && typeof raw !== 'string') {
+        raw = await this.zstd.decode(raw);
+      }
       packet = JSON.parse(typeof raw === 'string' ? raw : decoder.decode(raw));
     } catch (error) {
       this.emit('error', error instanceof Error ? error : new Error(String(error)));
@@ -126,57 +173,40 @@ export class Gateway extends Emitter<GatewayEventMap> {
     this.onPacket(packet as GatewayReceivePayload);
   }
 
-  /** @internal handles close */
-  private onClose({ code }: Pick<CloseEvent, 'code'>) {
-    if (code === 1000) {
+  /** @internal handles the socket closing. */
+  private onClose(code: number) {
+    this.cleanupSocket();
+    if (this.state === 'closed') {
       return;
     }
 
-    let reconnect = false;
     debug(`WebSocket disconnected: ${getWSCodeDisplayName(code)} ${code}`);
 
-    switch (code) {
-      case 1015: // Failed Handshake
-      case GatewayCloseCodes.InvalidAPIVersion:
-      case GatewayCloseCodes.InvalidIntents:
-      case GatewayCloseCodes.InvalidShard:
-      case GatewayCloseCodes.AuthenticationFailed:
-      case GatewayCloseCodes.ShardingRequired:
-      case GatewayCloseCodes.DisallowedIntents:
-        break;
-      case 1001: // Server going down
-      case 1002: // Protocol Error
-      case 1006: // Network loss
-      case GatewayCloseCodes.UnknownError:
-      case GatewayCloseCodes.SessionTimedOut:
-      case GatewayCloseCodes.UnknownOpcode:
-      case GatewayCloseCodes.DecodeError:
-      case GatewayCloseCodes.NotAuthenticated:
-      case GatewayCloseCodes.AlreadyAuthenticated:
-        reconnect = true;
-        break;
-      case GatewayCloseCodes.InvalidSeq:
-        this.seq = 0;
-        this.sessionId = undefined;
-        reconnect = true;
-        break;
-      default:
-        Logger.error(`purplet gateway: unknown close code ${code}`);
-        break;
-    }
-
-    if (reconnect) {
-      this.reconnect();
-    } else {
+    if (FATAL_CLOSE_CODES.has(code)) {
+      this.state = 'closed';
       this.emit('error', new GatewayExitError(code));
+      return;
     }
+    if (NEW_SESSION_CLOSE_CODES.has(code)) {
+      this.resetSession();
+    }
+    if (!getWSCodeDisplayName(code)) {
+      Logger.warn(`purplet gateway: unknown close code ${code}, reconnecting`);
+    }
+    void this.connect();
   }
 
   private onHeartbeat() {
+    if (!this.hb!.acked) {
+      // Zombied connection: Discord stopped answering heartbeats. Reconnect and resume.
+      debug('heartbeat was not acknowledged, reconnecting');
+      this.reconnect();
+      return;
+    }
     this.send({ op: GatewayOpcodes.Heartbeat, d: this.seq });
   }
 
-  /** @internal handle decoded packet data */
+  /** @internal handles decoded payloads. */
   private onPacket(packet: GatewayReceivePayload) {
     if (packet.s) {
       this.seq = packet.s;
@@ -185,28 +215,20 @@ export class Gateway extends Emitter<GatewayEventMap> {
     switch (packet.op) {
       case GatewayOpcodes.Hello:
         debug('Hello, heartbeat interval is %sms.', packet.d.heartbeat_interval);
+        this.hb?.close();
         this.hb = new Heartbeater(packet.d.heartbeat_interval, () => this.onHeartbeat());
         this.sendIdentify();
         return;
       case GatewayOpcodes.HeartbeatAck:
-        debug('Recieved heartbeat ack');
-        // TODO: implement zombie detection
+        this.hb?.ack();
         return;
       case GatewayOpcodes.InvalidSession:
-        if (this.state === 'connecting') {
-          this.close();
-          this.onClose({ code: GatewayCloseCodes.AuthenticationFailed });
-          return;
+        debug('Session invalidated, resumable=%s', packet.d);
+        if (!packet.d) {
+          this.resetSession();
         }
-        debug('Session Invalidated. Attempting to reconnect.');
-        debug(packet);
-        if (packet.d) {
-          this.sendIdentify();
-          return;
-        }
-        this.seq = 0;
-        this.sessionId = undefined;
-        this.reconnect();
+        // Discord asks to wait 1-5 seconds before identifying again.
+        setTimeout(() => this.sendIdentify(), 1000 + Math.random() * 4000);
         return;
       case GatewayOpcodes.Reconnect:
         this.reconnect();
@@ -214,27 +236,46 @@ export class Gateway extends Emitter<GatewayEventMap> {
       case GatewayOpcodes.Dispatch:
         if (packet.t === GatewayDispatchEvents.Ready) {
           this.sessionId = packet.d.session_id;
-          this.gatewayURL = packet.d.resume_gateway_url ?? this.gatewayURL;
+          this.resumeURL = packet.d.resume_gateway_url;
+          this.state = 'connected';
+        } else if (packet.t === GatewayDispatchEvents.Resumed) {
+          this.state = 'connected';
         }
         this.emit('*', packet);
         (this.emit as (t: string, d: unknown) => void)(packet.t, packet.d);
         return;
       case GatewayOpcodes.Heartbeat:
-        this.hb!.beat();
+        this.hb?.beat();
     }
   }
 
-  /** Reconnects. */
-  async reconnect(newOptions: GatewayOptions = this.options) {
-    this.close();
-    this.options = newOptions;
-    await this.connect();
+  private resetSession() {
+    this.seq = null;
+    this.sessionId = undefined;
+    this.resumeURL = undefined;
   }
 
-  /** Close and cleanup. */
-  close() {
-    this.ws?.close();
+  private cleanupSocket() {
     this.hb?.close();
+    this.hb = undefined;
+    this.zstd?.close();
+    this.zstd = undefined;
+    const ws = this.ws;
+    this.ws = undefined;
+    return ws;
+  }
+
+  /** Closes the connection and opens a new one, resuming the session. */
+  reconnect(newOptions: GatewayOptions = this.options) {
+    this.options = newOptions;
+    this.cleanupSocket()?.close(RECONNECT_CLOSE_CODE);
+    void this.connect();
+  }
+
+  /** Closes the connection for good. */
+  close() {
+    this.state = 'closed';
+    this.cleanupSocket()?.close(1000);
   }
 
   /** Update the bot's presence. */

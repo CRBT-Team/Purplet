@@ -1,16 +1,14 @@
-import { Logger } from '@paperdave/logger';
-import { asyncMap, deferred } from '@paperdave/utils';
-import type { GatewayOptions } from '@purplet/gateway';
-import { Gateway, GatewayExitError } from '@purplet/gateway';
+import { Logger } from '@purplet/utils';
+import { asyncMap } from '@purplet/utils';
+import type { ShardManagerOptions } from '@purplet/gateway';
+import { GatewayExitError, ShardManager } from '@purplet/gateway';
 import { deepEqual } from 'fast-equals';
 import type {
-  APIGuild,
   GatewayDispatchPayload,
   GatewayIntentBits,
   GatewayPresenceUpdateData,
   GatewayReadyDispatchData,
   RESTPutAPIApplicationCommandsJSONBody,
-  RESTPutAPIApplicationGuildCommandsJSONBody,
 } from 'purplet/types';
 import { GatewayDispatchEvents } from 'purplet/types';
 import { rest, setGlobalEnv } from './env';
@@ -27,7 +25,8 @@ import {
 } from './hook-core';
 import { mergeCommands, mergeIntents, mergePresence } from './hook-core-merge';
 import { runHook } from './hook-run';
-import { errorFromGatewayClientExitError, errorTooManyGuilds } from '../cli/errors';
+import { errorFromGatewayClientExitError } from '../cli/errors';
+import { GuildCommandManager, type AllowedGuildRules } from './GuildCommandManager';
 import { $gatewayEvent } from '../hooks';
 import { markFeatureInternal } from '../internal';
 import type { InteractionResponse } from '../structures';
@@ -51,8 +50,10 @@ export interface GatewayBotOptions {
   deployGuildCommandsCleanup?: boolean;
   /** Rules for command deployment if `deployGuildCommands` is enabled. */
   guildRules?: AllowedGuildRules;
-  /** Bot sharding information. */
-  shard?: [shard_id: number, shard_count: number];
+  /** Number of shards. Defaults to Discord's recommendation. */
+  shardCount?: number;
+  /** Which shard ids this process runs. Defaults to all of them. */
+  shardIds?: number[];
 }
 
 export interface PatchFeatureInput {
@@ -60,36 +61,23 @@ export interface PatchFeatureInput {
   remove?: Feature[];
 }
 
-export interface AllowedGuildRules {
-  include?: string[];
-  exclude?: string[];
-}
+/** Starts every shard, and resolves with the manager and the first READY payload. */
+async function createGatewayClient(options: ShardManagerOptions) {
+  const client = new ShardManager(options);
+  let ready: GatewayReadyDispatchData | undefined;
+  const off = client.on(GatewayDispatchEvents.Ready, data => {
+    ready ??= data;
+  });
 
-export type CreateGatewayClientResult = [Gateway, GatewayReadyDispatchData];
-
-async function createGatewayClient(identify: GatewayOptions) {
-  const [promise, resolve, reject] = deferred<CreateGatewayClientResult>();
-
-  const client = new Gateway(identify);
-
-  function errorHandler(e: Error) {
-    if (e instanceof GatewayExitError) {
-      reject(errorFromGatewayClientExitError(e, client));
-    } else {
-      reject(e);
-    }
+  try {
+    await client.connect();
+  } catch (e) {
+    client.close();
+    throw e instanceof GatewayExitError ? errorFromGatewayClientExitError(e, client) : e;
+  } finally {
+    off();
   }
-
-  function readyHandler(ready: GatewayReadyDispatchData) {
-    resolve([client, ready]);
-    client.off('error', errorHandler);
-    client.off(GatewayDispatchEvents.Ready, readyHandler);
-  }
-
-  client.on('error', errorHandler);
-  client.on(GatewayDispatchEvents.Ready, readyHandler);
-
-  return promise;
+  return [client, ready!] as const;
 }
 
 /**
@@ -100,7 +88,7 @@ async function createGatewayClient(identify: GatewayOptions) {
 // TODO: split off command deploying logic to a `GuildCommandManager` class
 export class GatewayBot {
   features = new FeatureLoader();
-  gateway: Gateway | null = null;
+  gateway: ShardManager | null = null;
 
   #application?: { id: string; flags: ApplicationFlagsBitfield };
   #user?: User;
@@ -110,6 +98,8 @@ export class GatewayBot {
   #cachedIntents?: GatewayIntentBits;
   #cachedPresence?: GatewayPresenceUpdateData;
   #cachedCommandData?: RESTPutAPIApplicationCommandsJSONBody;
+  /** Deploys commands per guild, in development mode. */
+  guildCommands?: GuildCommandManager;
 
   get application() {
     if (!this.#application) {
@@ -134,11 +124,16 @@ export class GatewayBot {
       this.features.add(this.options.features);
     }
     if (this.options.deployGuildCommands) {
+      this.guildCommands = new GuildCommandManager(() => this.application.id, options.guildRules);
       this.features.add([
         markFeatureInternal(
           'dev.deployGuildCommands',
-          $gatewayEvent('GUILD_CREATE', guild => {
-            this.updateApplicationCommandsGuild(guild);
+          $gatewayEvent('GUILD_CREATE', guild => this.guildCommands?.deploy(guild))
+        ),
+        markFeatureInternal(
+          'dev.forgetGuildCommands',
+          $gatewayEvent('GUILD_DELETE', guild => {
+            if (!guild.unavailable) this.guildCommands?.forget(guild.id);
           })
         ),
       ]);
@@ -169,7 +164,8 @@ export class GatewayBot {
     // Create gateway client
     const [gateway, readyData] = await createGatewayClient({
       token: this.options.token,
-      shard: this.options.shard,
+      shardCount: this.options.shardCount,
+      shardIds: this.options.shardIds,
       intents,
       presence,
     });
@@ -218,56 +214,12 @@ export class GatewayBot {
     }
   }
 
-  private isGuildAllowed(id: string) {
-    const { include = [], exclude = [] } = this.options.guildRules ?? {};
-    if (include.length > 0 && !include.includes(id)) {
-      return false;
-    }
-    if (exclude.length > 0 && exclude.includes(id)) {
-      return false;
-    }
-    return true;
-  }
-
   private async updateCommands(commands: RESTPutAPIApplicationCommandsJSONBody) {
+    this.#cachedCommandData = commands;
     if (commands.length === 0) {
       Logger.debug('there are no application commands');
-      return;
     }
-
-    this.#cachedCommandData = commands;
-
-    const guildList = await rest.user
-      .getCurrentUserGuilds()
-      .then(guilds => guilds.filter(x => this.isGuildAllowed(x.id)));
-
-    if (guildList.length > 75) {
-      throw errorTooManyGuilds();
-    }
-    if (guildList.length >= 5) {
-      Logger.warn(
-        `You have ${guildList.length} guilds on your development bot. Many guilds can slow down the bot significantly, as commands are registered per-guild during development.`
-      );
-    }
-
-    await asyncMap(guildList, guild => {
-      this.updateApplicationCommandsGuild(guild);
-    });
-
-    Logger.debug('development mode app command push done');
-  }
-
-  private async updateApplicationCommandsGuild(guild: Pick<APIGuild, 'name' | 'id'>) {
-    try {
-      await rest.applicationCommand.bulkOverwriteGuildApplicationCommands({
-        guildId: guild.id,
-        applicationId: this.id,
-        body: this.#cachedCommandData as RESTPutAPIApplicationGuildCommandsJSONBody,
-      });
-      Logger.info(`updated commands on ${guild.name}`);
-    } catch {
-      Logger.warn(`could not update commands on ${guild.name} (${guild.id})`);
-    }
+    await this.guildCommands?.setCommands(commands);
   }
 
   private async initializeFeatures(features: readonly Feature[]) {

@@ -1,12 +1,13 @@
-// @types/node overrides setTimeout's return type, so I don't want to deal with ANY issues
 type Timer = ReturnType<typeof setTimeout>;
 
 /**
  * Implements heartbeating logic as specified in:
- * https://discord.com/developers/docs/topics/gateway#heartbeating.
+ * https://docs.discord.com/developers/events/gateway#sending-heartbeats.
  */
 export class Heartbeater {
   timer: Timer;
+  /** Whether the last heartbeat was acknowledged. If not, the connection is a zombie. */
+  acked = true;
 
   constructor(
     readonly interval: number,
@@ -16,9 +17,14 @@ export class Heartbeater {
   }
 
   beat() {
-    this.handler();
     clearTimeout(this.timer);
+    this.handler();
+    this.acked = false;
     this.timer = setTimeout(() => this.beat(), this.interval);
+  }
+
+  ack() {
+    this.acked = true;
   }
 
   close() {
