@@ -5,7 +5,7 @@ import { injectLogger, setGlobalEnv } from 'purplet/internal';
 
 if (config.injectLogger) {
   // TODO: allow config.injectLogger to be the config data passed
-  injectLogger({});
+  injectLogger();
 }
 
 setGlobalEnv({

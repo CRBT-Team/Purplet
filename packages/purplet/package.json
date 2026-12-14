@@ -63,8 +63,6 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@paperdave/logger": "^2.3.0",
-    "@paperdave/utils": "1.5.0",
     "@purplet/gateway": "workspace:*",
     "@purplet/rest": "workspace:*",
     "@purplet/serialize": "workspace:*",

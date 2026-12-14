@@ -19,11 +19,11 @@ Purplet is a Discord bot framework that splits your features into small, hot-rel
 
 ```ts
 export const helloWorld = $slashCommand({
-  name: "hello",
+  name: 'hello',
   description: 'A simple "Hello, World" command.',
 
   async handle() {
-    this.showMessage("Hello, World!");
+    this.showMessage('Hello, World!');
   },
 });
 ```
