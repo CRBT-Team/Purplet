@@ -4,4 +4,5 @@ export * from './command-slash';
 export * from './component';
 export * from './gateway-event';
 export * from './mention-command';
+export * from './modal';
 export * from './service';
