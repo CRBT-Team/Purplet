@@ -1,7 +1,7 @@
 import { capitalize } from '$lib/utils';
 import { $slashCommand, OptionBuilder } from 'purplet';
 
-const runtime = process.isBun ? 'bun' : 'node';
+const runtime = process.versions.bun ? 'bun' : process.versions.deno ? 'deno' : 'node';
 const versionStr = `${runtime} ${process.versions[runtime]}`;
 
 export default $slashCommand({
