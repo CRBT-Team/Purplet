@@ -1,5 +1,5 @@
 import path from 'path';
-import { Logger } from '@paperdave/logger';
+import { Logger } from '@purplet/utils';
 import { readdir } from 'fs/promises';
 import { pathToFileURL } from 'url';
 import { resolveConfig } from './resolver';

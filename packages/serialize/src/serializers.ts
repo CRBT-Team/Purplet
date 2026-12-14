@@ -1,4 +1,4 @@
-import type { Dict } from '@paperdave/utils';
+type Dict<T> = Record<string, T>;
 import type { BitBuffer } from './BitBuffer';
 import { BitSerializer } from './BitSerializer';
 import type { Generic } from './utils';

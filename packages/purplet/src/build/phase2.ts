@@ -1,4 +1,4 @@
-import { Logger } from '@paperdave/logger';
+import { Logger, createLogger } from '@purplet/utils';
 import type { InputOptions, Plugin } from 'rolldown';
 import { rolldown, VERSION as ROLLDOWN_VERSION } from 'rolldown';
 import type { Adapter, PurpletRollupOptions, RollupConfigEvent } from './adapter';
@@ -23,7 +23,7 @@ export interface Phase2Options {
 
 /** Phase 2 is bundling the bot with the adapter's entrypoint. */
 export async function buildPhase2({ config, adapter, sharedOptions, featureScan }: Phase2Options) {
-  const log = new Logger('build:phase2', { debug: true });
+  const log = createLogger('build:phase2', { debug: true });
 
   log('using entrypoint: %s', adapter.input);
 

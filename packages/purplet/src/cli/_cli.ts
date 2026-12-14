@@ -6,7 +6,7 @@ import dedent from 'dedent';
 import path from 'path';
 import wrapAnsi from 'wrap-ansi';
 import yargs from 'yargs';
-import { injectLogger, Logger } from '@paperdave/logger';
+import { createLogger, injectLogger, Logger } from '@purplet/utils';
 import { hideBin } from 'yargs/helpers';
 import { buildGateway } from './build';
 import { deploy } from './deploy';
@@ -24,7 +24,7 @@ async function start(cmd: CLIProgram) {
   injectLogger();
 
   if ((process as any).isBun) {
-    new Logger('bun!', { color: 'cyanBright' })('v' + process.versions.bun);
+    createLogger('bun!', { color: 'cyanBright' })('v' + process.versions.bun);
   }
 
   Logger.warn(`⚠️  Purplet v${VERSION} is beta software! ⚠️`);

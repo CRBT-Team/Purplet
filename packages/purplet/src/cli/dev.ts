@@ -1,6 +1,6 @@
 import path from 'path';
-import { Logger, Spinner } from '@paperdave/logger';
-import { asyncMap, unique } from '@paperdave/utils';
+import { Logger, Spinner } from '@purplet/utils';
+import { asyncMap, unique } from '@purplet/utils';
 import { watch } from 'chokidar';
 import { EventEmitter } from 'events';
 import type { EnvironmentModuleNode, HotUpdateOptions, Plugin, ViteDevServer } from 'vite';

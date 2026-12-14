@@ -1,5 +1,5 @@
-import { Logger } from '@paperdave/logger';
-import type { Awaitable } from '@paperdave/utils';
+import { createLogger } from '@purplet/utils';
+import type { Awaitable } from '@purplet/utils';
 import type { Plugin } from 'rolldown';
 
 export interface VirtualEntry {
@@ -8,7 +8,7 @@ export interface VirtualEntry {
 }
 
 export default function dynamicVirtual(name: string, entries: VirtualEntry[]): Plugin {
-  const log = new Logger('build:dynamic', { debug: true });
+  const log = createLogger('build:dynamic', { debug: true });
   const PREFIX = `\0virtual:${name}:`;
   return {
     name: `purplet-${name}`,

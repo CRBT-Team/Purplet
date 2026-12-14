@@ -1,4 +1,4 @@
-import type { Immutable } from '@paperdave/utils';
+import type { Immutable } from '@purplet/utils';
 import type { APIMessage, RESTPostAPIWebhookWithTokenJSONBody } from 'purplet/types';
 import type { Interaction } from './interaction/base';
 import { Message } from './message';

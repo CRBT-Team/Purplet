@@ -1,9 +1,9 @@
-import { Logger } from 'purplet/internal';
+import { createLogger } from '@purplet/utils';
 import { gateway } from '../gateway';
 import type { Adapter } from '../../adapter';
 
 export function auto() {
-  const log = new Logger('adapter-auto');
+  const log = createLogger('adapter-auto');
   let adapter: Adapter;
   if (process.env.CF_PAGES) {
     throw new Error('Cloudflare Pages is not yet supported');

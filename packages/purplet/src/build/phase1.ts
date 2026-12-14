@@ -1,6 +1,6 @@
 import path from 'path';
-import { Logger } from '@paperdave/logger';
-import { asyncIterToArray, walk } from '@paperdave/utils';
+import { Logger, createLogger } from '@purplet/utils';
+import { walk } from '../utils/fs';
 import { spawnSync } from 'child_process';
 import { writeFile } from 'fs/promises';
 import type { InputOptions } from 'rolldown';
@@ -18,9 +18,9 @@ export interface Phase1Options {
 
 /** Phase 1 is building a map of the bot features. */
 export async function buildPhase1({ config, sharedOptions }: Phase1Options) {
-  const log = new Logger('build:phase1', { debug: true });
+  const log = createLogger('build:phase1', { debug: true });
 
-  const modulePaths = (await asyncIterToArray(walk(config.paths.features))).filter(isSourceFile);
+  const modulePaths = (await walk(config.paths.features)).filter(isSourceFile);
 
   const modules = modulePaths.map((filename, index) => ({
     id: `${path

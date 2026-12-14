@@ -1,4 +1,4 @@
-import type { Awaitable, DeepPartial, ForceSimplify } from '@paperdave/utils';
+import type { Awaitable, DeepPartial, ForceSimplify } from '@purplet/utils';
 import type { AllowedMentionsTypes } from 'discord-api-types/v10';
 import type { UserConfig as ViteConfig } from 'vite';
 import type { Adapter } from '../build/adapter';

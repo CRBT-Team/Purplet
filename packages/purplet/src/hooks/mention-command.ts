@@ -1,5 +1,5 @@
-import type { Awaitable } from '@paperdave/utils';
-import { asyncMap } from '@paperdave/utils';
+import type { Awaitable } from '@purplet/utils';
+import { asyncMap } from '@purplet/utils';
 import { GatewayIntentBits } from 'purplet/types';
 import { $gatewayEvent } from './gateway-event';
 import { botUser } from '../env';

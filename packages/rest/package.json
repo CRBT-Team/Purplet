@@ -37,7 +37,6 @@
     "gen-routes": "bun scripts/gen-routes.js"
   },
   "dependencies": {
-    "@paperdave/utils": "1.5.0",
     "@purplet/utils": "workspace:*"
   },
   "devDependencies": {

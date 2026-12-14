@@ -1,7 +1,7 @@
 import dedent from 'dedent';
 import path from 'path';
-import { Logger } from '@paperdave/logger';
-import { asyncMap } from '@paperdave/utils';
+import { Logger } from '@purplet/utils';
+import { asyncMap } from '@purplet/utils';
 import { readdir, readFile, writeFile } from 'fs/promises';
 import type { ResolvedConfig } from './types';
 import { isDirectory, posixify, resolveEntrypoint, writeIfChanged } from '../utils/fs';
@@ -61,18 +61,18 @@ export async function writeTSConfig(config: ResolvedConfig) {
     // Direct alias emiited only if a resolved file exists.
     const resolved = await resolveEntrypoint(absolute);
     if (resolved) {
-      paths[key] = [rootRelative(resolved) + key.endsWith('/*') ? '/*' : ''];
+      paths[key] = [tempRelative(resolved)];
     }
 
     // Wildcard aliases are emitted only if a directory exists, but skip if a '/*' alias is given.
     if (await isDirectory(absolute)) {
-      paths[key.endsWith('/*') ? key : key + '/*'] = [rootRelative(absolute) + '/*'];
+      paths[key.endsWith('/*') ? key : key + '/*'] = [tempRelative(absolute) + '/*'];
     }
   });
 
   const tsconfig = {
     compilerOptions: {
-      baseUrl: tempRelative('.'),
+      // `paths` are relative to this file, so no `baseUrl` (removed in TypeScript 7).
       rootDirs: [tempRelative('.')],
       paths,
       types: ['purplet'],
@@ -84,13 +84,14 @@ export async function writeTSConfig(config: ResolvedConfig) {
       resolveJsonModule: true,
 
       // Purplet-opinionated default settings
+      // `bundler` resolution reads package `exports`, which Purplet's packages rely on.
       lib: ['esnext'],
-      moduleResolution: 'node',
-      module: 'esnext',
+      moduleResolution: 'bundler',
+      module: 'preserve',
       target: 'esnext',
       strict: true,
-      forceConsistentCasingInFileNames: true,
-      esModuleInterop: true,
+      skipLibCheck: true,
+      verbatimModuleSyntax: true,
     },
     include: [
       //

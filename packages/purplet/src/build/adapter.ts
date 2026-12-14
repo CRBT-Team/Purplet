@@ -1,5 +1,5 @@
-import type { LogFunction } from '@paperdave/logger';
-import type { Awaitable, Immutable } from '@paperdave/utils';
+import type { LogFunction } from '@purplet/utils';
+import type { Awaitable, Immutable } from '@purplet/utils';
 import type { InputOptions, OutputOptions, Plugin } from 'rolldown';
 import type { ResolvedConfig } from '../config/types';
 

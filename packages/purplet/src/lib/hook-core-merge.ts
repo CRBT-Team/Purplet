@@ -1,4 +1,4 @@
-import { unique } from '@paperdave/utils';
+import { unique } from '@purplet/utils';
 import type {
   APIApplicationCommandBasicOption,
   GatewayPresenceUpdateData,

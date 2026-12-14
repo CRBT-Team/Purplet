@@ -1,4 +1,4 @@
-import type { Awaitable, Class, EmptyObject, ForceSimplify, Overwrite } from '@paperdave/utils';
+import type { Awaitable, Class, EmptyObject, ForceSimplify, Overwrite } from '@purplet/utils';
 import type {
   APIApplicationCommandOption,
   APIAttachment,

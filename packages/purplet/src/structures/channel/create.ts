@@ -1,4 +1,4 @@
-import type { Class } from '@paperdave/utils';
+import type { Class } from '@purplet/utils';
 import type { APIChannel, ChannelType } from 'purplet/types';
 import type { Channel } from './base';
 

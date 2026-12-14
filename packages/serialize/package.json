@@ -36,7 +36,5 @@
     "dev": "vp pack --watch",
     "typecheck": "tsc --noEmit"
   },
-  "devDependencies": {
-    "@paperdave/utils": "1.1.0"
-  }
+  "devDependencies": {}
 }

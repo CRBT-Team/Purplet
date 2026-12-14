@@ -1,7 +1,7 @@
 import path from 'path';
 import chalk from 'chalk';
-import { Logger } from '@paperdave/logger';
-import type { Spinner } from '@paperdave/logger';
+import { createLogger } from '@purplet/utils';
+import type { Spinner } from '@purplet/utils';
 import type { InputOptions } from 'rolldown';
 import { gateway } from './adapters/gateway';
 import { buildPhase1 } from './phase1';
@@ -10,7 +10,7 @@ import { buildPhase3 } from './phase3';
 import type { ResolvedConfig } from '../config/types';
 
 export async function buildPurpletBot(config: ResolvedConfig, spinner?: Spinner) {
-  const debug = new Logger('build', { debug: true });
+  const debug = createLogger('build', { debug: true });
 
   config.adapter ??= gateway();
 

@@ -1,5 +1,5 @@
 import path from 'path';
-import { Logger } from '@paperdave/logger';
+import { Logger, createLogger } from '@purplet/utils';
 import { mkdir, rm } from 'fs/promises';
 import type { OutputOptions, RolldownBuild } from 'rolldown';
 import type { Adapter, AdaptEvent } from './adapter';
@@ -14,14 +14,14 @@ export interface Phase3Options {
 
 /** Phase 3 is calling the adapter to write the output. */
 export async function buildPhase3({ config, bundle, outputConfig, adapter }: Phase3Options) {
-  const log = new Logger('build:phase3', { debug: true });
+  const log = createLogger('build:phase3', { debug: true });
 
   let jsFileLocation: string | undefined;
 
   const buildApi: AdaptEvent = {
     config,
-    log: new Logger('adapter:' + adapter.name, { color: 'cyanBright' }),
-    debug: new Logger('adapter:' + adapter.name, { debug: true, color: 'cyan' }),
+    log: createLogger('adapter:' + adapter.name, { color: 'cyanBright' }),
+    debug: createLogger('adapter:' + adapter.name, { debug: true, color: 'cyan' }),
 
     mkdirp: filepath => mkdir(filepath, { recursive: true }),
     rimraf: filepath => rm(filepath, { recursive: true, force: true }),

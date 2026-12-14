@@ -40,11 +40,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@paperdave/events": "^1.0.2",
-    "@paperdave/logger": "^2.0.6"
+    "@purplet/utils": "workspace:*"
   },
   "devDependencies": {
-    "@paperdave/utils": "1.1.0",
     "discord-api-types": "^0.38.63"
   },
   "peerDependencies": {

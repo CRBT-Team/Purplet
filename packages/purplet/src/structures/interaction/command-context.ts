@@ -1,4 +1,4 @@
-import type { Class } from '@paperdave/utils';
+import type { Class } from '@purplet/utils';
 import type { APIContextMenuInteraction } from 'purplet/types';
 import { CommandInteraction } from './command';
 import { createInstanceofGuard } from '../../utils/class';

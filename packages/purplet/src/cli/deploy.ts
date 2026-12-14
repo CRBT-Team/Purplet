@@ -1,5 +1,5 @@
 import path from 'path';
-import { CLIError, Logger } from '@paperdave/logger';
+import { CLIError, Logger } from '@purplet/utils';
 import { Rest } from '@purplet/rest';
 import type { RESTPutAPIApplicationCommandsJSONBody } from 'purplet/types';
 import { pathToFileURL } from 'url';

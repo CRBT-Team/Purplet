@@ -1,7 +1,7 @@
 import chalk from 'chalk';
 import dedent from 'dedent';
-import { CLIError } from '@paperdave/logger';
-import type { Gateway, GatewayExitError } from '@purplet/gateway';
+import { CLIError } from '@purplet/utils';
+import type { GatewayExitError } from '@purplet/gateway';
 import { GatewayCloseCodes, GatewayIntentBits, GatewayVersion } from 'purplet/types';
 import { IntentsBitfield } from '../structures';
 import { camelCaseToEnumCase } from '../utils/case';
@@ -43,7 +43,10 @@ export function errorNoIncludeAndExcludeGuilds() {
   );
 }
 
-export function errorFromGatewayClientExitError({ code }: GatewayExitError, client: Gateway) {
+export function errorFromGatewayClientExitError(
+  { code }: GatewayExitError,
+  client: { options: { intents: number } }
+) {
   switch (code) {
     case GatewayCloseCodes.AuthenticationFailed:
       return new CLIError(

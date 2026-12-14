@@ -1,4 +1,4 @@
-import type { Awaitable } from '@paperdave/utils';
+import type { Awaitable } from '@purplet/utils';
 import type { RawFile } from '@purplet/rest';
 import type { APIInteraction, APIPingInteraction, InteractionResponseType } from 'purplet/types';
 import { PermissionsBitfield } from '../bit-field';

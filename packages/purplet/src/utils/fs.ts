@@ -1,5 +1,5 @@
 import path from 'path';
-import { asyncMap } from '@paperdave/utils';
+import { asyncMap } from '@purplet/utils';
 import type { Dirent } from 'fs';
 import { access, mkdir, readdir, stat, writeFile } from 'fs/promises';
 import { createRequire } from 'module';

@@ -36,7 +36,6 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@paperdave/utils": "^1.4.1",
     "dayjs": "^1.11.5",
     "discord-api-types": "^0.38.63",
     "export-directory": "^0.1.0"

@@ -1,8 +1,8 @@
 import chalk from 'chalk';
 import fs from 'fs/promises';
 import path from 'path';
-import { isUnicodeSupported, Logger, logSymbols, Spinner } from '@paperdave/logger';
-import { pathExists } from '@paperdave/utils';
+import { isUnicodeSupported, logSymbols, Spinner, createLogger } from '@purplet/utils';
+import { existsSync } from 'node:fs';
 import { buildPurpletBot } from '../build';
 import { loadConfig } from '../config';
 import { writeTSConfig } from '../config/tsconfig';
@@ -17,7 +17,7 @@ export async function buildGateway(options: BuildOptions) {
   await writeTSConfig(config);
 
   // Empty build folder
-  if (await pathExists(config.paths.build)) {
+  if (existsSync(config.paths.build)) {
     await fs.rm(config.paths.build, { recursive: true });
   }
   await fs.mkdir(config.paths.build, { recursive: true });
@@ -28,7 +28,7 @@ export async function buildGateway(options: BuildOptions) {
     const out = './' + path.relative(process.cwd(), mainOutput);
 
     const text = spinner.text;
-    new Logger('•', { color: 'black' })(text);
+    createLogger('•', { color: 'gray' })(text);
     spinner.stop(chalk.green.bold(`${tada} built to ${out}`));
   } catch (error: any) {
     spinner.error(error);

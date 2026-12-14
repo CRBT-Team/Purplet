@@ -1,5 +1,5 @@
 import path from 'path';
-import { unique } from '@paperdave/utils';
+import { unique } from '@purplet/utils';
 import type { Plugin } from 'rolldown';
 import dynamicVirtual from './rollup-plugin-dynamic-virtual';
 import type { ResolvedConfig } from '../config/types';

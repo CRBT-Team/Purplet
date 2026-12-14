@@ -1,7 +1,7 @@
-import Logger from '@paperdave/logger';
+import { createLogger } from '@purplet/utils';
 import type { GatewayIdentifyData } from 'discord-api-types/gateway';
 
-export const debug = new Logger('gateway', { debug: true });
+export const debug = createLogger('gateway', { debug: true });
 
 export const decoder = new TextDecoder();
 
@@ -10,6 +10,8 @@ export interface GatewayOptions extends Pick<
   'token' | 'shard' | 'presence' | 'intents'
 > {
   gatewayURL?: string;
+  /** Use `zstd-stream` transport compression when the runtime supports it. Defaults to true. */
+  compress?: boolean;
 }
 
 export function stripUndefined(obj: any): any {

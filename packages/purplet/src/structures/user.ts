@@ -1,4 +1,4 @@
-import type { Immutable } from '@paperdave/utils';
+import type { Immutable } from '@purplet/utils';
 import type { ImageURLOptions } from '@purplet/utils';
 import {
   formatDefaultUserAvatarURL,

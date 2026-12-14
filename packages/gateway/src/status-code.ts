@@ -1,4 +1,4 @@
-import type { Dict } from '@paperdave/utils';
+import type { Dict } from '@purplet/utils';
 import { GatewayCloseCodes } from 'discord-api-types/gateway';
 
 const WebSocketCloseCodes: Dict<string> = {

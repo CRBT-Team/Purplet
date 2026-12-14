@@ -1,4 +1,4 @@
-import type { Dict } from '@paperdave/utils';
+import type { Dict } from '@purplet/utils';
 import type { Feature } from '../lib/hook';
 import { FEATURE } from '../lib/hook';
 

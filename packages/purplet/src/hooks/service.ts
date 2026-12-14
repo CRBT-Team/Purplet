@@ -1,5 +1,5 @@
-import { Logger } from '@paperdave/logger';
-import type { Awaitable } from '@paperdave/utils';
+import { Logger } from '@purplet/utils';
+import type { Awaitable } from '@purplet/utils';
 import { $initialize } from '../lib/hook-core';
 import type { Cleanup } from '../utils/types';
 

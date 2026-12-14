@@ -1,5 +1,5 @@
 import path from 'path';
-import { unique } from '@paperdave/utils';
+import { unique } from '@purplet/utils';
 import type { InlineConfig as ViteConfig } from 'vite';
 import type { ResolvedConfig } from './types';
 import { purpletSourceCode } from '../utils/fs';

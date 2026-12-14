@@ -1,5 +1,5 @@
-import { Emitter } from '@paperdave/events';
-import { Logger } from '@paperdave/logger';
+import { Emitter } from '@purplet/utils';
+import { Logger } from '@purplet/utils';
 import type {
   GatewayPresenceUpdateData,
   GatewayReceivePayload,

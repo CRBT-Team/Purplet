@@ -1,4 +1,4 @@
-import type { Awaitable } from '@paperdave/utils';
+import type { Awaitable } from '@purplet/utils';
 import type { Cleanup } from '../utils/types';
 
 export const FEATURE = Symbol.for('purplet.feature-data');

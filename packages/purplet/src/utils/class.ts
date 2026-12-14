@@ -1,4 +1,4 @@
-import type { Class } from '@paperdave/utils';
+import type { Class } from '@purplet/utils';
 
 declare const HIDDEN: unique symbol;
 

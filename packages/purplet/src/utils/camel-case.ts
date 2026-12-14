@@ -1,4 +1,4 @@
-import type { Dict } from '@paperdave/utils';
+import type { Dict } from '@purplet/utils';
 
 export type CamelCase<T> = T extends `${infer A}_${infer B}`
   ? `${A}${Capitalize<CamelCase<B>>}`

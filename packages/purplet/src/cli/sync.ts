@@ -1,4 +1,4 @@
-import { Spinner } from '@paperdave/logger';
+import { Spinner } from '@purplet/utils';
 import { loadConfig } from '../config';
 import { writeTSConfig } from '../config/tsconfig';
 

@@ -1,4 +1,4 @@
-import { asyncMap } from '@paperdave/utils';
+import { asyncMap } from '@purplet/utils';
 import type { Feature, FeatureInternalData, Hook, HookType } from './hook';
 import { FEATURE } from './hook';
 import type { Cleanup } from '../utils/types';

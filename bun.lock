@@ -27,7 +27,6 @@
       },
       "dependencies": {
         "@mattinton/prettier-plugin-tidy-imports": "^1.1.12",
-        "@paperdave/logger": "^2.0.6",
         "chalk": "^5.0.1",
         "dedent": "^0.7.0",
         "ora": "^6.1.2",
@@ -51,11 +50,9 @@
       "name": "@purplet/gateway",
       "version": "1.0.1",
       "dependencies": {
-        "@paperdave/events": "^1.0.2",
-        "@paperdave/logger": "^2.0.6",
+        "@purplet/utils": "workspace:*",
       },
       "devDependencies": {
-        "@paperdave/utils": "1.1.0",
         "discord-api-types": "^0.38.63",
       },
       "peerDependencies": {
@@ -69,8 +66,6 @@
         "purplet": "./dist/cli.mjs",
       },
       "dependencies": {
-        "@paperdave/logger": "^2.3.0",
-        "@paperdave/utils": "1.5.0",
         "@purplet/gateway": "workspace:*",
         "@purplet/rest": "workspace:*",
         "@purplet/serialize": "workspace:*",
@@ -96,7 +91,6 @@
       "name": "@purplet/rest",
       "version": "1.1.0",
       "dependencies": {
-        "@paperdave/utils": "1.5.0",
         "@purplet/utils": "workspace:*",
       },
       "devDependencies": {
@@ -109,15 +103,11 @@
     "packages/serialize": {
       "name": "@purplet/serialize",
       "version": "2.0.0",
-      "devDependencies": {
-        "@paperdave/utils": "1.1.0",
-      },
     },
     "packages/utils": {
       "name": "@purplet/utils",
       "version": "1.0.0",
       "devDependencies": {
-        "@paperdave/utils": "^1.4.1",
         "dayjs": "^1.11.5",
         "discord-api-types": "^0.38.63",
         "export-directory": "^0.1.0",
@@ -277,11 +267,9 @@
 
     "@oxlint/plugins": ["@oxlint/plugins@1.97.0", "", {}, "sha512-8gNwgIg89/v9asupdwKOOapwDbDBDsLO9h9YYGCbg7oUe6UECENHST/4r92L5kwOOR+y853P2SI190gWru4K4g=="],
 
-    "@paperdave/events": ["@paperdave/events@1.0.4", "", {}, "sha512-HPiUWX5GdBRG3sqMYVoWl6UKpb0bMryVQjm2IH60uu+qLxE/LRMJ0aBQNNiFOxgUYsGdNCdaktrVg+/ilXDroQ=="],
+    "@paperdave/logger": ["@paperdave/logger@3.0.1", "", { "dependencies": { "@paperdave/utils": "^1.5.0", "ansi-escapes": "^6.0.0", "chalk": "^5.1.2", "strip-ansi": "^7.0.1" } }, "sha512-sLl/oM6U5KUU1bLzjDzshsJnrlGEPT7J0BFMqYr6HzX0RJbsKgRf4XRJgXsusT+rFDfOSHrJAootuImlt8q/9A=="],
 
-    "@paperdave/logger": ["@paperdave/logger@2.3.0", "", { "dependencies": { "@paperdave/utils": "^1.5.0", "ansi-escapes": "^6.0.0", "chalk": "^5.1.2", "strip-ansi": "^7.0.1" } }, "sha512-KXasgc/kbYn4GkbMS0TL8MZTSV3/tQECGGW/dsaP6qaJWZ9ND4Sz/OvzbW3liRZN7JPFaoGapsSKDa4B8k5lWA=="],
-
-    "@paperdave/utils": ["@paperdave/utils@1.1.0", "", { "dependencies": { "utility-types": "^3.10.0" } }, "sha512-J95Wf8RnR44I8apZ6TRJGQIyVVuL6YGGFbHneFVpqXwerfd2/Bp+AxmLRdDUGbKtUaPRAErPs5H2jkeVDLDhjw=="],
+    "@paperdave/utils": ["@paperdave/utils@1.5.0", "", { "dependencies": { "utility-types": "^3.10.0" } }, "sha512-vj/dWH797+EqUZ6S8FoxzlPW7ZCwiJBwr5gR3XWH5RCM5FUybzLXj8J5a3vH7AskyYzdT6fKYt+8Q6U2FPgZDw=="],
 
     "@pnpm/deps.graph-sequencer": ["@pnpm/deps.graph-sequencer@1100.0.1", "", {}, "sha512-pOr5+q1fLYKwFN3LAJuGZEnfXDcQ73zqgDHMtGy+K+uIoUqyY+6MeDCWFwfu+4EFuq76I5EPFofoNAI+Bmmq4A=="],
 
@@ -1059,29 +1047,17 @@
 
     "@clack/prompts/sisteransi": ["sisteransi@2.0.1", "", {}, "sha512-Xeg0ma58PRiVJnAZKotI4Re8LKcjRIvle3ynYviPguyb7NVYgMqnhCf0zQxxkKj26vxL0ZPsC9cicDyRDeZbwA=="],
 
-    "@paperdave/logger/@paperdave/utils": ["@paperdave/utils@1.5.0", "", { "dependencies": { "utility-types": "^3.10.0" } }, "sha512-vj/dWH797+EqUZ6S8FoxzlPW7ZCwiJBwr5gR3XWH5RCM5FUybzLXj8J5a3vH7AskyYzdT6fKYt+8Q6U2FPgZDw=="],
-
-    "@purplet/rest/@paperdave/utils": ["@paperdave/utils@1.5.0", "", { "dependencies": { "utility-types": "^3.10.0" } }, "sha512-vj/dWH797+EqUZ6S8FoxzlPW7ZCwiJBwr5gR3XWH5RCM5FUybzLXj8J5a3vH7AskyYzdT6fKYt+8Q6U2FPgZDw=="],
-
-    "@purplet/utils/@paperdave/utils": ["@paperdave/utils@1.5.0", "", { "dependencies": { "utility-types": "^3.10.0" } }, "sha512-vj/dWH797+EqUZ6S8FoxzlPW7ZCwiJBwr5gR3XWH5RCM5FUybzLXj8J5a3vH7AskyYzdT6fKYt+8Q6U2FPgZDw=="],
-
     "cliui/strip-ansi": ["strip-ansi@6.0.1", "", { "dependencies": { "ansi-regex": "^5.0.1" } }, "sha512-Y38VPSHcqkFrCpFnQ9vuSXmquuv5oXOKpGeT6aGrr3o3Gc9AlVa6JBfUSOCnbxGGZF+/0ooI7KrPuUSztUdU5A=="],
 
     "cliui/wrap-ansi": ["wrap-ansi@7.0.0", "", { "dependencies": { "ansi-styles": "^4.0.0", "string-width": "^4.1.0", "strip-ansi": "^6.0.0" } }, "sha512-YVGIj2kamLSTxw6NsZjoBxfSwsn0ycdesmc4p+Q21c5zPuZ1pl+NfxVdxPtdHvmNVOQ6XSYG4AUtyt/Fi7D16Q=="],
 
     "create-purplet/typescript": ["typescript@5.9.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw=="],
 
-    "export-directory/@paperdave/logger": ["@paperdave/logger@3.0.1", "", { "dependencies": { "@paperdave/utils": "^1.5.0", "ansi-escapes": "^6.0.0", "chalk": "^5.1.2", "strip-ansi": "^7.0.1" } }, "sha512-sLl/oM6U5KUU1bLzjDzshsJnrlGEPT7J0BFMqYr6HzX0RJbsKgRf4XRJgXsusT+rFDfOSHrJAootuImlt8q/9A=="],
-
-    "export-directory/@paperdave/utils": ["@paperdave/utils@1.5.0", "", { "dependencies": { "utility-types": "^3.10.0" } }, "sha512-vj/dWH797+EqUZ6S8FoxzlPW7ZCwiJBwr5gR3XWH5RCM5FUybzLXj8J5a3vH7AskyYzdT6fKYt+8Q6U2FPgZDw=="],
-
     "glob/minimatch": ["minimatch@3.1.5", "", { "dependencies": { "brace-expansion": "^1.1.7" } }, "sha512-VgjWUsnnT6n+NUk6eZq77zeFdpW2LWDzP6zFGrCbHXiYNul5Dzqk2HHQ5uFH2DNW5Xbp8+jVzaeNt94ssEEl4w=="],
 
     "pretty-format/ansi-regex": ["ansi-regex@5.0.1", "", {}, "sha512-quJQXlTSUGL2LH9SUXo8VwsY4soanhgo6LNSm84E1LBcE8s3O0wpdiRzyR9z/ZZJMlMWv37qOOb9pdJlMUEKFQ=="],
 
     "pretty-format/ansi-styles": ["ansi-styles@5.2.0", "", {}, "sha512-Cxwpt2SfTzTtXcfOlzGEee8O+c+MmUgGrNiBcXnuWxuFJHe6a5Hz7qwhwe5OgaSYI0IJvkLqWX1ASG+cJOkEiA=="],
-
-    "purplet/@paperdave/utils": ["@paperdave/utils@1.5.0", "", { "dependencies": { "utility-types": "^3.10.0" } }, "sha512-vj/dWH797+EqUZ6S8FoxzlPW7ZCwiJBwr5gR3XWH5RCM5FUybzLXj8J5a3vH7AskyYzdT6fKYt+8Q6U2FPgZDw=="],
 
     "string-width/strip-ansi": ["strip-ansi@6.0.1", "", { "dependencies": { "ansi-regex": "^5.0.1" } }, "sha512-Y38VPSHcqkFrCpFnQ9vuSXmquuv5oXOKpGeT6aGrr3o3Gc9AlVa6JBfUSOCnbxGGZF+/0ooI7KrPuUSztUdU5A=="],
 
