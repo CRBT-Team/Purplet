@@ -1,20 +1,26 @@
 import type { BitSerializer } from '@purplet/serialize';
-import { BitBuffer, decodeCustomId, encodeCustomId, serializers as S } from '@purplet/serialize';
 import type {
   APIButtonComponentWithCustomId,
+  APIChannelSelectComponent,
   APIComponentInMessageActionRow,
-  APISelectMenuComponent,
+  APIInteractionDataResolvedChannel,
+  APIMentionableSelectComponent,
+  APIRole,
+  APIRoleSelectComponent,
+  APIStringSelectComponent,
+  APIUserSelectComponent,
 } from 'purplet/types';
 import { ComponentType } from 'purplet/types';
-import { $initialize, $interaction } from '../lib/hook-core';
+import { createCustomIdCodec } from './custom-id';
+import { $interaction } from '../lib/hook-core';
 import { $merge } from '../lib/hook-merge';
-import type { ButtonInteraction, SelectMenuInteraction } from '../structures';
-import { ComponentInteraction } from '../structures';
+import type { ButtonInteraction } from '../structures';
+import { ComponentInteraction, SelectMenuInteraction } from '../structures';
+import { resolveSelectValues } from '../structures/resolve/select-values';
+import type { PartialUser } from '../structures/user';
 import type { JSONResolvable } from '../utils/json';
 import { toJSONValue } from '../utils/json';
 import type { IsUnknown } from '../utils/types';
-
-const purpletCustomIdTrigger = '🟣';
 
 type ComponentResolvable<Component> = JSONResolvable<Omit<Component, 'type' | 'custom_id'>>;
 
@@ -31,7 +37,7 @@ interface MessageComponentOptions<
   handle(this: ComponentInteraction, context: Context): void;
 }
 
-/** @internal This type is used to remove properties of the `create` function if they are not needed. */
+/** @internal Removes the parameters of `create` that are not needed. */
 type MessageComponentStaticProps<
   Context,
   CreateProps,
@@ -51,61 +57,18 @@ function $messageComponent<
   CreateProps,
   ComponentType extends APIComponentInMessageActionRow,
 >(options: MessageComponentOptions<Context, CreateProps, ComponentType>) {
-  let featureId: string;
+  // Filled once the feature exists; Purplet writes `featureId` on it when loading features.
+  const self: { feature?: { featureId?: string } } = {};
+  const customId = createCustomIdCodec(() => self.feature?.featureId, options.serializer);
 
-  const serializer = options.serializer ?? S.generic;
-
-  function getCustomId(context: Context) {
-    if (!featureId) {
-      throw new Error(`Cannot generate ID for unregistered component hook.`);
-    }
-    if (featureId.length > 50) {
-      throw new Error(`Feature ID is too long: \`${featureId}\``);
-    }
-    const buffer = new BitBuffer();
-    S.string.write(featureId, buffer);
-    if (context !== undefined) {
-      serializer.write(context as any, buffer);
-    }
-    const id =
-      purpletCustomIdTrigger +
-      encodeCustomId(new Uint8Array(buffer.buffer.slice(0, Math.ceil(buffer.index / 8))));
-
-    if ([...id].length > 100) {
-      throw new Error(
-        `Component custom_id is too long. Please reduce the context size of: \`${featureId}\``
-      );
-    }
-
-    return id;
-  }
-
-  return $merge(
+  const feature = $merge(
     [
-      $initialize(function () {
-        // Extract the feature ID, as it is passed when the feature is created.
-        featureId = this.featureId;
-      }),
       $interaction(i => {
-        if (!ComponentInteraction.is(i)) {
-          return;
-        }
-        if (!i.customId.startsWith(purpletCustomIdTrigger)) {
-          return;
-        }
-
-        const buffer = new BitBuffer(decodeCustomId(i.customId.slice(2)));
-        const encodedId = S.string.read(buffer);
-
-        if (encodedId !== featureId) {
-          return;
-        }
-
-        const context = serializer.read(buffer) as Context;
-        options.handle.call(i, context);
+        if (!ComponentInteraction.is(i)) return;
+        const decoded = customId.decode(i.customId);
+        if (decoded) options.handle.call(i, decoded.context);
       }),
     ],
-    // Static Props
     {
       create(context: Context, createProps: CreateProps) {
         const template = toJSONValue(
@@ -113,19 +76,17 @@ function $messageComponent<
             ? options.template(context, createProps)
             : options.template
         );
-        return {
-          ...template,
-          type: options.type,
-          custom_id: getCustomId(context),
-        };
+        return { ...template, type: options.type, custom_id: customId.encode(context) };
       },
-      getCustomId,
+      getCustomId: customId.encode,
       // This cast makes the two parameters optional if the context is `unknown`.
     } as MessageComponentStaticProps<Context, CreateProps, ComponentType>
   );
+  self.feature = feature as { featureId?: string };
+  return feature;
 }
 
-// specific component types. mainly just alter/restrict types.
+// Specific component types, they mostly narrow the types.
 
 interface ButtonMessageComponentOptions<Context, CreateProps> extends Omit<
   MessageComponentOptions<Context, CreateProps, APIButtonComponentWithCustomId>,
@@ -146,24 +107,88 @@ export function $buttonComponent<Context, CreateProps>(
   });
 }
 
-interface SelectMenuMessageComponentOptions<Context, CreateProps> extends Omit<
-  MessageComponentOptions<Context, CreateProps, APISelectMenuComponent>,
-  'handle'
+interface SelectOptions<Context, CreateProps, Component, Value> {
+  serializer?: BitSerializer<Context>;
+  /** The select menu, without `type` and `custom_id`. */
+  template:
+    | ((ctx: Context, createProps: CreateProps) => ComponentResolvable<Component>)
+    | ComponentResolvable<Component>;
+  /** Runs when someone picks values. `values` are resolved: users are `PartialUser`s, etc. */
+  handle(this: SelectMenuInteraction, values: Value[], context: Context): void;
+}
+
+function $select<Context, CreateProps, Component extends APIComponentInMessageActionRow, Value>(
+  type: Component['type'],
+  options: SelectOptions<Context, CreateProps, Component, Value>
+) {
+  return $messageComponent<Context, CreateProps, Component>({
+    type,
+    serializer: options.serializer,
+    template: options.template,
+    handle(this: ComponentInteraction, context) {
+      if (!SelectMenuInteraction.is(this)) return;
+      const values = resolveSelectValues(type, this.values, (this.raw.data as any).resolved);
+      options.handle.call(this, values as Value[], context);
+    },
+  });
+}
+
+/** A select menu with your own options. `values` are the picked options' `value`s. */
+export function $stringSelect<Context, CreateProps, Value extends string = string>(
+  options: SelectOptions<Context, CreateProps, APIStringSelectComponent, Value>
+) {
+  return $select(ComponentType.StringSelect, options);
+}
+
+/** A select menu of users. */
+export function $userSelect<Context, CreateProps>(
+  options: SelectOptions<Context, CreateProps, APIUserSelectComponent, PartialUser>
+) {
+  return $select(ComponentType.UserSelect, options);
+}
+
+/** A select menu of roles. */
+export function $roleSelect<Context, CreateProps>(
+  options: SelectOptions<Context, CreateProps, APIRoleSelectComponent, APIRole>
+) {
+  return $select(ComponentType.RoleSelect, options);
+}
+
+/** A select menu of channels. Narrow it down with `channel_types` in the template. */
+export function $channelSelect<Context, CreateProps>(
+  options: SelectOptions<
+    Context,
+    CreateProps,
+    APIChannelSelectComponent,
+    APIInteractionDataResolvedChannel
+  >
+) {
+  return $select(ComponentType.ChannelSelect, options);
+}
+
+/** A select menu of users and roles. */
+export function $mentionableSelect<Context, CreateProps>(
+  options: SelectOptions<Context, CreateProps, APIMentionableSelectComponent, PartialUser | APIRole>
+) {
+  return $select(ComponentType.MentionableSelect, options);
+}
+
+interface LegacySelectMenuOptions<Context, CreateProps> extends Omit<
+  MessageComponentOptions<Context, CreateProps, APIStringSelectComponent>,
+  'handle' | 'type'
 > {
   handle(this: ComponentInteraction, context: Context & { values: string[] }): void;
 }
 
+/** @deprecated Use `$stringSelect`, which passes `values` separately from the context. */
 export function $selectMenuComponent<Context, CreateProps>(
-  options: SelectMenuMessageComponentOptions<Context, CreateProps>
+  options: LegacySelectMenuOptions<Context, CreateProps>
 ) {
   return $messageComponent({
     ...options,
+    type: ComponentType.StringSelect,
     handle(this: SelectMenuInteraction, context) {
-      options.handle.call(this, {
-        ...context,
-        type: ComponentType.SelectMenu,
-        values: this.values,
-      });
+      options.handle.call(this, { ...context, values: this.values });
     },
   });
 }
