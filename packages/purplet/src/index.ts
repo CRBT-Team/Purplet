@@ -9,3 +9,8 @@ export * from './hooks';
 export * from './lib/hook-core';
 export * from './lib/hook-merge';
 export type { Cleanup } from './utils/types';
+export type {
+  CommandContext,
+  CommandInstallType,
+  CommandPermissionsInput,
+} from './utils/permissions';

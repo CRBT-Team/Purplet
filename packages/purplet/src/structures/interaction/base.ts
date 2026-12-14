@@ -1,6 +1,8 @@
 import type { Awaitable } from '@purplet/utils';
 import type { RawFile } from '@purplet/rest';
 import type { APIInteraction, APIPingInteraction, InteractionResponseType } from 'purplet/types';
+import { ApplicationIntegrationType, InteractionContextType } from 'discord-api-types/v10';
+import type { CommandContext, CommandInstallType } from '../../utils/permissions';
 import { PermissionsBitfield } from '../bit-field';
 import { EmptyGuild } from '../guild';
 import { InteractionExecutingUser } from '../user';
@@ -62,6 +64,40 @@ export abstract class Interaction<Data extends APINonPingInteraction = APINonPin
 
   get type() {
     return this.raw.type;
+  }
+
+  /** Where the interaction was used: `'guild'`, `'botDM'` or `'privateChannel'`. */
+  get context(): CommandContext | null {
+    switch (this.raw.context) {
+      case InteractionContextType.Guild:
+        return 'guild';
+      case InteractionContextType.BotDM:
+        return 'botDM';
+      case InteractionContextType.PrivateChannel:
+        return 'privateChannel';
+      default:
+        return null;
+    }
+  }
+
+  /**
+   * Install types that authorized this interaction, with the id of who installed it: the guild id
+   * for guild installs, the user id for user installs.
+   */
+  get authorizingInstalls(): Partial<Record<CommandInstallType, string>> {
+    const owners = this.raw.authorizing_integration_owners ?? {};
+    return {
+      guild: owners[ApplicationIntegrationType.GuildInstall],
+      user: owners[ApplicationIntegrationType.UserInstall],
+    };
+  }
+
+  /**
+   * Whether the app is only usable here because a user installed it. The bot is then not in the
+   * guild, so guild resources (channels, roles...) cannot be fetched.
+   */
+  get isUserInstallOnly() {
+    return !this.authorizingInstalls.guild && !!this.authorizingInstalls.user;
   }
 
   get user(): InteractionExecutingUser {
